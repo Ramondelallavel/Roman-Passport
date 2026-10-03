@@ -1,0 +1,29 @@
+{
+  "app": "Officina Tesserarum",
+  "version": "1.0.0",
+  "input": {
+    "nombre": "Marcus Valerius",
+    "procedencia": "Hispania Tarraconensis"
+  },
+  "config": {
+    "style": "marmol",
+    "panelWidth": 90,
+    "height": 130,
+    "panels": 3,
+    "foldType": "zigzag",
+    "foldCompensation": 1.5,
+    "scale": 1,
+    "textSize": 3.2,
+    "ornament": 2,
+    "language": "la-es",
+    "lineWidth": 0.2,
+    "units": "mm",
+    "margin": 5,
+    "cornerRadius": 3,
+    "foldNotches": false,
+    "foldLineStyle": "continuous",
+    "textMode": "geometry",
+    "dxfVersion": "R2000"
+  },
+  "fingerprint": "184B03CE1B3CFB"
+}

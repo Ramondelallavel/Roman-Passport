@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- APP:HEAD:START -->
+<title>Officina Tesserarum</title>
+<meta name="description" content="Generador de pasaportes romanos ficticios (atrezo y recreación histórica) con exportación DXF para corte láser, CNC y CAD.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Cinzel:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<!-- APP:HEAD:END -->
+<link rel="stylesheet" href="src/ui/styles.css">
+</head>
+<body>
+<!-- APP:BODY:START -->
+<div class="app" id="app">
+  <header class="masthead">
+    <div class="brand">
+      <p class="brand-eyebrow">Officina · taller de atrezo</p>
+      <h1 class="brand-name">Officina Tesserarum</h1>
+      <p class="brand-sub">Pasaportes romanos <strong>ficticios</strong> para recreación histórica, juegos, eventos, cosplay y decoración. Genera DXF de fabricación y plano de plegado.</p>
+    </div>
+    <p class="fiction-stamp" role="note">Documento ficticio · recreación histórica · sin validez oficial</p>
+  </header>
+
+  <main class="workspace">
+    <aside class="controls" aria-label="Datos y configuración">
+      <form id="form" class="panel" novalidate>
+        <h2 class="panel-title">Datos</h2>
+        <div class="field">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" name="nombre" type="text" autocomplete="off" maxlength="60" value="Marcus Valerius" aria-describedby="nombre-msg">
+          <p class="field-msg" id="nombre-msg" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="procedencia">Procedencia</label>
+          <input id="procedencia" name="procedencia" type="text" autocomplete="off" maxlength="60" value="Hispania Tarraconensis" aria-describedby="procedencia-msg procedencia-hint">
+          <p class="field-hint" id="procedencia-hint"></p>
+          <p class="field-msg" id="procedencia-msg" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="style">Estilo</label>
+          <select id="style" name="style">
+            <option value="marmol">Mármol romano</option>
+            <option value="pergamino">Pergamino</option>
+            <option value="militar">Militar romano</option>
+            <option value="senado">Senado romano</option>
+            <option value="tabula">Tabula histórica</option>
+          </select>
+          <p class="field-hint" id="style-hint"></p>
+        </div>
+        <button type="submit" class="btn btn-primary btn-generate" id="generate">GENERAR DOCUMENTO</button>
+        <p class="form-status" id="form-status" aria-live="polite"></p>
+
+        <details class="custom" id="custom" open>
+          <summary>Personalización</summary>
+          <fieldset>
+            <legend>Formato</legend>
+            <div class="grid2">
+              <div class="field"><label for="panelWidth">Ancho de panel <span class="unit">mm</span></label><input id="panelWidth" type="number" min="40" max="300" step="1" value="90"></div>
+              <div class="field"><label for="height">Alto <span class="unit">mm</span></label><input id="height" type="number" min="50" max="400" step="1" value="130"></div>
+              <div class="field"><label for="panels">Páginas / paneles</label><input id="panels" type="number" min="2" max="6" step="1" value="3"></div>
+              <div class="field"><label for="scale">Escala <span class="unit">%</span></label><input id="scale" type="number" min="25" max="400" step="5" value="100"></div>
+              <div class="field"><label for="foldType">Plegado</label>
+                <select id="foldType"><option value="zigzag">Acordeón</option><option value="roll">Enrollado</option></select></div>
+              <div class="field"><label for="foldCompensation">Compensación <span class="unit">mm</span></label><input id="foldCompensation" type="number" min="0" max="5" step="0.1" value="1.5"></div>
+              <div class="field"><label for="margin">Margen seguro <span class="unit">mm</span></label><input id="margin" type="number" min="2" max="20" step="0.5" value="5"></div>
+              <div class="field"><label for="cornerRadius">Radio esquinas <span class="unit">mm</span></label><input id="cornerRadius" type="number" min="0" max="15" step="0.5" value="3"></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Texto y diseño</legend>
+            <div class="grid2">
+              <div class="field"><label for="textSize">Tamaño de texto <span class="unit">mm</span></label><input id="textSize" type="number" min="1.5" max="8" step="0.1" value="3.2"></div>
+              <div class="field"><label for="language">Idioma</label>
+                <select id="language"><option value="la-es">Latín + español</option><option value="la">Latín</option><option value="es">Español</option><option value="en-la">English + Latin</option></select></div>
+              <div class="field span2"><label for="ornament">Ornamentación: <output id="ornament-out" for="ornament">Ornamentado</output></label><input id="ornament" type="range" min="0" max="3" step="1" value="2"></div>
+              <div class="field"><label for="lineWidth">Grosor de línea <span class="unit">mm</span></label><input id="lineWidth" type="number" min="0.05" max="1" step="0.05" value="0.2"></div>
+              <div class="field"><label for="textMode">Textos como</label>
+                <select id="textMode"><option value="geometry">Geometría</option><option value="text">Entidades TEXT</option><option value="both">Ambos</option></select></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Exportación</legend>
+            <div class="grid2">
+              <div class="field"><label for="units">Unidades</label>
+                <select id="units"><option value="mm">Milímetros</option><option value="cm">Centímetros</option><option value="in">Pulgadas</option></select></div>
+              <div class="field"><label for="dxfVersion">Versión DXF</label>
+                <select id="dxfVersion"><option value="R2000">R2000</option><option value="R12">R12</option></select></div>
+              <div class="field"><label for="foldLineStyle">Línea de plegado</label>
+                <select id="foldLineStyle"><option value="continuous">Continua</option><option value="dashed">Perforada</option></select></div>
+              <div class="field check"><input id="foldNotches" type="checkbox"><label for="foldNotches">Muescas en los pliegues</label></div>
+            </div>
+            <p class="field-hint" id="export-hint"></p>
+          </fieldset>
+          <p class="sheet-summary" id="sheet-summary"></p>
+          <ul class="config-errors" id="config-errors" aria-live="polite"></ul>
+          <button type="button" class="btn btn-quiet" id="reset">Restablecer valores</button>
+        </details>
+      </form>
+    </aside>
+
+    <section class="stage" aria-label="Vista previa y descargas">
+      <div class="stage-bar">
+        <div class="tabs" role="tablist" aria-label="Tipo de vista">
+          <button role="tab" id="tab-material" aria-selected="true" aria-controls="preview" class="tab">Acabado</button>
+          <button role="tab" id="tab-layers" aria-selected="false" aria-controls="preview" class="tab">Capas DXF</button>
+          <button role="tab" id="tab-plan" aria-selected="false" aria-controls="preview" class="tab">Plano de plegado</button>
+        </div>
+        <div class="zoom" role="group" aria-label="Zoom">
+          <button class="btn btn-icon" id="zoom-out" aria-label="Alejar" title="Alejar">−</button>
+          <button class="btn btn-icon btn-fit" id="zoom-fit" title="Ajustar a la ventana">Ajustar</button>
+          <button class="btn btn-icon" id="zoom-in" aria-label="Acercar" title="Acercar">+</button>
+        </div>
+      </div>
+      <div class="layer-toggles" id="layer-toggles" hidden></div>
+      <div class="preview-wrap">
+        <div class="preview" id="preview" role="tabpanel" aria-live="polite"><p class="preview-empty">Generando la vista previa…</p></div>
+        <span class="stale-badge" id="stale" hidden>Cambios sin aplicar · pulsa GENERAR DOCUMENTO</span>
+      </div>
+      <p class="readout" id="readout"></p>
+
+      <div class="downloads panel">
+        <div class="dl-main">
+          <button class="btn btn-primary" id="dl-dxf" disabled>DESCARGAR DXF</button>
+          <button class="btn btn-primary" id="dl-plan" disabled>DESCARGAR PLANO DE PLEGADO</button>
+          <button class="btn btn-accent" id="dl-all" disabled>DESCARGAR TODO</button>
+        </div>
+        <div class="dl-extra">
+          <button class="btn btn-quiet" id="copy-dxf" disabled>Copiar DXF al portapapeles</button>
+          <button class="btn btn-quiet" id="dl-svg" disabled>Vista previa (SVG)</button>
+        </div>
+        <p class="dl-note" id="dl-note"></p>
+        <p class="dl-status" id="dl-status" aria-live="polite"></p>
+      </div>
+
+      <div class="results">
+        <section class="panel validation" aria-labelledby="val-title">
+          <h2 class="panel-title" id="val-title">Validación antes de descargar</h2>
+          <p class="val-summary" id="val-summary"></p>
+          <div id="val-groups"></div>
+        </section>
+        <section class="panel datacard" aria-labelledby="data-title">
+          <h2 class="panel-title" id="data-title">Datos generados</h2>
+          <dl class="fields" id="fields"></dl>
+          <p class="data-note" id="data-note"></p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p>Piezas de atrezo: no imitan formatos, numeraciones, elementos de seguridad ni zonas legibles por máquina de documentos reales. Mismos datos y configuración → mismos archivos.</p>
+  </footer>
+</div>
+<!-- APP:BODY:END -->
+<script type="module" src="src/ui/app.js"></script>
+</body>
+</html>

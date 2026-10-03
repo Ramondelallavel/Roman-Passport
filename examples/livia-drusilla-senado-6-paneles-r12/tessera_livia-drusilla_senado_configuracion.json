@@ -1,0 +1,29 @@
+{
+  "app": "Officina Tesserarum",
+  "version": "1.0.0",
+  "input": {
+    "nombre": "Livia Drusilla",
+    "procedencia": "Roma"
+  },
+  "config": {
+    "style": "senado",
+    "panelWidth": 90,
+    "height": 130,
+    "panels": 6,
+    "foldType": "zigzag",
+    "foldCompensation": 1.5,
+    "scale": 1,
+    "textSize": 3.2,
+    "ornament": 2,
+    "language": "la-es",
+    "lineWidth": 0.2,
+    "units": "mm",
+    "margin": 5,
+    "cornerRadius": 3,
+    "foldNotches": true,
+    "foldLineStyle": "dashed",
+    "textMode": "geometry",
+    "dxfVersion": "R12"
+  },
+  "fingerprint": "1C3AF0CF7C8968"
+}

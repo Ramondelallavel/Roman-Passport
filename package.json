@@ -1,0 +1,17 @@
+{
+  "name": "officina-tesserarum",
+  "version": "1.0.0",
+  "description": "Generador de pasaportes romanos ficticios (atrezo / recreación histórica) con exportación DXF para corte láser, CNC y CAD.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "example": "node scripts/generate.mjs --nombre \"Marcus Valerius\" --procedencia \"Hispania Tarraconensis\" --out examples/marcus-valerius",
+    "generate": "node scripts/generate.mjs"
+  }
+}

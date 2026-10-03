@@ -1,0 +1,101 @@
+Officina Tesserarum 1.0.0 — FICHA TÉCNICA
+========================================================================
+DOCUMENTO FICTICIO — RECREACIÓN HISTÓRICA — SIN VALIDEZ OFICIAL
+DOCVMENTVM FICTVM — SINE VALORE OFFICIALI
+Pieza de atrezo para recreación histórica, juego, evento, cosplay o decoración.
+No imita ni reproduce ningún pasaporte o documento oficial real.
+
+DATOS GENERADOS
+------------------------------------------------------------------------
+NOMBRE: MARCVS VALERIVS
+ORIGO / PROCEDENCIA: HISPANIA TARRACONENSIS
+CIVITAS: TARRACO (capital provincial)
+PROVINCIA: HISPANIA TARRACONENSIS — Hispania Tarraconense [inferida por nombre de provincia; ambientación histórica c. 120 d.C.]
+IDENTIFICADOR FICTICIO: FICT·IV·MCCCXI
+FECHA DE EMISIÓN FICTICIA: A.D. VIII KAL. OCT. DCCCLXXIV A.V.C. (= 24 DE SEPTIEMBRE DEL AÑO 121 D.C.)
+TEXTO DECORATIVO EN LATÍN: «OMNES VIAE ROMAM DVCVNT» — TODOS LOS CAMINOS LLEVAN A ROMA
+ITINERARIO: TARRACO → NARBO MARTIVS → ARELATE → GENVA → PISAE → ROMA
+MARCA: DOCUMENTO FICTICIO — RECREACIÓN HISTÓRICA — SIN VALIDEZ OFICIAL / DOCVMENTVM FICTVM — SINE VALORE OFFICIALI
+Inferencia de provincia: nombre de provincia («hispania tarraconensis»); confianza alta.
+
+CONFIGURACIÓN
+------------------------------------------------------------------------
+Estilo: Mármol romano · Ornamentación: 2 (Ornamentado) · Idioma: Latín + castellano
+Paneles: 3 · Plegado: acordeón · Escala: 100 %
+Texto base: 3.2 mm · Grosor de línea: 0.2 mm · Modo de texto: geometry
+DXF: R2000 · Unidades: mm · Línea de plegado: continuous · Muescas: no
+
+MEDIDAS (calculadas automáticamente)
+------------------------------------------------------------------------
+Hoja desplegada: 270 mm × 130 mm
+  P1 PORTADA        x 0 mm → 90 mm  (ancho 90 mm)
+  P2 DATOS          x 90 mm → 180 mm  (ancho 90 mm)
+  P3 INSCRIPCIÓN    x 180 mm → 270 mm  (ancho 90 mm)
+  F1 MONTE  en x = 90 mm · orden 1
+  F2 VALLE  en x = 180 mm · orden 2
+Margen de seguridad: 5 mm · Radio de esquinas: 3 mm
+
+ARCHIVOS DXF
+------------------------------------------------------------------------
+Diseño: AC1015 · 768.299 bytes · 2352 entidades (2275 polilíneas, 47 líneas, 23 círculos, 7 arcos, 0 textos)
+Plano : AC1015 · 623.564 bytes · 1495 entidades (1438 polilíneas, 50 líneas, 7 círculos, 0 arcos, 0 textos)
+Huella del diseño: 184B03CE1B3CFB · Huella del plano: 122B70669ACE67
+
+CAPAS
+------------------------------------------------------------------------
+CORTE           Rojo     Corte pasante (contorno cerrado). Lo último en cortarse.
+PLEGADO         Verde    Marcar/rayar a baja potencia o hendir. Monte: trazo-punto · Valle: discontinuo.
+GRABADO         Azul     Grabado vectorial de marcos, filetes y cartelas.
+TEXTO           Blanco   Textos (tipografía de trazo único: grabado vectorial o fresa en V).
+DECORACION      Magenta  Ornamentación (laureles, águila, columnas, cenefas, sellos).
+MARCA_FICCION   Naranja  Marca obligatoria «DOCUMENTO FICTICIO». Grabar siempre.
+MARGEN          Gris     Zona segura. Referencia: NO fabricar (no imprimible en R2000).
+
+VALIDACIÓN (antes de la descarga)
+------------------------------------------------------------------------
+Geometría: VÁLIDO
+  [OK]   Capas obligatorias presentes — 7 capas: CORTE, GRABADO, TEXTO, PLEGADO, DECORACION, MARGEN, MARCA_FICCION
+  [OK]   Coordenadas numéricas válidas — 2352 entidades revisadas
+  [OK]   Contorno de corte cerrado — 1 contorno(s) cerrado(s)
+  [OK]   Contorno de corte sin autointersecciones — Polígono simple
+  [OK]   Medidas exactas del contorno — 270 × 130 mm (esperado 270 × 130 mm)
+  [OK]   Líneas de plegado correctas — 2 pliegue(s): F1 monte x=90, F2 valle x=180
+  [OK]   Grabado y decoración dentro de la zona segura — Holgura mínima a cortes y pliegues: 5.5 mm
+  [OK]   Sin líneas duplicadas ni superpuestas — Ningún tramo repetido
+  [OK]   Textos ajustados a sus paneles — 33 bloques; altura mínima 1.28 mm
+  [OK]   Marca «DOCUMENTO FICTICIO — SIN VALIDEZ OFICIAL» visible — Presente en 3 de 3 paneles
+  [OK]   Detalles grabables (≥ 0,3 mm) — Sin detalles por debajo del umbral
+Plano: VÁLIDO
+  [OK]   Contorno del plano = contorno de corte del diseño — 8 vértices idénticos
+  [OK]   Pliegues del plano en las mismas posiciones y sentido — F1: 90 mm MONTE · F2: 180 mm VALLE
+  [OK]   Márgenes del plano = zonas seguras del diseño — 3 zonas
+  [OK]   Contorno del plano cerrado — 1 contorno(s)
+  [OK]   Plano sin entidades duplicadas — 1495 entidades
+DXF diseño: VÁLIDO
+  [OK]   Formato DXF ASCII bien formado — 53203 pares código/valor
+  [OK]   Longitud de cadenas dentro del límite — Cadena más larga: 27 caracteres
+  [OK]   Secciones completas y en orden, con EOF — HEADER → CLASSES → TABLES → BLOCKS → ENTITIES → OBJECTS → EOF
+  [OK]   Versión y unidades declaradas — $ACADVER AC1015 · $INSUNITS 4 (mm)
+  [OK]   Tablas completas con recuentos exactos — 9 tablas; 8 capas, 6 tipos de línea
+  [OK]   Entidades válidas (tipos, capas y tipos de línea declarados) — 2352 entidades en 7 capas
+  [OK]   Polilíneas de CORTE marcadas como cerradas — Bandera de cierre (70 = 1) presente
+  [OK]   Handles únicos y referencias válidas — 2394 handles · duplicados 0 · propietarios inexistentes 0 · $HANDSEED 95B > 95A
+  [OK]   Relectura idéntica al modelo (entidades por capa) — CORTE 1 · PLEGADO 2 · MARGEN 3 · GRABADO 23 · DECORACION 168 · MARCA_FICCION 271 · TEXTO 1884
+  [OK]   Coordenadas releídas = modelo geométrico — 270.000 × 130.000 mm (extensión de vértices)
+DXF plano: VÁLIDO
+  [OK]   Formato DXF ASCII bien formado — 41273 pares código/valor
+  [OK]   Longitud de cadenas dentro del límite — Cadena más larga: 27 caracteres
+  [OK]   Secciones completas y en orden, con EOF — HEADER → CLASSES → TABLES → BLOCKS → ENTITIES → OBJECTS → EOF
+  [OK]   Versión y unidades declaradas — $ACADVER AC1015 · $INSUNITS 4 (mm)
+  [OK]   Tablas completas con recuentos exactos — 9 tablas; 11 capas, 6 tipos de línea
+  [OK]   Entidades válidas (tipos, capas y tipos de línea declarados) — 1495 entidades en 10 capas
+  [OK]   Polilíneas de CORTE marcadas como cerradas — Bandera de cierre (70 = 1) presente
+  [OK]   Handles únicos y referencias válidas — 1540 handles · duplicados 0 · propietarios inexistentes 0 · $HANDSEED 605 > 604
+  [OK]   Relectura idéntica al modelo (entidades por capa) — CONTORNO 1 · PLEGADO_MONTE 1 · PLEGADO_VALLE 1 · MARGEN 3 · PANELES 77 · INDICACIONES 132 · COTAS 72 · LEYENDA 724 · CAJETIN 409 · MARCA_FICCION 75
+  [OK]   Coordenadas releídas = modelo geométrico — 287.412 × 343.151 mm (extensión de vértices)
+
+REPRODUCIBILIDAD
+------------------------------------------------------------------------
+Los mismos datos y la misma configuración generan exactamente los mismos archivos.
+Entrada: {"nombre":"Marcus Valerius","procedencia":"Hispania Tarraconensis"}
+Configuración: {"style":"marmol","panelWidth":90,"height":130,"panels":3,"foldType":"zigzag","foldCompensation":1.5,"scale":1,"textSize":3.2,"ornament":2,"language":"la-es","lineWidth":0.2,"units":"mm","margin":5,"cornerRadius":3,"foldNotches":false,"foldLineStyle":"continuous","textMode":"geometry","dxfVersion":"R2000"}

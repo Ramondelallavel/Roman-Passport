@@ -1,0 +1,105 @@
+Officina Tesserarum 1.0.0 — FICHA TÉCNICA
+========================================================================
+DOCUMENTO FICTICIO — RECREACIÓN HISTÓRICA — SIN VALIDEZ OFICIAL
+DOCVMENTVM FICTVM — SINE VALORE OFFICIALI
+Pieza de atrezo para recreación histórica, juego, evento, cosplay o decoración.
+No imita ni reproduce ningún pasaporte o documento oficial real.
+
+DATOS GENERADOS
+------------------------------------------------------------------------
+NOMBRE: LIVIA DRVSILLA
+ORIGO / PROCEDENCIA: ROMA
+CIVITAS: ROMA
+PROVINCIA: ITALIA — Italia (suelo itálico) [inferida por ciudad reconocida; ambientación histórica c. 120 d.C.]
+IDENTIFICADOR FICTICIO: FICT·XVIII·CMLXXVIII
+FECHA DE EMISIÓN FICTICIA: A.D. III KAL. DEC. DCCCLXXXVIII A.V.C. (= 29 DE NOVIEMBRE DEL AÑO 135 D.C.)
+TEXTO DECORATIVO EN LATÍN: «CIVIS ROMANVS SVM» — SOY CIUDADANO ROMANO
+ITINERARIO: ROMA → OSTIA
+MARCA: DOCUMENTO FICTICIO — RECREACIÓN HISTÓRICA — SIN VALIDEZ OFICIAL / DOCVMENTVM FICTVM — SINE VALORE OFFICIALI
+Inferencia de provincia: ciudad reconocida («roma»); confianza alta.
+
+CONFIGURACIÓN
+------------------------------------------------------------------------
+Estilo: Senado romano · Ornamentación: 2 (Ornamentado) · Idioma: Latín + castellano
+Paneles: 6 · Plegado: acordeón · Escala: 100 %
+Texto base: 3.2 mm · Grosor de línea: 0.2 mm · Modo de texto: geometry
+DXF: R12 · Unidades: mm · Línea de plegado: dashed · Muescas: sí
+
+MEDIDAS (calculadas automáticamente)
+------------------------------------------------------------------------
+Hoja desplegada: 540 mm × 130 mm
+  P1 PORTADA        x 0 mm → 90 mm  (ancho 90 mm)
+  P2 DATOS          x 90 mm → 180 mm  (ancho 90 mm)
+  P3 INSCRIPCIÓN    x 180 mm → 270 mm  (ancho 90 mm)
+  P4 ITINERARIO     x 270 mm → 360 mm  (ancho 90 mm)
+  P5 SELLOS         x 360 mm → 450 mm  (ancho 90 mm)
+  P6 CONTRAPORTADA  x 450 mm → 540 mm  (ancho 90 mm)
+  F1 MONTE  en x = 90 mm · orden 1
+  F2 VALLE  en x = 180 mm · orden 2
+  F3 MONTE  en x = 270 mm · orden 3
+  F4 VALLE  en x = 360 mm · orden 4
+  F5 MONTE  en x = 450 mm · orden 5
+Margen de seguridad: 5 mm · Radio de esquinas: 3 mm
+
+ARCHIVOS DXF
+------------------------------------------------------------------------
+Diseño: AC1009 · 2.455.740 bytes · 4196 entidades (3632 polilíneas, 189 líneas, 375 círculos, 0 arcos, 0 textos)
+Plano : AC1009 · 1.457.910 bytes · 1997 entidades (1889 polilíneas, 92 líneas, 16 círculos, 0 arcos, 0 textos)
+Huella del diseño: 1C3AF0CF7C8968 · Huella del plano: 17A0F4F6575EAC
+
+CAPAS
+------------------------------------------------------------------------
+CORTE           Rojo     Corte pasante (contorno cerrado). Lo último en cortarse.
+PLEGADO         Verde    Marcar/rayar a baja potencia o hendir. Monte: trazo-punto · Valle: discontinuo.
+GRABADO         Azul     Grabado vectorial de marcos, filetes y cartelas.
+TEXTO           Blanco   Textos (tipografía de trazo único: grabado vectorial o fresa en V).
+DECORACION      Magenta  Ornamentación (laureles, águila, columnas, cenefas, sellos).
+MARCA_FICCION   Naranja  Marca obligatoria «DOCUMENTO FICTICIO». Grabar siempre.
+MARGEN          Gris     Zona segura. Referencia: NO fabricar (no imprimible en R2000).
+
+VALIDACIÓN (antes de la descarga)
+------------------------------------------------------------------------
+Geometría: VÁLIDO
+  [OK]   Capas obligatorias presentes — 7 capas: CORTE, GRABADO, TEXTO, PLEGADO, DECORACION, MARGEN, MARCA_FICCION
+  [OK]   Coordenadas numéricas válidas — 4196 entidades revisadas
+  [OK]   Contorno de corte cerrado — 1 contorno(s) cerrado(s)
+  [OK]   Contorno de corte sin autointersecciones — Polígono simple
+  [OK]   Medidas exactas del contorno — 540 × 130 mm (esperado 540 × 130 mm)
+  [OK]   Líneas de plegado correctas — 5 pliegue(s): F1 monte x=90, F2 valle x=180, F3 monte x=270, F4 valle x=360, F5 monte x=450
+  [OK]   Grabado y decoración dentro de la zona segura — Holgura mínima a cortes y pliegues: 5.5 mm
+  [OK]   Sin líneas duplicadas ni superpuestas — Ningún tramo repetido
+  [OK]   Textos ajustados a sus paneles — 49 bloques; altura mínima 1.28 mm
+  [OK]   Marca «DOCUMENTO FICTICIO — SIN VALIDEZ OFICIAL» visible — Presente en 6 de 6 paneles
+  [OK]   Detalles grabables (≥ 0,3 mm) — Sin detalles por debajo del umbral
+Plano: VÁLIDO
+  [OK]   Contorno del plano = contorno de corte del diseño — 38 vértices idénticos
+  [OK]   Pliegues del plano en las mismas posiciones y sentido — F1: 90 mm MONTE · F2: 180 mm VALLE · F3: 270 mm MONTE · F4: 360 mm VALLE · F5: 450 mm MONTE
+  [OK]   Márgenes del plano = zonas seguras del diseño — 6 zonas
+  [OK]   Contorno del plano cerrado — 1 contorno(s)
+  [OK]   Plano sin entidades duplicadas — 1997 entidades
+DXF diseño: VÁLIDO
+  [OK]   Formato DXF ASCII bien formado — 180183 pares código/valor
+  [OK]   Longitud de cadenas dentro del límite — Cadena más larga: 27 caracteres
+  [OK]   Secciones completas y en orden, con EOF — HEADER → TABLES → BLOCKS → ENTITIES → EOF
+  [OK]   Versión y unidades declaradas — $ACADVER AC1009 · R12 sin $INSUNITS (archivo en mm)
+  [OK]   Tablas completas con recuentos exactos — 8 tablas; 8 capas, 4 tipos de línea
+  [OK]   Entidades válidas (tipos, capas y tipos de línea declarados) — 4196 entidades en 7 capas
+  [OK]   Polilíneas de CORTE marcadas como cerradas — Bandera de cierre (70 = 1) presente
+  [OK]   Relectura idéntica al modelo (entidades por capa) — CORTE 1 · PLEGADO 170 · MARGEN 6 · GRABADO 43 · DECORACION 837 · MARCA_FICCION 824 · TEXTO 2315
+  [OK]   Coordenadas releídas = modelo geométrico — 540.000 × 130.000 mm (extensión de vértices)
+DXF plano: VÁLIDO
+  [OK]   Formato DXF ASCII bien formado — 106297 pares código/valor
+  [OK]   Longitud de cadenas dentro del límite — Cadena más larga: 27 caracteres
+  [OK]   Secciones completas y en orden, con EOF — HEADER → TABLES → BLOCKS → ENTITIES → EOF
+  [OK]   Versión y unidades declaradas — $ACADVER AC1009 · R12 sin $INSUNITS (archivo en mm)
+  [OK]   Tablas completas con recuentos exactos — 8 tablas; 11 capas, 4 tipos de línea
+  [OK]   Entidades válidas (tipos, capas y tipos de línea declarados) — 1997 entidades en 10 capas
+  [OK]   Polilíneas de CORTE marcadas como cerradas — Bandera de cierre (70 = 1) presente
+  [OK]   Relectura idéntica al modelo (entidades por capa) — CONTORNO 1 · PLEGADO_MONTE 3 · PLEGADO_VALLE 2 · MARGEN 6 · PANELES 164 · INDICACIONES 326 · COTAS 111 · LEYENDA 891 · CAJETIN 418 · MARCA_FICCION 75
+  [OK]   Coordenadas releídas = modelo geométrico — 557.412 × 411.454 mm (extensión de vértices)
+
+REPRODUCIBILIDAD
+------------------------------------------------------------------------
+Los mismos datos y la misma configuración generan exactamente los mismos archivos.
+Entrada: {"nombre":"Livia Drusilla","procedencia":"Roma"}
+Configuración: {"style":"senado","panelWidth":90,"height":130,"panels":6,"foldType":"zigzag","foldCompensation":1.5,"scale":1,"textSize":3.2,"ornament":2,"language":"la-es","lineWidth":0.2,"units":"mm","margin":5,"cornerRadius":3,"foldNotches":true,"foldLineStyle":"dashed","textMode":"geometry","dxfVersion":"R12"}
