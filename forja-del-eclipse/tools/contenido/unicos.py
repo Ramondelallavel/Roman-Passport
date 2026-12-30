@@ -182,7 +182,7 @@ U("u_escudo_baluarte", "Puerta de la Ciudadela", "secundaria", "escudo", L, 50, 
   P("Nadie Pasa", "Bloquear otorga a los aliados cercanos un escudo del 4% (cada 2 s).", on=al("bloqueo", [escudo(4, 5, to="allies", r=7)], icd=2)), "Literalmente era la puerta.")
 U("u_escudo_sol", "Sol Partido", "secundaria", "escudo", M, 92, "boss:b_heraldos", {"blk": 12, "d_luz": 14, "r_all": 8},
   P("Reflejo Solar", "Bloquear devuelve un 300% de daño sagrado.", on=al("bloqueo", [arco(5, 100, 3.0, el="luz", brk=8)], icd=1.5)), "Una mitad. La otra es el eclipse.", "luz")
-U("u_trofeo_cornamenta", "Cornamenta del Rey Astado", "secundaria", "trofeo", L, 45, "secreto", {"atk%": 5, "hp%": 6},
+U("u_trofeo_cornamenta", "Cornamenta del Rey Astado", "secundaria", "trofeo", L, 45, "boss:x_astado", {"atk%": 5, "hp%": 6},
   P("Embestida Real", "Tus embestidas infligen un 40% más de daño y Quiebre.", mods={"dash+": 40}), "El bosque se inclina a su paso.")
 U("u_veneno_basilisco", "Lágrima de Basilisco", "secundaria", "veneno", L, 44, "boss:w_kharzul", {"dot": 18, "crit": 4},
   P("Petrificar", "Con 10 cargas de Veneno, el enemigo queda aturdido 1,5 s.", on=al("estado_max:veneno", [paso("status", id="aturdido", dur=1.5)], icd=4)), "Lloró una sola vez. Bastó.", "nat")
@@ -192,7 +192,7 @@ U("u_carcaj_infinito", "Carcaj de las Mil Bajas", "secundaria", "carcaj", L, 62,
   P("Flecha Extra", "20% de probabilidad de disparar una flecha adicional.", on=al("basico", [proy(0.8, spd=26, rng=13, w=0.35)], prob=0.2)), "Se rellena cada vez que alguien muere por él.")
 U("u_grimorio_madre", "Evangelio de Huesos", "secundaria", "grimorio", L, 72, "boss:b_malachar", {"summ": 22, "hp%": 6},
   P("Coro", "Tus invocaciones estallan al desaparecer: 180% de sombra.", on=al("invocacion_muere", [circulo(3.5, 1.8, el="som", o="victim")])), "Los márgenes están escritos con uñas.", "som")
-U("u_totem_abuelo", "Abuelo Roble", "secundaria", "totem", L, 48, "secreto", {"healp": 16, "regen%": 0.6},
+U("u_totem_abuelo", "Abuelo Roble", "secundaria", "totem", L, 48, "boss:w_behemot", {"healp": 16, "regen%": 0.6},
   P("Sombra del Roble", "Permanecer quieto regenera un 2% adicional de vida por segundo.", on=al("pasivo", cond="quieto", mods={"regen%": 2})), "Cuenta historias si lo riegas.", "nat")
 U("u_runa_primera", "Primera Runa", "secundaria", "runa", M, 90, "boss:x_vharn", {"cdr": 8, "def%": 10, "brk": 14},
   P("Palabra de Forja", "Cada 10 s tu siguiente habilidad no tiene coste e inflige un 40% más.", on=al("habilidad", [buff("u_runa1", 2, mods={"dmg": 40}, name="Palabra de Forja")], icd=10)), "Significa «sé».", "fue")
@@ -269,6 +269,15 @@ U("u_rel_reloj", "Reloj sin Manecillas", "reliquia", "joya", L, 72, "boss:b_viud
 U("u_rel_yunque", "Yunque de Bolsillo", "reliquia", "joya", L, 46, "boss:x_vharn", {"brk": 14, "atk%": 4}, P("Bien Templado", "Tus mejoras de forja tienen un 5% más de probabilidad de éxito.", mods={"forge+": 5}), "Pesa exactamente lo mismo que uno grande.")
 U("u_rel_mercader", "Libro de Cuentas Dorado", "reliquia", "joya", L, 50, "boss:e_mercader", {"gold": 40, "mf": 14}, P("Interés Compuesto", "Cada 10.000 de oro que llevas da +0,5% de daño (máx. +10%).", on=al("pasivo", cond="oro", mods={"dmg": 10})), "Todas las deudas siguen abiertas.")
 U("u_rel_eclipse", "Astrolabio de Vharn", "reliquia", "joya", X, 100, "ancestral", {"atk%": 9, "crit": 8, "area": 10, "mf": 25}, P("Alineación Perfecta", "Cada 30 s se alinean los astros 8 s: todas tus habilidades se recargan el doble de rápido y +20% de daño.", on=al("intervalo", [buff("u_astro", 8, mods={"dmg": 20, "cdr": 35}, name="Alineación Perfecta")], icd=30)), "Predice exactamente un eclipse. Este.", "luz")
+
+
+# ===================================================================== TROFEOS DE JEFES DE GREMIO Y MUNDIALES
+U("u_martillo_ymirion", "Primer Invierno", "arma", "gran_martillo", L, 62, "boss:w_ymirion", {"d_hie": 14, "brk": 16},
+  P("Paso del Titán", "Tu tercer golpe básico lanza un anillo helado de 6 m que inflige 180% y aplica Frío.", on=al("remate", [anillo(2.0, 6.0, 1.8, el="hie", brk=8, st=st("frio", 5, n=2))])), "Un dedo de Ymirion. El meñique.", "hie")
+U("u_tridente_belzaroth", "Cláusula Final", "arma", "lanza", M, 88, "boss:g_belzaroth", {"d_fue": 16, "dmg_elite": 14, "ls": 3},
+  P("Letra Pequeña", "Tus golpes firman un contrato: tras 3 s, el enemigo sufre 350% de daño de fuego (cada 5 s).", on=al("golpe", [circulo(2.5, 3.5, el="fue", o="victim", at=3.0, brk=10)], icd=5)), "Firmado con sangre. La tuya, si no lees.", "fue")
+U("u_relicario_hidra", "Séptimo Juramento", "reliquia", "joya", M, 90, "boss:g_hidra", {"hp%": 9, "dmg": 6, "regen%": 0.5},
+  P("Una Cabeza Más", "Al caer, regeneras un 40% de la vida y atacas un 30% más rápido 6 s (cada 120 s).", on=al("letal", [cura(40), buff("u_hidra7", 6, mods={"as": 30, "dmg": 15}, name="Una Cabeza Más")], icd=120)), "Seis ya cumplieron. Falta la que muerde.", "nat")
 
 # --------------------------------------------------------------------------- mascotas creadas por objetos
 MASCOTAS_OBJ = [
