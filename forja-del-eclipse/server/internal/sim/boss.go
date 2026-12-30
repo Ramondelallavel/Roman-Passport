@@ -15,6 +15,8 @@ type BossState struct {
 	T0      float64
 	Rage    float64 // instante de furia
 	Raged   bool
+	Esc     float64 // daño acumulado por la furia prolongada
+	EscT    float64
 	Mechs   int // mecánicas activas que lo ocupan
 	Busy    float64
 	Int     *Mech // interrupción en curso
@@ -308,6 +310,9 @@ func (w *World) ResetBoss(u *Unit) {
 	u.AI.Tgt, u.AI.State = nil, aiIdle
 	u.AI.CD = map[*content.Action]float64{}
 	tw, cp, ca, np := b.Twins, b.Copy, b.CopyAct, b.Np
+	if b.Esc > 0 {
+		u.DmgMul /= b.Esc
+	}
 	*b = BossState{B: b.B, Rage: 1e9, Twins: tw, Copy: cp, CopyAct: ca, Np: np}
 	w.evBoss(u, 4)
 }
@@ -340,9 +345,14 @@ func (w *World) bossTick(u *Unit) {
 	}
 	b.Reset = 0
 	if !b.Raged && w.T >= b.Rage {
-		b.Raged = true
+		b.Raged, b.Esc, b.EscT = true, 1, w.T+20
 		w.setEff(u, u, w.C.Statuses["enfurecido"], 9999, 1)
 		w.ev("S", u.Pos, u.ID, "¡Basta de juegos!")
+	}
+	if b.Raged && w.T >= b.EscT { // la furia crece: ningún combate se eterniza
+		b.EscT = w.T + 12
+		b.Esc *= 1.1
+		u.DmgMul *= 1.1
 	}
 	if w.T < b.Shift || w.T < b.Busy || (u.Act != nil && w.T < u.LockUntil) {
 		if u.Act != nil && u.Act.Chan && u.MvMul > 0 && a.Tgt != nil && a.Tgt.Alive() && w.T > u.Act.T0+u.Act.Cast && a.Tgt.Pos.Dist(u.Pos) > u.R+0.5 {

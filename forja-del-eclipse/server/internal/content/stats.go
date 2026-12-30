@@ -95,15 +95,23 @@ var statNames = map[string]Stat{
 // StatByName devuelve la estadística por su clave de contenido.
 func StatByName(n string) (Stat, bool) { s, ok := statNames[n]; return s, ok }
 
+var nombreStat = func() (out [NStats]string) {
+	for k, v := range statNames {
+		out[v] = k
+	}
+	return
+}()
+
 // StatName devuelve la clave de contenido de una estadística.
 func StatName(s Stat) string {
-	for k, v := range statNames {
-		if v == s {
-			return k
-		}
+	if int(s) < len(nombreStat) && nombreStat[s] != "" {
+		return nombreStat[s]
 	}
 	return "?"
 }
+
+// Name es la clave de contenido de la estadística.
+func (s Stat) Name() string { return StatName(s) }
 
 // Stats es un vector completo de estadísticas.
 type Stats [NStats]float64

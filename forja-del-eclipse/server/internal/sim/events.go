@@ -45,6 +45,12 @@ func (w *World) evTo(u *Unit, k string, a ...any) {
 	}
 }
 
+// Para manda un suceso privado a un héroe (capa de progresión).
+func (w *World) Para(u *Unit, k string, a ...any) { w.evTo(u, k, a...) }
+
+// Todos manda un suceso a todos los presentes.
+func (w *World) Todos(k string, a ...any) { w.evAll(k, a...) }
+
 func (w *World) note(n Note) { w.Notes = append(w.Notes, n) }
 
 // Append codifica el suceso.

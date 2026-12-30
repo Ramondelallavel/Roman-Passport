@@ -491,6 +491,7 @@ func (w *World) SpawnMob(d *content.Mob, lvl int, p V, o SpawnOpt) *Unit {
 		u.Hidden = true
 	}
 	w.add(u)
+	u.XPMul = d.XP // puede ser cero: barriles, caravanas…
 	if d.Boss != nil {
 		w.initBoss(u, d.Boss)
 	}

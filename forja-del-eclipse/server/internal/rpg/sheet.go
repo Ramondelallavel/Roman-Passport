@@ -40,7 +40,10 @@ type Char struct {
 	Aura    string              `json:"aura,omitempty"`
 	Title   string              `json:"title,omitempty"`
 	Reg     string              `json:"reg"`
-	Prog    map[string]int      `json:"prog"` // regiones, hogueras, jefes y secretos del personaje
+	Prog    map[string]int      `json:"prog"`          // jefes vencidos y avance del personaje
+	Mis     map[string][]int    `json:"mis"`           // misiones activas y progreso de sus objetivos
+	Hec     []string            `json:"hec"`           // misiones completadas
+	Libre   int                 `json:"lib,omitempty"` // reinicios de talentos gratuitos
 }
 
 // Extras son las mejoras de cuenta que se suman a la hoja.
@@ -136,7 +139,7 @@ func (ch *Char) DefaultLoad(ct *content.Content) {
 
 // NewChar crea un personaje de nivel 1.
 func NewChar(ct *content.Content, class, name string, look Look) *Char {
-	ch := &Char{Name: name, Class: class, Lvl: 1, Skills: map[string]*SkillSt{}, Look: look, Reg: ct.World.Regions[0].ID, Prog: map[string]int{}}
+	ch := &Char{Name: name, Class: class, Lvl: 1, Skills: map[string]*SkillSt{}, Look: look, Reg: ct.World.Regions[0].ID, Prog: map[string]int{}, Mis: map[string][]int{}}
 	c := ct.Classes[class]
 	for b := range ch.Talents {
 		ch.Talents[b] = make([]int, len(c.Tree[b].Nodes))
