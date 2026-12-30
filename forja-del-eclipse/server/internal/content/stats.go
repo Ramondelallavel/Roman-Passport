@@ -166,3 +166,9 @@ func elemOf(s string) (Elem, error) {
 	}
 	return Fis, fmt.Errorf("elemento desconocido %q", s)
 }
+
+// ElemByName devuelve un elemento por su id.
+func ElemByName(s string) (Elem, bool) {
+	e, err := elemOf(s)
+	return e, err == nil
+}
