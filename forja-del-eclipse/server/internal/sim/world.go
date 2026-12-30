@@ -487,7 +487,7 @@ func (w *World) SpawnMob(d *content.Mob, lvl int, p V, o SpawnOpt) *Unit {
 	if d.Life > 0 {
 		u.Expire = w.T + d.Life
 	}
-	if d.Hid > 0 {
+	if d.Hid > 0 && !o.Aggro { // los que llegan ya atacando no se esconden
 		u.Hidden = true
 	}
 	w.add(u)

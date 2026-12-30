@@ -108,6 +108,25 @@ func (w *World) Sync(u *Unit) []Ev {
 			w.evTo(u, e.K, e.A...)
 		}
 	}
+	for _, t := range w.traps {
+		w.evTo(u, "tr", int(t.ID), t.P, t.S.R, t.Until-w.T, t.E.U.Team, t.E.U.ID, t.E.A.ID)
+	}
+	for _, b := range w.beams {
+		w.evTo(u, "b", int(b.ID), b.U.ID, b.D+b.Off, b.Len, b.S.W, b.Until-w.T, int(w.elem(b.E, b.S)), b.S.Turn)
+	}
+	for _, x := range w.Units {
+		if x.B != nil && !x.Dead {
+			w.evBossTo(x, 5, u)
+		}
+	}
+	for _, m := range w.mechs {
+		if m.Until > w.T {
+			w.evTo(u, "M", int(m.ID), m.K, m.U.ID, m.Until-w.T, int(w.elem(m.E, m.S)), w.mpts(m), w.mids(m), append([]any{}, m.prm...), m.S.Sty)
+		}
+	}
+	if u.P != nil {
+		w.sendCD(u)
+	}
 	if s, ok := w.Mode.(interface{ Sincroniza(*World, *Unit) }); ok {
 		s.Sincroniza(w, u)
 	}

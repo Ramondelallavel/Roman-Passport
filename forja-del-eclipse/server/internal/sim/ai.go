@@ -580,6 +580,9 @@ func (w *World) walkFacing(u *Unit, dir, spd, face float64) bool {
 		}
 	}
 	p := w.M.Mueve(u.Pos, v.Mul(DT), u.R*0.85, u.Fly)
+	if c := w.confina(u, p); c != p {
+		p = w.M.Mueve(u.Pos, c.Sub(u.Pos).Lim(spd*DT), u.R*0.85, u.Fly)
+	}
 	moved := p.Dist(u.Pos)
 	u.Pos = p
 	u.Dir = turn(u.Dir, face, 10*DT)

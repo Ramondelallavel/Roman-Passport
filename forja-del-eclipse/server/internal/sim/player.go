@@ -133,7 +133,6 @@ type Player struct {
 	MvX, MvY float64
 	Ready    bool // cliente cargado
 	Score    int
-	Known    map[uint16]bool // unidades que el cliente conoce
 	Bonfire  V
 }
 
@@ -180,7 +179,7 @@ func (w *World) AddPlayer(s *Sheet) *Unit {
 	u := &Unit{Kind: KPlayer, Team: TeamHero, Name: s.Name, Lvl: s.Lvl, R: PlayerR, Scale: 1, Base: s.Base}
 	u.BaseSpd = s.Base[content.MS]
 	u.Base[content.MS] = 0
-	u.P = &Player{S: s, Res: s.Class.Res.Start, Dodges: DodgeMax, buf: bufAct{slot: -1}, Potions: w.C.Prog.Potions, Revives: w.C.Prog.FreeRev, Known: map[uint16]bool{}}
+	u.P = &Player{S: s, Res: s.Class.Res.Start, Dodges: DodgeMax, buf: bufAct{slot: -1}, Potions: w.C.Prog.Potions, Revives: w.C.Prog.FreeRev}
 	u.Trigs = trigsOf(s, w)
 	w.add(u)
 	u.P.Potions += int(u.Cur[content.PotAdd])
@@ -251,7 +250,6 @@ func (w *World) Leave(u *Unit) {
 func (w *World) Rejoin(u *Unit) {
 	u.P.Gone = false
 	u.P.In = nil
-	u.P.Known = map[uint16]bool{}
 	u.P.Ready = false
 	u.Untarget = false
 	if u.Alive() {
@@ -822,18 +820,33 @@ func (w *World) AddProp(p *Prop) *Prop {
 	return p
 }
 
+// PropEv es el estado de un objeto tal como lo ve un héroe (nil = cualquiera).
+func (w *World) PropEv(p *Prop, to *Unit) Ev {
+	key := p.Key
+	if p.K == "astro" { // la orientación buena se lee en el suelo, no en el objeto
+		key = "meta:" + p.Key
+	}
+	return Ev{K: "o", A: []any{p.ID, p.K, p.P, p.St, p.On && !p.Usado(to), p.Name, p.Hold, key, p.R, p.N}, To: to}
+}
+
+// Prop busca un objeto por su número.
+func (w *World) Prop(id int) *Prop {
+	for _, p := range w.Props {
+		if p.ID == id {
+			return p
+		}
+	}
+	return nil
+}
+
 // evProp anuncia el estado de un objeto (a uno o a todos).
 func (w *World) evProp(p *Prop, to *Unit) {
-	a := func(on bool) []any { return []any{p.ID, p.K, p.P, p.St, on, p.Name, p.Hold, p.Key, p.R, p.N} }
-	switch {
-	case to != nil:
-		w.evTo(to, "o", a(p.On && !p.Usado(to))...)
-	case len(p.Hecho) > 0:
-		for _, u := range w.Players {
-			w.evTo(u, "o", a(p.On && !p.Usado(u))...)
-		}
-	default:
-		w.evAll("o", a(p.On)...)
+	if to != nil || len(p.Hecho) == 0 {
+		w.Out = append(w.Out, w.PropEv(p, to))
+		return
+	}
+	for _, u := range w.Players {
+		w.Out = append(w.Out, w.PropEv(p, u))
 	}
 }
 

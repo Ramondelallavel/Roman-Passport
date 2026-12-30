@@ -94,9 +94,15 @@ func (w *World) SpawnBoss(b *content.Boss, lvl int, p V, o SpawnOpt) *Unit {
 	return all[0]
 }
 
-func (w *World) evBoss(u *Unit, kind int) {
+func (w *World) evBoss(u *Unit, kind int) { w.evBossTo(u, kind, nil) }
+
+func (w *World) evBossTo(u *Unit, kind int, to *Unit) {
 	p := u.B.B.Phases[u.B.Phase]
-	w.evAll("B", u.ID, u.B.B.ID, u.B.Phase, len(u.B.B.Phases), p.Name, p.Say, kind)
+	if to != nil {
+		w.evTo(to, "B", u.ID, u.B.B.ID, u.B.Phase, len(u.B.B.Phases), p.Name, "", kind, u.B.Engaged)
+		return
+	}
+	w.evAll("B", u.ID, u.B.B.ID, u.B.Phase, len(u.B.B.Phases), p.Name, p.Say, kind, u.B.Engaged)
 }
 
 // Rescale ajusta la vida del jefe al número de héroes presentes (jefes mundiales).
@@ -256,6 +262,7 @@ func (w *World) killedBoss(u, by *Unit) {
 		if m.U == u {
 			m.done = true
 			w.mechClear(m)
+			w.evAll("Mx", int(m.ID), false)
 		}
 	}
 	w.evBoss(u, 3)
@@ -282,6 +289,7 @@ func (w *World) ResetBoss(u *Unit) {
 		if m.U == u {
 			m.done = true
 			w.mechClear(m)
+			w.evAll("Mx", int(m.ID), false)
 		}
 	}
 	for _, c := range b.Clones {

@@ -247,6 +247,10 @@ func (w *World) recalc(u *Unit) {
 		}
 	}
 	c := &u.Cur
+	if k := c[content.Coop]; k > 0 && u.Kind == KPlayer && w.acompanado(u) {
+		c[content.Dmg] += k
+		c[content.DefP] += k
+	}
 	u.AtkV = math.Max(1, c[content.Atk]*(1+c[content.AtkP]/100))
 	u.DefV = math.Max(0, c[content.Def]*(1+math.Max(-80, c[content.DefP])/100))
 	mh := math.Max(1, c[content.HP]*(1+c[content.HPP]/100))
@@ -268,6 +272,19 @@ func (w *World) recalc(u *Unit) {
 	}
 	u.Spd = u.BaseSpd * math.Max(0.15, 1+ms/100)
 }
+
+// acompanado indica si hay otro héroe del mismo equipo en la partida.
+func (w *World) acompanado(u *Unit) bool {
+	for _, p := range w.Players {
+		if p != u && p.Team == u.Team && !p.P.Gone {
+			return true
+		}
+	}
+	return false
+}
+
+// StatReveal es la estadística que descubre secretos en el mapa.
+const StatReveal = content.Reveal
 
 func angDiff(a, b float64) float64 {
 	d := math.Mod(a-b, 2*math.Pi)

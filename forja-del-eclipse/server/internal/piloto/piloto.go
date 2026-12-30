@@ -27,6 +27,12 @@ type Piloto struct {
 	Stay   bool // no busca enemigos lejanos
 	NoAtk  bool
 	useAt  float64
+	// Filtro descarta objetivos (por ejemplo, enemigos tras una puerta cerrada).
+	Filtro  func(*U) bool
+	Usa     *Prop // objeto que se quiere usar
+	usaID   int
+	usaT    float64
+	MaxRuta int
 }
 
 // NuevoPiloto crea el piloto de un héroe.
@@ -363,6 +369,9 @@ func (p *Piloto) objetivo(me *U) *U {
 		if only != 0 && u.Boss && u.ID != only {
 			continue
 		}
+		if p.Filtro != nil && !p.Filtro(u) {
+			continue
+		}
 		d := u.P.Dist(me.P)
 		if p.Stay && d > 16 {
 			continue
@@ -466,12 +475,27 @@ func (p *Piloto) Piensa() sim.Input {
 	if v.Goal != nil && (tg == nil || p.NoAtk) {
 		goal, pref = v.Goal, 0.3
 	}
+	if p.Usa != nil {
+		if v.T < p.usaT { // usando: quieto hasta terminar
+			return in
+		}
+		g := p.Usa.P
+		goal, pref = &g, math.Max(0.4, p.Usa.R*0.8)
+		if g.Dist(me.P) < p.Usa.R+1.1 {
+			p.usaID, p.usaT = p.Usa.ID, v.T+p.Usa.Hold+0.35
+			in.Slot = sim.SlotUse
+			return in
+		}
+	}
+	if p.MaxRuta == 0 {
+		p.MaxRuta = 9000
+	}
 	wp := goal
 	if goal != nil && v.M != nil && !v.M.PasoLibre(me.P, *goal, 0.4, false) {
 		if v.T > p.pathAt {
-			p.path, p.pathAt = v.M.Ruta(me.P, *goal, 0.4, false, 9000), v.T+0.8
+			p.path, p.pathAt = v.M.Ruta(me.P, *goal, 0.4, false, p.MaxRuta), v.T+0.8
 		}
-		for len(p.path) > 0 && p.path[0].Dist(me.P) < 0.8 {
+		for len(p.path) > 0 && p.path[0].Dist(me.P) < 0.3 {
 			p.path = p.path[1:]
 		}
 		if len(p.path) > 0 {
@@ -488,6 +512,9 @@ func (p *Piloto) Piensa() sim.Input {
 	best, bc := cand{stop: true}, 1e18
 	eval := func(c cand) float64 {
 		s := p.peligro(me.P, c, me.Team)
+		if p.Usa != nil {
+			s *= 0.06 // merece la pena arriesgar para desactivar una mecánica
+		}
 		s += p.mecanica(me.P, c)
 		q := p.pos(me.P, c, 0.6)
 		if wp != nil {
@@ -515,6 +542,20 @@ func (p *Piloto) Piensa() sim.Input {
 			if s := eval(c); s < bc {
 				best, bc = c, s
 			}
+		}
+	}
+	if len(p.path) > 0 && wp != nil { // seguir la ruta con precisión en pasos estrechos
+		k := 0
+		for k+1 < len(p.path) && p.path[k].Dist(me.P) < 0.35 {
+			k++
+		}
+		d := p.path[k].Sub(me.P)
+		if x := wp.Sub(me.P); v.M.PasoLibre(me.P, *wp, 0.42, false) {
+			d = x
+		}
+		c := cand{dir: d.Ang(), tau: math.Max(0.05, math.Min(0.3, d.Len()/p.Spd))}
+		if r := p.peligro(me.P, c, me.Team) + p.mecanica(me.P, c); r < 30 && d.Len() > 0.05 {
+			best, bc = c, r
 		}
 	}
 	if v.Rnd() < 0.004 {
@@ -568,7 +609,7 @@ func (p *Piloto) Piensa() sim.Input {
 		}
 		return in
 	}
-	if tg == nil || p.NoAtk || v.T < p.next || bc > 60 {
+	if tg == nil || p.NoAtk || v.T < p.next || bc > 60 || p.Usa != nil && in.Dist > 5 {
 		return in
 	}
 	if v.M != nil && !v.M.Ve(me.P, tg.P) {

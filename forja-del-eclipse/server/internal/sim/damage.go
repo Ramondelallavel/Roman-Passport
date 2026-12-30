@@ -73,7 +73,7 @@ func (w *World) hurt(u, t *Unit, h Hit) (float64, bool) {
 		w.dodged(t, u, h)
 		return 0, false
 	}
-	if t.Invul() {
+	if t.Invul() || h.E != nil && h.E.A == trampaAct && t.P != nil && t.Cur[content.NoTrap] > 0 {
 		if !h.Dot {
 			w.evDmg(u, t, 0, FImmune, h.El)
 		}
@@ -279,7 +279,9 @@ func (w *World) hurt(u, t *Unit, h Hit) (float64, bool) {
 	if t.P != nil {
 		t.P.N.Taken += real
 		w.gain(t, t.P.S.Class.Res.Hurt)
-		t.P.interrupt(w)
+		if !h.Dot && !(h.E != nil && h.E.A == trampaAct) { // el veneno y las trampas duelen, pero no cortan la tarea
+			t.P.interrupt(w)
+		}
 	}
 	if t.AI != nil {
 		w.wake(t, u)

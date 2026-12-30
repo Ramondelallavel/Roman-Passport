@@ -8,6 +8,7 @@ import (
 
 	"forja/internal/content"
 	"forja/internal/mapa"
+	"forja/internal/red"
 	"forja/internal/sim"
 )
 
@@ -93,6 +94,7 @@ type Prop struct {
 	Hold float64
 	Key  string
 	R    float64
+	N    int
 }
 
 // Vista es el estado que conoce un cliente.
@@ -121,11 +123,19 @@ type Vista struct {
 	Rnd   func() float64
 	// Goal es un objetivo de movimiento externo (exploración).
 	Goal *V
+	// Estado de la partida según los avisos del servidor.
+	Salas map[int]int
+	Obs   map[string]string
+	Dones int
+	Fin   []any
+	Info  []any
+	Prop0 red.Propio
+	Hecho map[string]int // rótulos y mensajes vistos
 }
 
 // Nueva crea una vista vacía.
 func Nueva(c *content.Content, m *mapa.Mapa, me int, rnd func() float64) *Vista {
-	return &Vista{C: c, M: m, Me: me, Us: map[int]*U{}, tels: map[int]*tel{}, zs: map[int]*zona{}, ps: map[int]*proy{}, bs: map[int]*rayo{}, ms: map[int]*mec{}, traps: map[int]*zona{}, Props: map[int]*Prop{}, Seen: map[string]int{}, Mecs: map[string][2]int{}, Rnd: rnd, Reac: 0.28, Dodg: 2, Pots: 5}
+	return &Vista{C: c, M: m, Me: me, Us: map[int]*U{}, tels: map[int]*tel{}, zs: map[int]*zona{}, ps: map[int]*proy{}, bs: map[int]*rayo{}, ms: map[int]*mec{}, traps: map[int]*zona{}, Props: map[int]*Prop{}, Seen: map[string]int{}, Salas: map[int]int{}, Obs: map[string]string{}, Hecho: map[string]int{}, Mecs: map[string][2]int{}, Rnd: rnd, Reac: 0.28, Dodg: 2, Pots: 5}
 }
 
 func f(a []any, i int) float64 {
@@ -209,6 +219,10 @@ func (v *Vista) Ev(l []any) {
 	case "R":
 		if u := v.Us[n(a, 0)]; u != nil {
 			u.Down, u.Dead, u.P, u.HP = false, false, pv(a, 1), f(a, 4)
+		}
+	case "sh":
+		if u := v.Us[n(a, 0)]; u != nil {
+			u.Lvl, u.Max = n(a, 1), f(a, 2)
 		}
 	case "gn":
 		if u := v.Us[n(a, 0)]; u != nil {
@@ -309,7 +323,7 @@ func (v *Vista) Ev(l []any) {
 			delete(v.ms, n(a, 0))
 		}
 	case "o":
-		p := &Prop{ID: n(a, 0), K: str(a, 1), P: pv(a, 2), St: n(a, 4), On: n(a, 5) == 1, Name: str(a, 6), Hold: f(a, 7), Key: str(a, 8), R: f(a, 9)}
+		p := &Prop{ID: n(a, 0), K: str(a, 1), P: pv(a, 2), St: n(a, 4), On: n(a, 5) == 1, Name: str(a, 6), Hold: f(a, 7), Key: str(a, 8), R: f(a, 9), N: n(a, 10)}
 		v.Props[p.ID] = p
 	case "cd":
 		for i := 1; i <= 7; i++ {
@@ -319,8 +333,85 @@ func (v *Vista) Ev(l []any) {
 		for i := 1; i <= 5; i++ {
 			v.Ch[i] = n(a, 10+i)
 		}
-	case "LT":
+	case "dr":
+		if i := n(a, 0); v.M != nil && i < len(v.M.Doors) {
+			v.M.PonPuerta(i, n(a, 1) == 1)
+		}
+	case "tp":
+		if u := v.Us[n(a, 0)]; u != nil {
+			u.P = pv(a, 1)
+		}
+	case "sala":
+		v.Salas[n(a, 0)] = n(a, 1)
+	case "ob":
+		v.Obs[str(a, 0)] = str(a, 1)
+	case "ob-":
+		delete(v.Obs, str(a, 0))
+	case "don":
+		v.Dones = len(lst(a, 0))
+	case "fin":
+		v.Fin = a
+	case "ban":
+		v.Hecho[str(a, 0)+"/"+str(a, 1)]++
+	case "msg":
+		v.Hecho[str(a, 0)]++
+	case "clr":
+		v.limpia()
 	}
+}
+
+func (v *Vista) limpia() {
+	v.tels, v.zs, v.ps, v.bs, v.ms, v.traps = map[int]*tel{}, map[int]*zona{}, map[int]*proy{}, map[int]*rayo{}, map[int]*mec{}, map[int]*zona{}
+}
+
+// Mapa sustituye el mapa (entrada, reconexión o cambio de piso).
+func (v *Vista) Mapa(b []byte) error {
+	var o red.MsgMapa
+	if err := json.Unmarshal(b, &o); err != nil {
+		return err
+	}
+	m, err := o.Abre()
+	if err != nil {
+		return err
+	}
+	v.M, v.Me, v.Info = m, o.Yo, o.Info
+	v.Us, v.Props, v.Salas = map[int]*U{}, map[int]*Prop{}, map[int]int{}
+	v.limpia()
+	return nil
+}
+
+// Tick procesa un mensaje OpTick completo.
+func (v *Vista) Tick(b []byte) error {
+	p, err := red.Lee(b)
+	if err != nil {
+		return err
+	}
+	v.Avanza(float64(p.Tick) * sim.DT)
+	if len(p.Sucesos) > 0 {
+		var l [][]any
+		if err := json.Unmarshal(p.Sucesos, &l); err != nil {
+			return err
+		}
+		for _, x := range l {
+			v.Ev(x)
+		}
+	}
+	for _, x := range p.Unidades {
+		u := v.Us[int(x.ID)]
+		if u == nil {
+			continue
+		}
+		u.P, u.Dir, u.Moving = x.P, x.Dir, x.Mueve
+		if x.HP >= 0 {
+			u.HP = x.HP * u.Max
+		}
+	}
+	p.Sucesos = nil
+	v.Prop0 = *p
+	if u := v.Us[v.Me]; u != nil {
+		u.P, u.HP, u.Max = p.P, p.HP, p.Max
+	}
+	return nil
 }
 
 // Avanza actualiza el reloj y descarta lo caducado.

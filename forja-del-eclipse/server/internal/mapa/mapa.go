@@ -31,6 +31,15 @@ func (a Vec) Dot(b Vec) float64         { return a.X*b.X + a.Y*b.Y }
 func (a Vec) Ang() float64              { return math.Atan2(a.Y, a.X) }
 func Pol(ang, r float64) Vec            { return Vec{math.Cos(ang) * r, math.Sin(ang) * r} }
 func (a Vec) Lerp(b Vec, t float64) Vec { return Vec{a.X + (b.X-a.X)*t, a.Y + (b.Y-a.Y)*t} }
+
+// Lim recorta la longitud del vector.
+func (a Vec) Lim(l float64) Vec {
+	if n := a.Len(); n > l && n > 0 {
+		return a.Mul(l / n)
+	}
+	return a
+}
+
 func (a Vec) Norm() Vec {
 	l := a.Len()
 	if l < 1e-9 {
@@ -288,10 +297,37 @@ func (m *Mapa) Ve(a, b Vec) bool {
 	return true
 }
 
+// Cruza indica si una línea recta no atraviesa muros ni puertas cerradas (sí fosos y obstáculos bajos).
+func (m *Mapa) Cruza(a, b Vec) bool {
+	d := b.Sub(a)
+	n := int(math.Ceil(d.Len() / 0.25))
+	for i := 0; i <= n; i++ {
+		p := a.Add(d.Mul(float64(i) / float64(max(1, n))))
+		x, y := int(math.Floor(p.X)), int(math.Floor(p.Y))
+		if !m.In(x, y) || m.C[y*m.W+x] == Bloque || m.Dyn[y*m.W+x] != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// Llega indica si existe un camino completo entre dos puntos.
+func (m *Mapa) Llega(a, b Vec, r float64, vuela bool, nodos int) bool {
+	if m.PasoLibre(a, b, r*0.8, vuela) {
+		return true
+	}
+	c := m.Ruta(a, b, math.Min(r, 0.75), vuela, nodos)
+	if len(c) == 0 {
+		return int(a.X) == int(b.X) && int(a.Y) == int(b.Y)
+	}
+	f := c[len(c)-1]
+	return int(f.X) == int(b.X) && int(f.Y) == int(b.Y)
+}
+
 // PasoLibre indica si un círculo puede ir en línea recta de a a b.
 func (m *Mapa) PasoLibre(a, b Vec, r float64, vuela bool) bool {
 	d := b.Sub(a)
-	n := int(math.Ceil(d.Len() / 0.5))
+	n := int(math.Ceil(d.Len() / 0.3))
 	for i := 1; i <= n; i++ {
 		if !m.Libre(a.Add(d.Mul(float64(i)/float64(n))), r, vuela) {
 			return false
@@ -305,8 +341,8 @@ type nodo struct {
 	f, g float32
 }
 
-// Ruta busca un camino con A* (límite de nodos). Devuelve puntos intermedios o nil.
-func (m *Mapa) Ruta(a, b Vec, r float64, vuela bool, max int) []Vec {
+// Ruta busca un camino con A* (límite de nodos). Si no llega, conduce hasta el punto alcanzable más próximo.
+func (m *Mapa) Ruta(a, b Vec, r float64, vuela bool, lim int) []Vec {
 	ax, ay := int(a.X), int(a.Y)
 	bx, by := int(b.X), int(b.Y)
 	if !m.In(ax, ay) || !m.In(bx, by) {
@@ -367,7 +403,7 @@ func (m *Mapa) Ruta(a, b Vec, r float64, vuela bool, max int) []Vec {
 	}
 	best, bestH := start, h(start)
 	closed := map[int32]bool{}
-	for it := 0; len(heap) > 0 && it < max; it++ {
+	for it := 0; len(heap) > 0 && it < lim; it++ {
 		n := pop()
 		if n.i == goal {
 			best = goal

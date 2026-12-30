@@ -404,7 +404,7 @@ PVP = {
     "start": 1000, "k": 32,
     "ranks": [{"r": 0, "name": "Bronce", "color": "#a9713f"}, {"r": 1100, "name": "Plata", "color": "#b8c4d0"}, {"r": 1300, "name": "Oro", "color": "#ffcc33"}, {"r": 1500, "name": "Platino", "color": "#7ae0d0"},
               {"r": 1700, "name": "Diamante", "color": "#7ab8ff"}, {"r": 1900, "name": "Eclipse", "color": "#b04dff"}, {"r": 2100, "name": "Corona Negra", "color": "#ff9a1f"}],
-    "honor": {"win": 60, "loss": 20}, "norm": {"lvl": 100, "dmg": 0.42, "heal": 0.6, "cc": 0.6},
+    "honor": {"win": 60, "loss": 20}, "norm": {"lvl": 100, "dmg": 0.13, "heal": 0.3, "cc": 0.6},
 }
 
 FOSA = {"start": 1, "per": {"hp": 1.055, "dmg": 1.040}, "boss_every": 5, "chest_every": 5, "time": 180, "keyfloor": 30, "lvl": 20,

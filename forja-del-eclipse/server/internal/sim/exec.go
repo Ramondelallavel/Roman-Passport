@@ -687,6 +687,9 @@ func (w *World) push(t *Unit, dir, dist float64, by *Unit) {
 		return
 	}
 	b := w.M.Mueve(t.Pos, mapa.Pol(dir, dist), t.R*0.9, t.Fly)
+	if !w.M.PasoLibre(t.Pos, b, t.R*0.82, t.Fly) { // al resbalar por una esquina, la recta la atravesaría
+		b = w.M.Barrido(t.Pos, dir, dist, t.R*0.9, t.Fly)
+	}
 	if b.Dist(t.Pos) < 0.05 {
 		return
 	}
@@ -718,6 +721,9 @@ func (w *World) fireDash(e *Exec, s *content.Step) {
 		dist *= 1 + u.Cur[content.DashAdd]/100
 	}
 	b := w.M.Barrido(u.Pos, d, dist, u.R*0.9, u.Fly)
+	if c := w.confina(u, b); c != b && w.M.PasoLibre(u.Pos, c, u.R*0.85, u.Fly) {
+		b = c
+	}
 	dur := math.Max(0.05, b.Dist(u.Pos)/math.Max(1, s.Spd))
 	u.Forced = &Forced{Kind: "dash", A: u.Pos, B: b, T0: w.clk(u), Dur: dur, S: s, E: e, Hit: map[*Unit]bool{}, LastZone: u.Pos, Inv: s.Inv}
 	if !s.DirBack {
@@ -752,9 +758,27 @@ func (w *World) landing(u *Unit, to V, rng float64) V {
 	if l := d.Len(); l > rng && rng > 0 {
 		to = u.Pos.Add(d.Mul(rng / l))
 	}
+	to = w.confina(u, to)
 	p := w.M.Cercano(to, u.R*0.9, u.Fly)
-	if u.Kind == KPlayer && !w.M.Ve(u.Pos, p) {
+	if !w.M.Cruza(u.Pos, p) && (u.Kind == KPlayer || !w.alcanza(u, p)) { // nadie atraviesa muros ni puertas cerradas
 		p = w.M.Barrido(u.Pos, dirTo(u.Pos, to, u.Dir), to.Dist(u.Pos), u.R*0.9, u.Fly)
+	}
+	return p
+}
+
+// alcanza indica si la unidad podría llegar andando hasta el punto.
+func (w *World) alcanza(u *Unit, p V) bool {
+	return w.M.Llega(u.Pos, p, math.Min(u.R, 0.75), u.Fly, 1500)
+}
+
+// confina mantiene a los jefes (y sus reflejos) dentro de su sala.
+func (w *World) confina(u *Unit, p V) V {
+	if w.ArR <= 0 || u.B == nil && u.Tag != "clon" {
+		return p
+	}
+	lim := math.Max(1, w.ArR-u.R*0.5)
+	if d := p.Sub(w.ArC); d.Len() > lim {
+		return w.ArC.Add(d.Norm().Mul(lim))
 	}
 	return p
 }

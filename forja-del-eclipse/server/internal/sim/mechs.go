@@ -30,6 +30,7 @@ type Mech struct {
 	ang   float64
 	done  bool
 	excl  bool
+	prm   []any // parámetros anunciados (para quien se reconecta)
 }
 
 // arena devuelve el centro y el radio del espacio de combate del jefe.
@@ -63,7 +64,8 @@ func (w *World) evMech(m *Mech, prm ...any) {
 	if m.S.Txt != "" {
 		w.evAll("W", m.U.ID, m.S.Txt, m.Until-w.T)
 	}
-	w.evAll("M", int(m.ID), m.K, m.U.ID, m.Until-w.T, int(w.elem(m.E, m.S)), w.mpts(m), w.mids(m), append([]any{}, prm...), m.S.Sty)
+	m.prm = append([]any{}, prm...)
+	w.evAll("M", int(m.ID), m.K, m.U.ID, m.Until-w.T, int(w.elem(m.E, m.S)), w.mpts(m), w.mids(m), m.prm, m.S.Sty)
 }
 
 func (w *World) evMU(m *Mech, a ...any) { w.evAll("Mu", append([]any{int(m.ID)}, a...)...) }

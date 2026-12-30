@@ -317,6 +317,27 @@ func (m *ModoMazmorra) Tick(w *World) {
 				}
 			}
 		case 2:
+			if i != m.jefe && w.T-s.t0 > 6 { // si solo quedan emboscados, salen a por el grupo
+				n, h := m.vivos(i), 0
+				for _, u := range s.us {
+					if !u.Dead && u.Hidden {
+						h++
+					}
+				}
+				if h > 0 && h == n {
+					for _, u := range s.us {
+						if !u.Dead && u.Hidden {
+							w.reveal(u)
+							if t := w.nearest(u, u.Pos, 40, nil); t != nil {
+								u.AI.Tgt, u.AI.State = t, aiChase
+							}
+						}
+					}
+				}
+			}
+			if i != m.jefe && w.Tick%60 == 0 {
+				m.rescata(w, i)
+			}
 			if i != m.jefe && m.vivos(i) == 0 {
 				if s.ola < s.olas {
 					m.ola(w, i, true)
@@ -334,6 +355,25 @@ func (m *ModoMazmorra) Tick(w *World) {
 			w.Teleporta(p, p.Pos)
 		}
 	}
+}
+
+// rescata devuelve a la sala a los enemigos que hayan acabado en un lugar sin acceso.
+func (m *ModoMazmorra) rescata(w *World, i int) {
+	r := w.M.Salas[i]
+	c := r.Centro()
+	for _, u := range m.s[i].us {
+		if !u.Dead && u.Forced == nil && !r.Dentro(u.Pos, 1) && !w.alcanza(u, w.M.Cercano(c, 0.6, false)) {
+			w.reubica(u, c, 4)
+		}
+	}
+}
+
+// reubica recoloca a un enemigo cerca de un punto.
+func (w *World) reubica(u *Unit, c V, r float64) {
+	w.cancelAct(u, true)
+	u.Forced = nil
+	u.Pos = w.libreEn(c, 0, r, u.R, 0)
+	w.ev("hv", u.Pos, u.ID, u.Pos)
 }
 
 func (m *ModoMazmorra) enCalma(w *World) bool {
@@ -435,13 +475,20 @@ func (m *ModoMazmorra) jefeTick(w *World) {
 	}
 	if m.Boss.B.Engaged && m.entrada > 0 && w.T >= m.entrada {
 		m.entrada = 0
-		for _, p := range w.Players { // nadie se queda fuera
+		if pj >= 0 {
+			w.Puerta(pj, true)
+		}
+	}
+	if m.Boss.B.Engaged && m.entrada == 0 && pj >= 0 && w.M.Doors[pj].Closed && w.Tick%5 == 0 { // con la sala sellada nadie se queda fuera
+		for _, p := range w.Players {
 			if !p.P.Gone && !p.Dead && !r.Dentro(p.Pos, 0) {
 				w.Teleporta(p, w.libreEn(w.ArC.Add(centroPuerta(w.M.Doors[pj]).Sub(w.ArC).Norm().Mul(w.ArR*0.7)), 0, 2, 0.5, 0))
 			}
 		}
-		if pj >= 0 {
-			w.Puerta(pj, true)
+		for _, u := range w.Units {
+			if u.Kind == KMob && !u.Dead && u.Forced == nil && (u.B != nil || u.Room == m.jefe) && !r.Dentro(u.Pos, 0) {
+				w.reubica(u, w.ArC, w.ArR*0.6)
+			}
 		}
 	}
 	dentro := 0
@@ -714,7 +761,7 @@ func (m *ModoMazmorra) gimActiva(w *World, i int) {
 	case "veneno":
 		for _, p := range s.props {
 			if p.On {
-				s.zonas = append(s.zonas, w.zonaEntorno(p.P, 3.2, 0.42, 600, content.Nat, []content.StApply{{St: w.C.Statuses["veneno"], Dur: 3, P: 1, N: 1}}, m.lvl(w)))
+				s.zonas = append(s.zonas, w.zonaEntorno(p.P, 3.2, 0.3, 600, content.Nat, []content.StApply{{St: w.C.Statuses["veneno"], Dur: 2, P: 1, N: 1}}, m.lvl(w)))
 			}
 		}
 	case "oscuridad":

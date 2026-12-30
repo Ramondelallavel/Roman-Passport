@@ -3,67 +3,81 @@ package piloto
 import (
 	"math/rand"
 
+	"forja/internal/red"
 	"forja/internal/sim"
 )
 
-// Local conecta un piloto con un mundo en el mismo proceso, a través del mismo protocolo que usa un cliente.
+// Local conecta un piloto con un mundo del mismo proceso a través del mismo protocolo que usa un cliente real:
+// todo lo que ve y todo lo que envía pasa por la codificación de red.
 type Local struct {
 	W *sim.World
 	U *sim.Unit
+	E *red.Enlace
 	P *Piloto
-	b []byte
+	G *Guia
+	v int
 }
 
-// NuevoLocal crea el enlace y recibe las unidades ya presentes.
+// NuevoLocal crea el enlace y recibe el estado inicial.
 func NuevoLocal(w *sim.World, u *sim.Unit, seed int64) *Local {
 	r := rand.New(rand.NewSource(seed))
 	v := Nueva(w.C, w.M, int(u.ID), r.Float64)
-	l := &Local{W: w, U: u, P: NuevoPiloto(v, u.P.S)}
-	v.T = w.T
-	for _, x := range w.Units {
-		if !x.Dead {
-			e := w.SpawnEv(x, u)
-			l.ev(&e)
-		}
+	l := &Local{W: w, U: u, P: NuevoPiloto(v, u.P.S), E: red.Nuevo(w, u), v: w.MapVer}
+	if err := v.Mapa(red.JSON(red.Mapa(w, u))); err != nil {
+		panic(err)
 	}
+	l.G = NuevaGuia(l.P)
+	l.G.Orden = l.orden
+	l.entrega()
+	u.P.Ready = true
 	return l
 }
 
-func (l *Local) ev(e *sim.Ev) {
-	if e.To != nil && e.To != l.U && e.To2 != l.U {
-		return
-	}
-	if e.Near > 0 && l.U.Pos.Dist(e.At) > e.Near {
-		return
-	}
-	l.b = e.Append(l.b[:0])
-	if err := l.P.V.EvJSON(l.b); err != nil {
-		panic(string(l.b) + ": " + err.Error())
+// orden ejecuta una orden de partida como lo haría el servidor.
+func (l *Local) orden(k string, a int) {
+	switch k {
+	case "don":
+		l.W.Pick(l.U, a)
+	case "viaja":
+		if m, ok := l.W.Mode.(*sim.ModoRegion); ok {
+			m.Viaja(l.W, l.U, a)
+		}
 	}
 }
 
-// Recibe procesa los sucesos del último paso y las posiciones visibles.
+func (l *Local) entrega() {
+	if err := l.P.V.Tick(l.E.Paquete(l.W)); err != nil {
+		panic(err)
+	}
+	l.P.Res, l.P.Spd, l.P.S = l.P.V.Prop0.Res, l.P.V.Prop0.Spd, l.U.P.S
+}
+
+// Recibe procesa el último paso (llamar tras Step y antes de vaciar Out). Las instantáneas llegan a 10 Hz.
 func (l *Local) Recibe() {
-	v := l.P.V
-	v.Avanza(l.W.T)
-	v.M = l.W.M
-	for i := range l.W.Out {
-		l.ev(&l.W.Out[i])
-	}
-	for _, x := range l.W.Units {
-		if x.Dead || x.Pos.Dist(l.U.Pos) > 44 {
-			continue
+	if l.v != l.W.MapVer {
+		l.v = l.W.MapVer
+		if err := l.P.V.Mapa(red.JSON(red.Mapa(l.W, l.U))); err != nil {
+			panic(err)
 		}
-		u := v.Us[int(x.ID)]
-		if u == nil {
-			continue
-		}
-		u.P, u.Dir, u.HP, u.Max, u.Down = x.Pos, x.Dir, x.HP, x.MaxHP, x.Down
+		l.G.Reinicia()
 	}
-	l.P.Res = l.U.P.Res
-	l.P.S = l.U.P.S
-	l.P.Spd = l.U.Spd
+	l.E.Recoge(l.W)
+	if l.W.Tick%2 == 0 {
+		l.entrega()
+	} else {
+		l.P.V.T = l.W.T
+	}
 }
 
-// Juega envía el control de este paso.
-func (l *Local) Juega() { l.W.Push(l.U, l.P.Piensa()) }
+// Juega envía el control de este paso (codificado y decodificado como en la red).
+func (l *Local) Juega() {
+	var in sim.Input
+	if l.G.Activa {
+		in = l.G.Piensa()
+	} else {
+		in = l.P.Piensa()
+	}
+	for _, x := range red.LeeInputs(red.PonInputs([]sim.Input{in})) {
+		l.W.Push(l.U, x)
+	}
+}
