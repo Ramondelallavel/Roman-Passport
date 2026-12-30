@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.godot/
+*.import.bak
+client/android/build/
+client/export/
+server/bin/
+server/pgdata/
+server/backups/*.sql.gz
+server/.env
+*.keystore
+*.jks
+dist/
+node_modules/
+tools/arte/salida/
+tools/pruebas/salida/
