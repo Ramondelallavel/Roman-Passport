@@ -21,6 +21,7 @@ type Cfg struct {
 	Affixes []string
 	HPMul   float64 // escalado por piso de la fosa, evento…
 	DmgMul  float64
+	Unix    int64
 }
 
 // World es una partida en curso.
@@ -65,6 +66,13 @@ type World struct {
 	ArR        float64 // radio de la sala del jefe
 	Respawn    bool    // los caídos vuelven a la hoguera
 	NoRise     bool    // sin reanimaciones propias
+	RiseCD     float64 // espera mínima antes de levantarse
+	Quieto     bool    // cuenta atrás: nadie se mueve ni actúa
+	End        *Fin
+	Unix       int64 // hora real al crear la partida
+	MapVer     int   // cambia cuando el mapa se sustituye
+	obs        []obLine
+	amb        map[string]float64
 }
 
 type corpse struct {
@@ -91,10 +99,11 @@ type Mode interface {
 
 // New crea un mundo vacío.
 func New(cfg Cfg) *World {
-	w := &World{C: cfg.C, M: cfg.Map, Rng: rand.New(rand.NewSource(cfg.Seed)), Diff: cfg.Diff, PvP: cfg.PvP, Affix: map[string]bool{}, ByID: map[uint16]*Unit{}, HPMul: cfg.HPMul, DmgMul: cfg.DmgMul}
+	w := &World{C: cfg.C, M: cfg.Map, Rng: rand.New(rand.NewSource(cfg.Seed)), Diff: cfg.Diff, PvP: cfg.PvP, Affix: map[string]bool{}, ByID: map[uint16]*Unit{}, HPMul: cfg.HPMul, DmgMul: cfg.DmgMul, Unix: cfg.Unix}
 	if w.Diff == nil {
 		w.Diff = cfg.C.Diffs[0]
 	}
+	w.RiseCD = 1.2
 	if w.HPMul == 0 {
 		w.HPMul = 1
 	}

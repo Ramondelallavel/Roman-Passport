@@ -252,6 +252,16 @@ func (w *World) addZone(e *Exec, s *content.Step, g Pose) *Zone {
 	if e.U.Team != TeamHero { // aviso breve antes de dañar
 		z.Next = w.T + math.Max(0.45, s.Tick)
 	}
+	w.Out = append(w.Out, w.zoneEv(z, s.Dur))
+	w.zones = append(w.zones, z)
+	return z
+}
+
+func (w *World) zoneEv(z *Zone, dur float64) Ev {
+	if dur <= 0 {
+		return Ev{}
+	}
+	e, s := z.E, z.S
 	fol := 0
 	if z.Fol != nil {
 		fol = int(z.Fol.ID)
@@ -266,9 +276,7 @@ func (w *World) addZone(e *Exec, s *content.Step, g Pose) *Zone {
 	if s.Block {
 		kind |= 4
 	}
-	w.ev("z", z.P, int(z.ID), z.P, z.D, int(s.Sh), s.R, s.Len, s.W, s.Dur, int(w.elem(e, s)), e.U.Team, fol, s.MvSpd, e.A.ID, kind)
-	w.zones = append(w.zones, z)
-	return z
+	return Ev{K: "z", At: z.P, Near: vista, A: []any{int(z.ID), z.P, z.D, int(s.Sh), s.R, s.Len, s.W, dur, int(w.elem(e, s)), e.U.Team, fol, s.MvSpd, e.A.ID, kind}}
 }
 
 func (w *World) zoneTick() {

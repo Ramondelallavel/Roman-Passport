@@ -47,6 +47,8 @@ type Sheet struct {
 	Title, Guild   string
 	Prest          int
 	Power          int
+	Mem            map[string]int64 // memoria del personaje: cofres, secretos, hogueras… (solo lectura)
+	Anc            bool             // lleva un arma ancestral
 }
 
 // Input es un paquete de control del cliente (uno por cada 50 ms).
@@ -433,6 +435,9 @@ func (w *World) cdOf(u *Unit, a *content.Action, slot int) float64 {
 func (w *World) stepInput(u *Unit, in *Input) {
 	p := u.P
 	p.Clk += DT
+	if w.Quieto {
+		in.MX, in.MY, in.Slot = 0, 0, -1
+	}
 	mv := V{X: in.MX, Y: in.MY}
 	if l := mv.Len(); l > 1 {
 		mv = mv.Mul(1 / l)
@@ -793,6 +798,19 @@ type Prop struct {
 	Lvl   int
 	On    bool
 	Data  any
+	Hecho map[string]bool // jugadores que ya lo han usado (objetos personales)
+}
+
+// Usado indica si el objeto ya no está disponible para un héroe.
+func (p *Prop) Usado(u *Unit) bool { return u != nil && u.P != nil && p.Hecho[u.P.S.UID] }
+
+// Gasta marca un objeto personal como usado por un héroe.
+func (w *World) Gasta(p *Prop, u *Unit) {
+	if p.Hecho == nil {
+		p.Hecho = map[string]bool{}
+	}
+	p.Hecho[u.P.S.UID] = true
+	w.evProp(p, u)
 }
 
 // AddProp coloca un objeto.
@@ -800,20 +818,29 @@ func (w *World) AddProp(p *Prop) *Prop {
 	p.ID = len(w.Props) + 1
 	p.On = true
 	w.Props = append(w.Props, p)
-	w.evProp(p)
+	w.evProp(p, nil)
 	return p
 }
 
-func (w *World) propArgs(p *Prop) []any {
-	return []any{p.ID, p.K, p.P, p.St, p.On, p.Name, p.Hold, p.Key, p.R, p.N}
+// evProp anuncia el estado de un objeto (a uno o a todos).
+func (w *World) evProp(p *Prop, to *Unit) {
+	a := func(on bool) []any { return []any{p.ID, p.K, p.P, p.St, on, p.Name, p.Hold, p.Key, p.R, p.N} }
+	switch {
+	case to != nil:
+		w.evTo(to, "o", a(p.On && !p.Usado(to))...)
+	case len(p.Hecho) > 0:
+		for _, u := range w.Players {
+			w.evTo(u, "o", a(p.On && !p.Usado(u))...)
+		}
+	default:
+		w.evAll("o", a(p.On)...)
+	}
 }
-
-func (w *World) evProp(p *Prop) { w.evAll("o", w.propArgs(p)...) }
 
 // SetProp cambia el estado de un objeto y lo anuncia.
 func (w *World) SetProp(p *Prop, st int, on bool) {
 	p.St, p.On = st, on
-	w.evProp(p)
+	w.evProp(p, nil)
 }
 
 func (w *World) use(u *Unit) string {
@@ -830,7 +857,7 @@ func (w *World) use(u *Unit) string {
 	}
 	var pr *Prop
 	for _, x := range w.Props {
-		if x.On && x.P.Dist(u.Pos) < x.R+1.3 && (pr == nil || x.P.Dist(u.Pos) < pr.P.Dist(u.Pos)) {
+		if x.On && !x.Usado(u) && x.P.Dist(u.Pos) < x.R+1.3 && (pr == nil || x.P.Dist(u.Pos) < pr.P.Dist(u.Pos)) {
 			pr = x
 		}
 	}
@@ -935,7 +962,7 @@ func (w *World) downTick(u *Unit) {
 
 // rise levanta a un héroe caído por sus propios medios (gasta una reanimación o vuelve a la hoguera).
 func (w *World) rise(u *Unit) {
-	if w.T < u.DownUntil-w.C.Prog.DownTime+1.2 {
+	if w.T < u.DownUntil-w.C.Prog.DownTime+w.RiseCD {
 		return
 	}
 	if w.Respawn { // regiones: vuelve a la última hoguera

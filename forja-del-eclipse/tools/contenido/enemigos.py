@@ -302,6 +302,8 @@ M("m_cristal", "Cristal del Vacío", "todas", "constructo", "cristal", "turret",
   "Canta una nota que solo oyen los que van a morir.", res={"som": 90}, xp=0.4, noloot=True, sub=True, brk=0.8)
 M("m_barril", "Barril Explosivo", "todas", "constructo", "barril", "inert", 0.15, 1.0, 0, 0.45, [], "Etiqueta: «No agitar». Muy agitada.", xp=0, noloot=True, sub=True,
   on=[al("muerte_propia", [circulo(3.6, 3.0, el="fue", at=0.35, kb=2.0, all=True)])])
+M("m_caravana", "Caravana", "todas", "constructo", "caravana", "inert", 14.0, 0, 0, 1.3, [], "La rueda se rompe siempre en el peor sitio. Esta vez, en el peor de los peores.", xp=0, noloot=True, sub=True)
+M("m_pira", "Pira de Almas", "todas", "constructo", "pira", "inert", 4.5, 0, 0, 0.8, [], "Mientras arda, nadie en esta sala termina de morirse.", weak=["luz"], xp=0.3, noloot=True, sub=True, brk=0.8)
 M("m_huevo", "Huevo de Araña", "todas", "bestia", "huevo", "inert", 0.35, 0, 0, 0.55, [], "Late. Por favor, que deje de latir.", xp=0.1, noloot=True, sub=True, hatch={"u": "m_cria_arana", "n": 2, "t": 12})
 M("m_cria_arana", "Cría de Araña", "bosque", "bestia", "arana", "swarm", 0.3, 0.6, 5.2, 0.35, [
     A("cara_m", "Mordisquito", [arco(1.5, 80, 0.7, st=st("veneno", 3, 0.3))], cast=0.28, cd=1.3, rng=1.4, anim="bite", tele=False)],
