@@ -60,8 +60,14 @@ def ve_mods(m, donde):
             err(donde, "estadística desconocida", k)
 
 
+FAMILIAS = {m["fam"] for m in enemigos.ENEMIGOS}
+
+
 def ve_pasos(ps, donde):
     for p in ps:
+        if isinstance(p.get("vs"), dict):
+            for f in p["vs"]:
+                if f not in FAMILIAS: err(donde, "familia desconocida", f)
         k = p.get("k")
         if k not in PASOS:
             err(donde, "paso desconocido", k)
@@ -83,7 +89,7 @@ def ve_pasos(ps, donde):
             err(donde, "invocación desconocida", p["u"])
         if k == "mech":
             if p["m"] not in MECS: err(donde, "mecánica", p["m"])
-            if p.get("u") and p["u"] not in ENE and p["u"] != "esqueleto": err(donde, "unidad", p["u"])
+            if p.get("u") and p["u"] not in ENE: err(donde, "unidad", p["u"])
             if p.get("buff") and p["buff"] not in ESTADOS: err(donde, "buff", p["buff"])
         for sub in ("do", "ex", "burst"):
             if isinstance(p.get(sub), list):
@@ -191,6 +197,14 @@ salida = {
     "codice": {"pages": {k: {"name": v[0], "reg": v[1], "pages": v[2]} for k, v in codice.PAGINAS.items()}, "tips": codice.CONSEJOS},
 }
 
+def norm(x):
+    if isinstance(x, dict): return {k: (v.replace("ñ", "n") if k == "id" and isinstance(v, str) else norm(v)) for k, v in x.items()}
+    if isinstance(x, list): return [norm(v) for v in x]
+    return x
+
+
+salida = norm(salida)
+
 if "--campos" in sys.argv:
     for k, v in sorted(usados.items()): print(k, sorted(v))
     print("MODS de habilidad", sorted(MODK))
@@ -199,7 +213,8 @@ if errores:
     for e in errores[:80]: print(" -", e)
     sys.exit(1)
 
-os.makedirs(os.path.join(RAIZ, "data"), exist_ok=True)
+DESTINOS = [os.path.join(RAIZ, "server", "internal", "content", "data"), os.path.join(RAIZ, "client", "datos")]
+for d in DESTINOS: os.makedirs(d, exist_ok=True)
 h = hashlib.sha256()
 tot = 0
 for n in sorted(salida):
@@ -207,8 +222,10 @@ for n in sorted(salida):
     h.update(n.encode()); h.update(s.encode())
     tot += len(s.encode())
     if "--check" not in sys.argv:
-        with open(os.path.join(RAIZ, "data", n + ".json"), "w", encoding="utf-8") as f: f.write(s)
+        for d in DESTINOS:
+            with open(os.path.join(d, n + ".json"), "w", encoding="utf-8") as f: f.write(s)
 ver = {"version": 1, "hash": h.hexdigest()[:16], "files": sorted(salida)}
 if "--check" not in sys.argv:
-    json.dump(ver, open(os.path.join(RAIZ, "data", "version.json"), "w"), indent=0)
+    for d in DESTINOS:
+        with open(os.path.join(d, "version.json"), "w") as f: json.dump(ver, f, indent=0)
 print("OK", ver["hash"], f"{tot/1024:.0f} KiB |", len(clases.CLASES), "clases,", len(HAB), "habilidades,", len(ids), "objetos,", len(ENE), "enemigos,", len(JEF), "jefes,", len(misiones.MISIONES), "misiones,", len(economia.LOGROS), "logros")

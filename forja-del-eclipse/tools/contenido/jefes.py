@@ -352,7 +352,7 @@ J("b_valdrak", "Valdrak, el Rey Liche", "Señor de la Ciudad de los Muertos", "r
     A("val_gua", "Mandoble Funerario", [arco(5.2, 130, 1.4, el="som"), proy(1.0, n=5, ang=70, spd=13, rng=16, el="hie", at=0.45, dmin=1)], cast=0.7, cd=2.6, rng=4.6, anim="2h_a", k="gua"),
     A("val_orbe", "Almas en Pena", [proy(1.0, n=4, ang=60, spd=7, rng=22, el="som", home=2.0, w=0.8)], cast=0.7, cd=7, rng=20, w=11, anim="cast_a", k="orbe"),
     A("val_tumba", "Cementerio", [circulo(2.4, 1.6, o="random", rep=10, every=0.15, jit=10, el="som", at=1.1), invoca("m_esbirro_hueso", 3, 40, max=8, at=1.6)], cast=0.7, cd=14, rng=25, w=11, anim="slam", k="tumba"),
-    A("val_fila", "Desfile de la Guardia", [mec("wall", n=3, gap=4.4, spd=6, c=2.2, every=2.0, el="som", u="esqueleto")], cast=0.8, cd=18, rng=25, w=13, anim="point", k="fila"),
+    A("val_fila", "Desfile de la Guardia", [mec("wall", n=3, gap=4.4, spd=6, c=2.2, every=2.0, el="som", u="m_esbirro_hueso")], cast=0.8, cd=18, rng=25, w=13, anim="point", k="fila"),
     A("val_filact", "Filacterias", [mec("pillars", n=3, hp=11, red=100, heal=0.6, u="m_cristal", txt="¡Es inmortal mientras existan las filacterias!", vs="luz")], cast=1.0, cd=50, rng=25, w=32, anim="channel", k="filact"),
     A("val_grito", "Pánico Regio", [mec("gaze", t=2.8, c=1.8, stun=2.5, txt="¡Aparta la mirada!")], cast=0.4, cd=22, rng=25, w=14, anim="shout", k="grito"),
     A("val_plaga", "Peste Regia", [mec("spread", t=4, r=4.0, c=2.6, el="som", txt="¡Separaos! La peste salta")], cast=0.7, cd=20, rng=25, w=15, anim="point", k="plaga"),
