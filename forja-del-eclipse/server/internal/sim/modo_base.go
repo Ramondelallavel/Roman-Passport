@@ -270,6 +270,8 @@ func (p *pesos) saca(r *rand.Rand) string {
 }
 
 // afijosElite sortea modificadores de élite distintos.
+var aguante = map[string]bool{"guardian": true, "regenerador": true, "vampirico": true, "blindado": true, "colosal": true}
+
 func (w *World) afijosElite(pref []string, n int) []*content.Elite {
 	var out []*content.Elite
 	usado := map[string]bool{}
@@ -280,10 +282,13 @@ func (w *World) afijosElite(pref []string, n int) []*content.Elite {
 		} else {
 			e = w.C.EliteL[w.Rng.Intn(len(w.C.EliteL))]
 		}
-		if e == nil || usado[e.ID] {
+		if e == nil || usado[e.ID] || aguante[e.ID] && usado["aguante"] {
 			continue
 		}
 		usado[e.ID] = true
+		if aguante[e.ID] { // dos de estos juntos harían el combate interminable
+			usado["aguante"] = true
+		}
 		out = append(out, e)
 	}
 	return out

@@ -837,6 +837,7 @@ type PvpDef struct {
 		Heal float64 `json:"heal"`
 		CC   float64 `json:"cc"`
 	} `json:"norm"`
+	Clase map[string][2]float64 `json:"clase"` // daño causado y recibido entre jugadores
 }
 
 type AbyssDef struct {

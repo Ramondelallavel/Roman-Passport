@@ -405,6 +405,8 @@ PVP = {
     "ranks": [{"r": 0, "name": "Bronce", "color": "#a9713f"}, {"r": 1100, "name": "Plata", "color": "#b8c4d0"}, {"r": 1300, "name": "Oro", "color": "#ffcc33"}, {"r": 1500, "name": "Platino", "color": "#7ae0d0"},
               {"r": 1700, "name": "Diamante", "color": "#7ab8ff"}, {"r": 1900, "name": "Eclipse", "color": "#b04dff"}, {"r": 2100, "name": "Corona Negra", "color": "#ff9a1f"}],
     "honor": {"win": 60, "loss": 20}, "norm": {"lvl": 100, "dmg": 0.13, "heal": 0.3, "cc": 0.6},
+    # Ajuste por clase solo en combates entre jugadores: [daño causado, daño recibido]
+    "clase": {"barbaro": [0.98, 1.02], "caballero": [0.96, 1.04], "asesino": [0.87, 1.16], "mago": [1.18, 0.86], "cazador": [1.20, 0.84], "paladin": [0.84, 1.18], "nigromante": [1.20, 0.83], "druida": [0.87, 1.16], "forjarrunas": [1.07, 0.94], "segador": [0.90, 1.10]},
 }
 
 FOSA = {"start": 1, "per": {"hp": 1.055, "dmg": 1.040}, "boss_every": 5, "chest_every": 5, "time": 180, "keyfloor": 30, "lvl": 20,

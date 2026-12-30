@@ -209,8 +209,14 @@ func (w *World) hurt(u, t *Unit, h Hit) (float64, bool) {
 		dmg *= 1 - t.Mob.Front/100
 		fl |= FFront
 	}
-	if rootOwner(u).Kind == KPlayer && rootOwner(t).Kind == KPlayer {
+	if a, b := rootOwner(u), rootOwner(t); a.Kind == KPlayer && b.Kind == KPlayer {
 		dmg *= w.C.Pvp.Norm.Dmg
+		if k, ok := w.C.Pvp.Clase[a.P.S.Class.ID]; ok {
+			dmg *= k[0]
+		}
+		if k, ok := w.C.Pvp.Clase[b.P.S.Class.ID]; ok {
+			dmg *= k[1]
+		}
 	}
 	if !h.Dot && !h.Fix && t.Cur[content.Blk] > 0 && w.Rng.Float64() < math.Min(60, t.Cur[content.Blk])/100 && !t.Stunned() {
 		dmg *= 1 - math.Min(85, 40+t.Cur[content.BlkP])/100

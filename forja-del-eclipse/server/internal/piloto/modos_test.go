@@ -6,6 +6,7 @@ import (
 	"math/rand"
 	"os"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -330,6 +331,67 @@ func TestDuelos(t *testing.T) {
 		}
 	}
 	t.Logf("duración media por ronda: %.1f s", tot/math.Max(1, rondas))
+}
+
+// TestAjustePvP busca multiplicadores por clase que acerquen los duelos al equilibrio (AJUSTE=iteraciones).
+func TestAjustePvP(t *testing.T) {
+	it, _ := strconv.Atoi(os.Getenv("AJUSTE"))
+	if it == 0 {
+		t.Skip()
+	}
+	n := len(ct.ClassL)
+	k := map[string][2]float64{}
+	for _, c := range ct.ClassL {
+		k[c.ID] = [2]float64{1, 1}
+		if v, ok := ct.Pvp.Clase[c.ID]; ok {
+			k[c.ID] = v
+		}
+	}
+	sem := 3
+	for q := 0; q < it; q++ {
+		ct.Pvp.Clase = map[string][2]float64{}
+		for a, b := range k {
+			ct.Pvp.Clase[a] = b
+		}
+		type job struct{ a, b, s int }
+		var js []job
+		for a := 0; a < n; a++ {
+			for b := 0; b < n; b++ {
+				if a != b {
+					for s := 0; s < sem; s++ {
+						js = append(js, job{a, b, s + q*sem})
+					}
+				}
+			}
+		}
+		ptos := make([]float64, n)
+		var mu sync.Mutex
+		rt, rn := 0.0, 0.0
+		enParalelo(len(js), func(i int) {
+			j := js[i]
+			md := &sim.ModoDuelo{Asigna: map[string]int{}, Equipos: 2, Meta: 2}
+			p := monta(mapa.Duelo("bosque", 2, int64(3+j.s)), md, 0, int64(5+j.s*31), true, []string{ct.ClassL[j.a].ID, ct.ClassL[j.b].ID}, 100)
+			p.juega(900)
+			mu.Lock()
+			r := float64(md.Marc[0] + md.Marc[1])
+			ptos[j.a] += float64(md.Marc[0]) / math.Max(1, r)
+			ptos[j.b] += float64(md.Marc[1]) / math.Max(1, r)
+			rn += r
+			rt += p.w.T - 7.5 - r*4 - (r-1)*3.5
+			mu.Unlock()
+		})
+		s := ""
+		for i, c := range ct.ClassL {
+			f := ptos[i] / float64(2*(n-1)*sem)
+			s += fmt.Sprintf("%s %.0f%% (%.2f/%.2f)  ", c.ID[:3], f*100, k[c.ID][0], k[c.ID][1])
+			g := 1 + (0.5-f)*0.5
+			v := k[c.ID]
+			v[0] = math.Max(0.7, math.Min(1.5, v[0]*math.Sqrt(g)))
+			v[1] = math.Max(0.65, math.Min(1.4, v[1]/math.Sqrt(g)))
+			k[c.ID] = v
+		}
+		t.Logf("%d · ronda %.1f s · %s", q, rt/math.Max(1, rn), s)
+	}
 }
 
 // TestRegiones: exploración libre con combate, cofres, sucesos, santuarios y secretos.
