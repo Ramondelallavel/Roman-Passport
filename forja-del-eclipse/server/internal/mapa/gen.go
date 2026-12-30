@@ -78,16 +78,17 @@ var perfiles = map[string]perfil{
 	"eclipse":   {0.575, 0.36, 1, Vacio, 0.012, 13},
 }
 
-// motivo cuenta por qué se descartan intentos (diagnóstico).
-var motivo = map[string]int{}
+// motivos cuenta por qué se descartan intentos (diagnóstico de una generación).
+type motivos map[string]int
 
 // TamRegion es el lado del mapa de una región.
 const TamRegion = 192
 
 // Region genera el mapa fijo de una región.
 func Region(ct *content.Content, g *content.Region) *Mapa {
+	motivo := motivos{}
 	for intento := int64(0); ; intento++ {
-		m := genRegion(ct, g, Semilla(g.ID)+intento*7919)
+		m := genRegion(ct, g, Semilla(g.ID)+intento*7919, motivo)
 		if m != nil {
 			return m
 		}
@@ -97,7 +98,7 @@ func Region(ct *content.Content, g *content.Region) *Mapa {
 	}
 }
 
-func genRegion(ct *content.Content, g *content.Region, seed int64) *Mapa {
+func genRegion(ct *content.Content, g *content.Region, seed int64, motivo motivos) *Mapa {
 	const N = TamRegion
 	rng := rand.New(rand.NewSource(seed))
 	pf := perfiles[g.ID]

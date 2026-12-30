@@ -367,10 +367,22 @@ func (w *World) Remove(u *Unit, why string) {
 // ---- Fórmulas de equilibrio ----
 
 // MobHP es la vida base de un enemigo de nivel l.
-func MobHP(l int) float64 { x := float64(l); return 45 + 14*x + 0.55*x*x }
+func MobHP(l int) float64 {
+	x := float64(l)
+	return (45 + 14*x + 0.55*x*x) * (1 + 0.55*alto(l, 1.3))
+}
+
+// alto crece desde el nivel 15: compensa que el equipo y los talentos multiplican el poder del héroe.
+func alto(l int, e float64) float64 { return math.Pow(math.Max(0, float64(l-15)/85), e) }
+
+// BossK es la vida de un jefe respecto a un enemigo corriente de su nivel.
+func BossK(l int) float64 { return 75 * (1 + 0.85*alto(l, 1.3)) }
 
 // MobAtk es el ataque base de un enemigo de nivel l.
-func MobAtk(l int) float64 { x := float64(l); return 13 + 2.4*x + 0.042*x*x }
+func MobAtk(l int) float64 {
+	x := float64(l)
+	return (13 + 2.4*x + 0.042*x*x) * (1 + 0.75*alto(l, 1.2))
+}
 
 // MobDef es la defensa base de un enemigo de nivel l.
 func MobDef(l int) float64 { return 10 + 3.2*float64(l) }
@@ -419,7 +431,7 @@ func (w *World) SpawnMob(d *content.Mob, lvl int, p V, o SpawnOpt) *Unit {
 	brk := 0.0
 	switch {
 	case d.Boss != nil:
-		hp *= ScaleHP(np)
+		hp *= BossK(lvl) * ScaleHP(np)
 		brk = (90 + 1.1*float64(lvl)) * d.Brk * (1 + 0.55*float64(np-1))
 	case o.Champion:
 		hp *= 9 * (1 + 0.6*float64(np-1))

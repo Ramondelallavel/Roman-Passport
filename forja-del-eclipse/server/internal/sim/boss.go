@@ -81,10 +81,6 @@ func (w *World) SpawnBoss(b *content.Boss, lvl int, p V, o SpawnOpt) *Unit {
 		if n > 1 {
 			q = p.Add(mapa.Pol(float64(i)*2*math.Pi/float64(n), 3.5))
 			op.Name = b.TwinNames[i]
-			op.HP = 1.15 / float64(n) * math.Max(1, o.HP)
-			if o.HP > 0 {
-				op.HP = 1.15 / float64(n) * o.HP
-			}
 		}
 		op.Dir = math.Pi / 2
 		all = append(all, w.SpawnMob(b.M, lvl, q, op))

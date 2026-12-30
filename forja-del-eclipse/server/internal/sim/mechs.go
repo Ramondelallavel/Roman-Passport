@@ -239,6 +239,7 @@ func (w *World) startMech(e *Exec, s *content.Step) {
 			v.Pos = w.M.Cercano(u.Pos.Add(mapa.Pol(u.Dir, u.R+0.6)), v.R, false)
 			w.ev("m", v.Pos, v.ID, "blink", v.Pos, v.Pos, 0.0)
 		} else {
+			m.need *= 0.7
 			w.setEff(u, v, w.C.Statuses["prision"], dur, 1)
 			v.Untarget = true
 		}
@@ -314,7 +315,8 @@ func (w *World) startMech(e *Exec, s *content.Step) {
 		b.Pil = m
 		for _, p := range w.spots(m.Ct, m.R*0.8, n, m.R*0.6, 4) {
 			x := w.SpawnMob(d, u.Lvl, p, SpawnOpt{NoLoot: true, Tag: "mec", Room: u.Room})
-			x.Base[content.HP] = u.MaxHP * s.P("hp", 10) / 100 * 0.28
+			// relativa a un jefe corriente: en jefes mundiales y de gremio no se eterniza
+			x.Base[content.HP] = MobHP(u.Lvl) * BossK(u.Lvl) * ScaleHP(b.Np) * w.Diff.HP * w.HPMul * s.P("hp", 10) / 100 * 0.27
 			x.MaxHP = 0
 			w.recalc(x)
 			x.HP = x.MaxHP
@@ -390,6 +392,9 @@ func (w *World) startMech(e *Exec, s *content.Step) {
 		k := min(n, np)
 		if n > np {
 			k = min(n, np+1)
+		}
+		if np == 1 { // en solitario hay que recorrerlas todas
+			m.Until += dur * 0.5
 		}
 		m.Pts = w.spots(m.Ct, m.R*0.75, k, 6, 2)
 		m.Fl = make([]float64, k)
@@ -599,6 +604,9 @@ func (w *World) mechEnd(m *Mech, ok bool) {
 		return
 	}
 	m.done = true
+	if m.K == "pillars" && m.E != nil && m.E.A != nil && m.U.AI != nil { // el enfriamiento empieza al derribarlas
+		m.U.AI.CD[m.E.A] = w.T + m.E.A.CD/w.Diff.Spd
+	}
 	w.mechClear(m)
 	w.evAll("Mx", int(m.ID), ok)
 	if ok {
@@ -983,7 +991,7 @@ func (w *World) mechStep(m *Mech) {
 		}
 		m.left = left
 		if h := s.P("heal", 0); h > 0 && w.Tick%20 == 0 && left > 0 {
-			w.heal(u, u, u.MaxHP*h/100*float64(left)*0.5, false)
+			w.heal(u, u, u.MaxHP*h/100*float64(left)/float64(len(m.Us))*0.4, false)
 		}
 		if left == 0 {
 			w.mechEnd(m, true)
@@ -1280,9 +1288,9 @@ func (w *World) wallStep(m *Mech, ps []*Unit, end bool) {
 		m.n--
 		a := float64(w.Rng.Intn(4)) * math.Pi / 2
 		g := w.rnd(-m.R*0.6, m.R*0.6)
-		m.Pts = append(m.Pts, V{a, g})    // ángulo y centro del hueco
-		m.Vel = append(m.Vel, V{-m.R, 0}) // avance
-		m.Fl = append(m.Fl, w.T+1.0)      // sale tras el aviso
+		m.Pts = append(m.Pts, V{X: a, Y: g})    // ángulo y centro del hueco
+		m.Vel = append(m.Vel, V{X: -m.R, Y: 0}) // avance
+		m.Fl = append(m.Fl, w.T+1.0)            // sale tras el aviso
 		w.evMU(m, "n", a, g, 1.0, sp, gap, m.R, m.Ct.X, m.Ct.Y)
 	}
 	alive := m.n > 0

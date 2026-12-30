@@ -151,6 +151,7 @@ type Unit struct {
 	Mech              *Mech
 	HurtAcc           float64
 	HatchU            string
+	lsB, lsT          float64 // reserva de robo de vida
 }
 
 func (u *Unit) Alive() bool { return !u.Dead && !u.Down }
@@ -286,7 +287,10 @@ type Pose struct {
 	D float64
 }
 
-// inShape indica si un círculo (centro q, radio r) toca la figura del paso.
+// InShape indica si un círculo (centro q, radio r) toca la figura del paso.
+// InShape expone la prueba de figura (la usan el piloto de pruebas y las herramientas).
+func InShape(s *content.Step, g Pose, q V, r float64) bool { return inShape(s, g, q, r) }
+
 func inShape(s *content.Step, g Pose, q V, r float64) bool {
 	d := q.Sub(g.P)
 	switch s.Sh {

@@ -105,8 +105,23 @@ def ve_trig(on, donde):
             usados.setdefault("cond", set()).add(t["cond"])
 
 
+# Ajuste fino de daño por clase, medido con cmd/simlab (los tanques pegan algo menos que los frágiles, pero no la mitad).
+AJUSTE = {"caballero": 1.42, "barbaro": 1.22, "paladin": 1.14, "druida": 1.14, "forjarrunas": 1.10, "asesino": 0.94}
+
+
+def ajusta(x, f):
+    if isinstance(x, dict):
+        if "k" in x and isinstance(x.get("c"), (int, float)):
+            x["c"] = round(x["c"] * f, 3)
+        for v in x.values(): ajusta(v, f)
+    elif isinstance(x, (list, tuple)):
+        for v in x: ajusta(v, f)
+
+
 HAB = {}
 for c in clases.CLASES:
+    if c["id"] in AJUSTE:
+        ajusta(c["basic"], AJUSTE[c["id"]]); ajusta(c["skills"], AJUSTE[c["id"]])
     for a in c["basic"]:
         ve_pasos(a["steps"], a["id"])
     for h in c["skills"]:

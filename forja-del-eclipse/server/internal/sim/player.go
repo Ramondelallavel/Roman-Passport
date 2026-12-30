@@ -63,6 +63,26 @@ type Counters struct {
 	Dmg, Taken, Healed, MaxHit, Walk                                    float64
 	Kills, Crits, Dodges, Blocks, Parries, Breaks, Deaths, Revives, Sec int
 	St                                                                  [48]int
+	By                                                                  map[string]float64 // daño por origen (habilidad, estado, invocación)
+}
+
+func (n *Counters) suma(u *Unit, h *Hit, v float64) {
+	k := h.Tag
+	switch {
+	case k != "":
+	case u.Kind == KPet && u.Pet != nil:
+		k = "mascota:" + u.Pet.ID
+	case h.E != nil && h.E.A != nil && h.E.Proc:
+		k = "efecto:" + h.E.A.ID
+	case h.E != nil && h.E.A != nil:
+		k = h.E.A.ID
+	default:
+		k = "otros"
+	}
+	if n.By == nil {
+		n.By = map[string]float64{}
+	}
+	n.By[k] += v
 }
 
 type bufAct struct {

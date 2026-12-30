@@ -19,6 +19,7 @@ type Hit struct {
 	Proc, Dot    bool
 	Fix          bool    // golpe de mecánica: no se evade, bloquea ni es crítico
 	Trv          float64 // metros recorridos por el proyectil
+	Tag          string  // origen del daño si no hay acción (estado, reflejo…)
 }
 
 // Marcas de los números de daño.
@@ -186,7 +187,7 @@ func (w *World) hurt(u, t *Unit, h Hit) (float64, bool) {
 			dmg *= 1.3
 			fl |= FWeak
 		} else if r := t.Mob.Resist[h.El]; r > 0 {
-			dmg *= 1 - math.Min(95, r)/100
+			dmg *= 1 - math.Min(60, r*0.6)/100 // se nota, pero ningún elemento queda inservible
 			if r >= 30 {
 				fl |= FResist
 			}
@@ -267,6 +268,7 @@ func (w *World) hurt(u, t *Unit, h Hit) (float64, bool) {
 	w.evDmg(u, t, raw, fl, h.El)
 	if o.P != nil {
 		o.P.N.Dmg += real
+		o.P.N.suma(u, &h, real)
 		if raw > o.P.N.MaxHit {
 			o.P.N.MaxHit = raw
 		}
@@ -298,11 +300,11 @@ func (w *World) hurt(u, t *Unit, h Hit) (float64, bool) {
 			if h.E != nil && h.E.hits >= 3 {
 				k = 0.25
 			}
-			w.healRaw(u, u, raw*math.Min(ls, 60)/100*k)
+			w.leech(u, raw*math.Min(ls, 60)/100*k)
 		}
 		if th := t.Cur[content.Thorns]; th > 0 && u != t && !h.Proc && w.T-t.thornAt[u.ID] > 0.4 && u.Alive() {
 			t.thornAt[u.ID] = w.T
-			w.hurt(t, u, Hit{Flat: math.Min(raw*th/100, u.MaxHP*0.06), El: content.Fis, Proc: true, Dot: true, From: t.Pos})
+			w.hurt(t, u, Hit{Flat: math.Min(raw*th/100, u.MaxHP*0.06), El: content.Fis, Proc: true, Dot: true, From: t.Pos, Tag: "espinas"})
 		}
 		if !h.Proc {
 			if h.Basic {
@@ -413,6 +415,19 @@ func (w *World) evHeal(u, t *Unit, v float64) {
 	if e.To != nil && e.To.Kind == KPlayer {
 		w.Out = append(w.Out, e)
 	}
+}
+
+// leechCap es la vida máxima (fracción por segundo) que puede devolver el robo de vida.
+const leechCap = 0.05
+
+func (w *World) leech(u *Unit, amt float64) {
+	if u.Kind == KPlayer {
+		b := math.Min(leechCap, u.lsB+(w.T-u.lsT)*leechCap)
+		u.lsT = w.T
+		amt = math.Min(amt, b*u.MaxHP)
+		u.lsB = b - amt/u.MaxHP
+	}
+	w.healRaw(u, u, amt)
 }
 
 func (w *World) healRaw(u, t *Unit, amt float64) float64 {
@@ -959,7 +974,7 @@ func (w *World) effTick(u *Unit) {
 					spd += o.Cur[content.DotSpd] / 100
 				}
 				a := e.Atk / math.Max(1, e.Src.AtkV*e.Src.DmgMul) * c * spd
-				w.hurt(e.Src, u, Hit{C: a, El: e.St.DotEl, Dot: true, Proc: true, From: u.Pos})
+				w.hurt(e.Src, u, Hit{C: a, El: e.St.DotEl, Dot: true, Proc: true, From: u.Pos, Tag: e.ID})
 				if u.Dead {
 					return
 				}
