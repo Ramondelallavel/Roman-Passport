@@ -252,6 +252,9 @@ var migraciones = []string{
 	);
 	CREATE TABLE fe_ajuste (k TEXT PRIMARY KEY, v JSONB NOT NULL);
 	CREATE SEQUENCE fe_cambio CACHE 1;`,
+
+	// 2 · las sesiones iniciadas antes de «corte» (segundos) ya no valen, aunque el servidor se reinicie
+	`ALTER TABLE fe_account ADD COLUMN corte BIGINT NOT NULL DEFAULT 0;`,
 }
 
 const candado = 0x46453031 // identifica el bloqueo de migración y de tareas periódicas

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forja del Eclipse: Reinos de Guerra</title>
+{{estilo}}</head><body><main>
+<h1>Forja del Eclipse</h1>
+<p class="sub">Reinos de Guerra · servidor «{{nombre}}»</p>
+<div class="caja">
+<p>Un juego de rol y acción para Android en el que hasta cuatro amigos exploran Ardehm, limpian mazmorras y derriban jefes gigantescos en tiempo real.</p>
+<p><a class="boton" id="apk" href="{{apk}}">Descargar para Android</a></p>
+<p id="sinapk" hidden>Quien administra este servidor aún no ha publicado la descarga.</p>
+<h2>Cómo empezar</h2>
+<ol>
+<li>Descarga el archivo y ábrelo. Si Android lo pide, permite instalar aplicaciones desde el navegador.</li>
+<li>Al abrir el juego, escribe la dirección de este servidor: <b id="dir">{{url}}</b></li>
+<li>Elige tu nombre, crea tu héroe y comparte el código de tu sala con tus amigos.</li>
+</ol>
+</div>
+<script>
+var a=document.getElementById('apk');if(!a.getAttribute('href')){a.hidden=true;document.getElementById('sinapk').hidden=false}
+var d=document.getElementById('dir');if(!d.textContent)d.textContent=location.origin
+</script>
+<footer>Forja del Eclipse: Reinos de Guerra · servidor {{version}} · <a href="/forja">Inicio</a> · <a href="/forja/privacidad">Privacidad</a> · <a href="/forja/borrar">Borrar mi cuenta</a></footer>
+</main></body></html>

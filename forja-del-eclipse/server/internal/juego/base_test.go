@@ -44,6 +44,8 @@ func (e *externo) Anuncia(asunto string, v any) {
 	e.anun = append(e.anun, asunto)
 }
 
+func (e *externo) SaleDeGremio(uid, g string) {}
+
 func (e *externo) Puntua(tabla, uid, nick string, p, s int64, m map[string]any) {
 	e.mu.Lock()
 	defer e.mu.Unlock()

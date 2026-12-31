@@ -753,6 +753,7 @@ func (t *Tx) expulsa(gid, uid string) error {
 	if n == 0 {
 		return no("Ya no pertenece al gremio")
 	}
+	t.Tras(func() { t.J.Ext.SaleDeGremio(uid, gid) })
 	_, err = t.exec(`UPDATE fe_guild SET miembros = miembros - 1 WHERE id = $1`, gid)
 	return err
 }

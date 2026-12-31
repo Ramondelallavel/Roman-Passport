@@ -45,13 +45,13 @@ func TestRitmo(t *testing.T) {
 			clases := []string{"barbaro", "cazador"}
 			for k, c := range clases {
 				j := m.nuevo(k+1, c, lvl)
-				x0, o0 := j.xpTotal(), j.est.Cur["oro"]
+				x0, o0 := j.xpTotal(), j.E.Cur["oro"]
 				j.juega(Destino{Modo: juego.MRegion, Ref: reg.ID, Priv: true})
 				m.seg(300)
 				m.ok(m.a.Abandona(bg, j.uid))
 				m.reposa()
 				pt.campo += float64(j.xpTotal()-x0) / 5 / float64(len(clases))
-				pt.oro += float64(j.est.Cur["oro"]-o0) / 5 / float64(len(clases))
+				pt.oro += float64(j.E.Cur["oro"]-o0) / 5 / float64(len(clases))
 				if maz != "" {
 					_, x := foto(j)
 					j.juega(Destino{Modo: juego.MMazmorra, Ref: maz})

@@ -59,7 +59,7 @@ type Destino struct {
 func no(t string) error { return &juego.Error{Msg: t} }
 
 // ErrOcupado avisa de que hay una partida a medias: el cliente ofrece volver o abandonarla.
-var ErrOcupado = no("Tienes una partida en curso")
+var ErrOcupado error = &juego.Error{Msg: "Tienes una partida en curso", Cod: juego.Ocupado}
 
 func (a *Anfitrion) ocupa(uid string) bool {
 	a.mu.Lock()

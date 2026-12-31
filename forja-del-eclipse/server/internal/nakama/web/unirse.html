@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invitación · Forja del Eclipse</title>
+{{estilo}}</head><body><main>
+<h1>Te han invitado a una partida</h1>
+<p class="sub">Forja del Eclipse: Reinos de Guerra</p>
+<div class="caja">
+<p>Abre el juego, entra en <b>Multijugador → Unirse con código</b> y escribe:</p>
+<p class="cod">{{cod}}</p>
+<p>El servidor es <b id="dir">{{url}}</b>.</p>
+<p><a class="boton" href="/forja">Aún no tengo el juego</a></p>
+</div>
+<script>var d=document.getElementById('dir');if(!d.textContent)d.textContent=location.origin</script>
+<footer>Forja del Eclipse: Reinos de Guerra · servidor {{version}} · <a href="/forja">Inicio</a> · <a href="/forja/privacidad">Privacidad</a> · <a href="/forja/borrar">Borrar mi cuenta</a></footer>
+</main></body></html>

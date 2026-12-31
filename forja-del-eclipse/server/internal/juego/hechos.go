@@ -262,14 +262,26 @@ func (t *Tx) bestiario(id string, n int64) {
 
 // logros marca los conseguidos por las estadísticas que han cambiado.
 func (t *Tx) logros() error {
+	nuevo := false
 	for k := range t.stat {
 		v := t.D.St[k]
 		for _, a := range t.J.C.AchByStat[k] {
 			if v >= a.N && t.D.Log[a.ID] == 0 {
 				t.D.Log[a.ID] = 1
 				t.aviso("logro", a.ID, a.N, a.Name)
+				nuevo = true
 			}
 		}
+	}
+	if nuevo {
+		n := int64(0)
+		for _, v := range t.D.Log {
+			if v > 0 {
+				n++
+			}
+		}
+		uid, nick := t.UID, t.Nick
+		t.Tras(func() { t.J.Ext.Puntua("logros", uid, nick, n, 0, nil) })
 	}
 	return nil
 }

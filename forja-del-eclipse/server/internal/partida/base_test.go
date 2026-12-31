@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
-	"reflect"
 	"sort"
 	"sync"
 	"testing"
@@ -16,8 +15,10 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 
 	"forja/internal/content"
+	"forja/internal/copia"
 	"forja/internal/juego"
 	"forja/internal/piloto"
+	"forja/internal/prueba"
 	"forja/internal/red"
 	"forja/internal/rpg"
 	"forja/internal/sim"
@@ -62,6 +63,7 @@ type msg struct {
 
 // jugador es un cliente completo: su copia de la cuenta, su piloto y sus buzones.
 type jugador struct {
+	copia.Copia
 	m     *mesa
 	uid   string
 	nick  string
@@ -72,8 +74,6 @@ type jugador struct {
 	r     *piloto.Remoto
 	run   string // partida a la que está conectado
 	sala  string // sala a la que está conectado
-	est   *juego.Estado
-	ver   map[string]int64 // número del último cambio aplicado a cada dato
 	avis  []aviso
 	sal   []map[string]any // mensajes de la sala
 	av2   []string
@@ -139,6 +139,8 @@ func (m *mesa) Anuncia(as string, v any) {
 	m.anun = append(m.anun, as)
 	m.mu.Unlock()
 }
+
+func (m *mesa) SaleDeGremio(uid, g string) {}
 
 func (m *mesa) Puntua(tabla, uid, nick string, p, s int64, x map[string]any) {
 	m.mu.Lock()
@@ -240,35 +242,7 @@ func (m *mesa) nuevo(n int, clase string, lvl int) *jugador {
 // sube equipa a un héroe como si hubiera llegado jugando hasta ese nivel.
 func (m *mesa) sube(uid string, h int64, clase string, lvl int, seed int64) {
 	m.t.Helper()
-	k, its := rpg.Kit(m.G, rand.New(rand.NewSource(seed)), clase, lvl, rpg.KitOpt{})
-	var doc map[string]json.RawMessage
-	var b []byte
-	m.ok(m.DB.QueryRow(`SELECT doc FROM fe_char WHERE id = $1`, h).Scan(&b))
-	m.ok(json.Unmarshal(b, &doc))
-	var kd map[string]json.RawMessage
-	m.ok(json.Unmarshal(js(k), &kd))
-	for _, c := range []string{"tal", "sk", "ld", "skills", "load", "talents"} {
-		if v := kd[c]; v != nil {
-			if _, ok := doc[c]; ok {
-				doc[c] = v
-			}
-		}
-	}
-	prog := map[string]int{}
-	for _, g := range m.C.Regions {
-		if g.Lvl[0] < lvl {
-			prog["j:"+g.Boss] = 1
-		}
-	}
-	doc["prog"] = js(prog)
-	_, err := m.DB.Exec(`UPDATE fe_char SET lvl = $2, doc = $3 WHERE id = $1`, h, lvl, string(js(doc)))
-	m.ok(err)
-	_, err = m.DB.Exec(`DELETE FROM fe_item WHERE uid = $1`, uid)
-	m.ok(err)
-	for _, it := range its {
-		_, err = m.DB.Exec(`INSERT INTO fe_item (uid, char_id, eq, def, rar, data) VALUES ($1, $2, $3, $4, $5, $6)`, uid, h, it.Eq, it.Def, it.Rar, string(js(it)))
-		m.ok(err)
-	}
+	m.ok(prueba.Sube(bg, m.Juego, uid, h, clase, lvl, seed))
 }
 
 // refresca pide el estado completo de la cuenta, como al abrir el juego.
@@ -276,84 +250,13 @@ func (j *jugador) refresca() {
 	j.m.t.Helper()
 	e, err := j.m.Entra(bg, j.uid)
 	j.m.ok(err)
-	j.est, j.ver = e, map[string]int64{}
+	j.Pon(e)
 }
 
-// aplica incorpora un paquete de cambios a la copia local. Es la referencia de lo que hace el cliente: cada valor
-// recuerda el número del cambio que lo puso y los paquetes que llegan tarde no lo pisan.
+// aplica incorpora un paquete de cambios a la copia local.
 func (j *jugador) aplica(b []byte) {
-	var x struct {
-		juego.Sinc
-		XP []int64 `json:"xp"`
-	}
-	if err := json.Unmarshal(b, &x); err != nil {
-		j.m.t.Errorf("cambios ilegibles: %v", err)
-		return
-	}
-	e := j.est
-	if x.V == 0 || x.V <= e.V {
-		return
-	}
-	pasa := func(k string) bool {
-		if x.V <= j.ver[k] {
-			return false
-		}
-		j.ver[k] = x.V
-		return true
-	}
-	for k, v := range x.Cur {
-		if pasa("c:" + k) {
-			e.Cur[k] = v
-		}
-	}
-	for k, v := range x.Mat {
-		if pasa("m:" + k) {
-			e.Mat[k] = v
-		}
-	}
-	quita := func(id int64) {
-		for i := range e.It {
-			if e.It[i].ID == id {
-				e.It = append(e.It[:i:i], e.It[i+1:]...)
-				return
-			}
-		}
-	}
-	for _, it := range x.It {
-		if pasa(fmt.Sprint("i:", it.ID)) {
-			quita(it.ID)
-			e.It = append(e.It, it)
-		}
-	}
-	for _, id := range x.Del {
-		if pasa(fmt.Sprint("i:", id)) {
-			quita(id)
-		}
-	}
-	for _, c := range x.Ch {
-		for i := range e.Ch {
-			if e.Ch[i].ID != c.ID {
-				continue
-			}
-			pod, est := e.Ch[i].Pod, e.Ch[i].Est
-			if c.Pod > 0 && pasa(fmt.Sprint("p:", c.ID)) { // poder y características solo viajan cuando cambian
-				pod, est = c.Pod, c.Est
-			}
-			if pasa(fmt.Sprint("h:", c.ID)) {
-				e.Ch[i] = c
-			}
-			e.Ch[i].Pod, e.Ch[i].Est = pod, est
-		}
-	}
-	for k, v := range x.Doc {
-		if !pasa("d:" + k) {
-			continue
-		}
-		if string(v) == "null" {
-			delete(e.Doc, k)
-		} else {
-			e.Doc[k] = v
-		}
+	if err := j.Aplica(b); err != nil {
+		j.m.t.Error(err)
 	}
 }
 
@@ -362,74 +265,30 @@ func (j *jugador) iguala(que string) {
 	j.m.t.Helper()
 	e, err := j.m.Entra(bg, j.uid)
 	j.m.ok(err)
-	norm := func(m map[string]int64) map[string]int64 {
-		o := map[string]int64{}
-		for k, v := range m {
-			if v != 0 {
-				o[k] = v
-			}
-		}
-		return o
+	for _, d := range j.Diferencias(e) {
+		j.m.t.Errorf("%s · %s: %s", que, j.nick, d)
 	}
-	if !reflect.DeepEqual(norm(e.Cur), norm(j.est.Cur)) {
-		j.m.t.Errorf("%s · %s: monedas del cliente %v, del servidor %v", que, j.nick, j.est.Cur, e.Cur)
-	}
-	if !reflect.DeepEqual(norm(e.Mat), norm(j.est.Mat)) {
-		j.m.t.Errorf("%s · %s: materiales del cliente %v, del servidor %v", que, j.nick, j.est.Mat, e.Mat)
-	}
-	ids := func(l []*juego.ItemVista) string {
-		var s []string
-		for _, x := range l {
-			s = append(s, fmt.Sprintf("%d:%s:%d:%s", x.ID, x.Def, x.Pod, x.Eq))
-		}
-		sort.Strings(s)
-		return fmt.Sprint(s)
-	}
-	if a, b := ids(e.It), ids(j.est.It); a != b {
-		j.m.t.Errorf("%s · %s: objetos distintos\ncliente  %s\nservidor %s", que, j.nick, b, a)
-	}
-	for i := range e.Ch {
-		if a, b := e.Ch[i], j.est.Ch[i]; a.Lvl != b.Lvl || a.XP != b.XP || a.Pod != b.Pod || a.Pts != b.Pts {
-			j.m.t.Errorf("%s · %s: héroe del cliente nv%d xp%d pod%d pts%d, del servidor nv%d xp%d pod%d pts%d", que, j.nick, b.Lvl, b.XP, b.Pod, b.Pts, a.Lvl, a.XP, a.Pod, a.Pts)
-		}
-	}
-	for k, v := range e.Doc {
-		var a, b any
-		_ = json.Unmarshal(v, &a)
-		_ = json.Unmarshal(j.est.Doc[k], &b)
-		if !reflect.DeepEqual(a, b) {
-			j.m.t.Errorf("%s · %s: sección %q distinta\ncliente  %.300s\nservidor %.300s", que, j.nick, k, j.est.Doc[k], v)
-		}
-	}
-	j.est, j.ver = e, map[string]int64{}
+	j.Pon(e)
 }
 
 // cuadra comprueba el libro de movimientos.
 func (m *mesa) cuadra(j *jugador) {
 	m.t.Helper()
-	r, err := m.DB.Query(`SELECT k, sum(v)::bigint FROM (
-		SELECT cur AS k, n AS v FROM fe_currency WHERE uid = $1 UNION ALL SELECT mat, n FROM fe_material WHERE uid = $1
-		UNION ALL SELECT k, -(v::numeric)::bigint FROM fe_ledger, jsonb_each_text(delta) AS x(k, v) WHERE uid = $1) y GROUP BY k HAVING sum(v) <> 0`, j.uid)
-	m.ok(err)
-	defer r.Close()
-	for r.Next() {
-		var k string
-		var n int64
-		m.ok(r.Scan(&k, &n))
-		m.t.Errorf("%s: descuadre de %s por %d", j.nick, k, n)
+	if err := prueba.Cuadra(bg, m.DB, j.uid); err != nil {
+		m.t.Errorf("%s: %v", j.nick, err)
 	}
 }
 
 // hoja reconstruye la hoja de combate a partir de la copia local, como hará el cliente.
 func (j *jugador) hoja() *sim.Sheet {
 	var ch *juego.HeroeVista
-	for _, c := range j.est.Ch {
+	for _, c := range j.E.Ch {
 		if c.ID == j.h {
 			ch = c
 		}
 	}
 	var its []*rpg.Item
-	for _, it := range j.est.It {
+	for _, it := range j.E.It {
 		if it.Eq != "" && it.Char == j.h {
 			its = append(its, it.Item)
 		}
@@ -466,7 +325,7 @@ func (j *jugador) conecta(run string) bool {
 }
 
 func (j *jugador) nivel() int {
-	for _, c := range j.est.Ch {
+	for _, c := range j.E.Ch {
 		if c.ID == j.h {
 			return c.Lvl
 		}

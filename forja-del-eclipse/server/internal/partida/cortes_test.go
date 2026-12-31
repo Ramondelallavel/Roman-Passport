@@ -219,18 +219,18 @@ func TestRepeticion(t *testing.T) {
 		x.D.Items = append(x.D.Items, m.G.Item(juego.Azar(), 3, 10, "arma", m.C.Classes["mago"], "bosque"))
 		return x
 	}
-	antes := j.est.Cur["oro"]
+	antes := j.E.Cur["oro"]
 	x := lote()
 	for n := 0; n < 5; n++ {
 		_, _, err = m.Vuelca(bg, j.uid, "r1", j.h, p, 1, x)
 		m.ok(err)
 	}
 	j.refresca()
-	if g := j.est.Cur["oro"] - antes; g != 777 {
+	if g := j.E.Cur["oro"] - antes; g != 777 {
 		t.Errorf("oro repetido: %d", g)
 	}
 	n := 0
-	for _, it := range j.est.It {
+	for _, it := range j.E.It {
 		if it.Rar == 3 && it.Eq == "" {
 			n++
 		}
@@ -244,7 +244,7 @@ func TestRepeticion(t *testing.T) {
 	_, _, err = m.Vuelca(bg, j.uid, "r1", j.h, p, 2, lote())
 	m.ok(err)
 	j.refresca()
-	if g := j.est.Cur["oro"] - antes; g != 2*777 {
+	if g := j.E.Cur["oro"] - antes; g != 2*777 {
 		t.Errorf("oro tras lote atrasado: %d", g)
 	}
 	m.cuadra(j)
@@ -426,7 +426,7 @@ func TestColiseo(t *testing.T) {
 	}
 	antes := map[*jugador]int64{}
 	for _, j := range l {
-		antes[j] = j.est.Cur["honor"]
+		antes[j] = j.E.Cur["honor"]
 	}
 	// duelo puntuable
 	m.ok(m.a.Busca(bg, l[0].uid, "duelo"))
@@ -472,7 +472,7 @@ func TestColiseo(t *testing.T) {
 		j.refresca()
 		m.cuadra(j)
 		j.sinPartida()
-		if j.est.Cur["honor"] <= antes[j] {
+		if j.E.Cur["honor"] <= antes[j] {
 			t.Errorf("%s no recibe honor", j.nick)
 		}
 		if m.ptos["jcj_duelo/"+j.uid] == 0 {
@@ -694,10 +694,11 @@ func TestDesorden(t *testing.T) {
 	if ventas < 5 || cambios < 3 {
 		t.Errorf("prueba floja: %d ventas y %d cambios de equipo", ventas, cambios)
 	}
-	base := js(j.est)
+	base := js(j.E)
 	for v := 0; v < 30; v++ {
-		j.est, j.ver = &juego.Estado{}, map[string]int64{}
-		m.ok(json.Unmarshal(base, j.est))
+		e := &juego.Estado{}
+		m.ok(json.Unmarshal(base, e))
+		j.Pon(e)
 		o := append(append([][]byte{}, l...), l[r.Intn(len(l))], l[r.Intn(len(l))])
 		r.Shuffle(len(o), func(a, b int) { o[a], o[b] = o[b], o[a] })
 		for _, b := range o {

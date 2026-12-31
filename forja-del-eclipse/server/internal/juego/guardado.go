@@ -2,8 +2,11 @@ package juego
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"time"
+
+	"forja/internal/seguro"
 )
 
 // Guardador lleva cada lote a la base de datos exactamente una vez y en orden, aunque haya cortes: cada cuenta
@@ -78,9 +81,12 @@ func (g *Guardador) trabaja(uid string, c *cola) {
 		x := c.l[0]
 		c.l = c.l[1:]
 		g.mu.Unlock()
-		v := g.guarda(x)
+		var v *Vuelto
+		if !seguro.Corre("guardado", func() { v = g.guarda(x) }) {
+			v = &Vuelto{G: x, Err: errors.New("fallo interno al guardar")}
+		}
 		if x.Fin != nil {
-			x.Fin(v)
+			seguro.Corre("aviso de guardado", func() { x.Fin(v) })
 		}
 	}
 }

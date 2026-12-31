@@ -1,0 +1,47 @@
+# Configuración de Nakama para Forja del Eclipse. Las claves y contraseñas no van aquí: las pone
+# «arranque.sh» a partir del archivo .env.
+name: forja1
+shutdown_grace_sec: 40
+
+logger:
+  level: info
+  format: json
+  stdout: true
+
+session:
+  token_expiry_sec: 7200            # dos horas; el juego la renueva sola
+  refresh_token_expiry_sec: 7776000 # noventa días sin entrar
+  single_socket: true               # una sola conexión por cuenta
+
+socket:
+  max_message_size_bytes: 16384
+  max_request_size_bytes: 65536
+  outgoing_queue_size: 1024         # margen para móviles que se quedan sin red un momento
+  ping_period_ms: 8000
+  pong_wait_ms: 20000
+  write_timeout_ms: 20000
+  read_timeout_ms: 20000
+
+match:
+  input_queue_size: 512
+  call_queue_size: 256
+  join_attempt_queue_size: 128
+  join_marker_deadline_ms: 20000
+  max_empty_sec: 0                  # las partidas se cierran solas cuando toca
+
+database:
+  max_open_conns: 40
+  max_idle_conns: 40
+  conn_max_lifetime_ms: 1800000
+
+runtime:
+  path: /nakama/modulos
+  event_queue_size: 65536
+  event_queue_workers: 4
+
+leaderboard:
+  callback_queue_size: 1024
+
+console:
+  port: 7351
+  signin_token_expiry_sec: 7200

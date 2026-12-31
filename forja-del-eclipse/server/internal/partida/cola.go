@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"forja/internal/juego"
+	"forja/internal/seguro"
 )
 
 // NivelJcj es el nivel mínimo para los combates puntuables.
@@ -214,7 +215,7 @@ func (a *Anfitrion) empareja() {
 	}
 	a.mu.Unlock()
 	for _, el := range listos {
-		go a.enfrenta(el)
+		seguro.Va("enfrenta", func() { a.enfrenta(el) })
 	}
 }
 

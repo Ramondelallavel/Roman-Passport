@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -20,11 +21,30 @@ import (
 )
 
 // Error es un fallo que se puede explicar al jugador.
-type Error struct{ Msg string }
+type Error struct {
+	Msg string
+	Cod string // clase de fallo, cuando el cliente debe reaccionar de forma especial
+}
+
+// Clases de fallo que el cliente distingue.
+const (
+	SinCuenta  = "sin_cuenta" // aún no ha elegido nombre
+	Suspendida = "suspendida"
+	Ocupado    = "ocupado" // tiene una partida a medias
+)
 
 func (e *Error) Error() string { return e.Msg }
 
-func no(f string, a ...any) error { return &Error{fmt.Sprintf(f, a...)} }
+func no(f string, a ...any) error { return &Error{Msg: fmt.Sprintf(f, a...)} }
+
+// Clase devuelve la clase de un fallo de juego ("" si no tiene).
+func Clase(err error) string {
+	var e *Error
+	if errors.As(err, &e) {
+		return e.Cod
+	}
+	return ""
+}
 
 // EsDeJuego distingue un aviso al jugador de un fallo interno.
 func EsDeJuego(err error) (string, bool) {
@@ -40,6 +60,7 @@ type Exterior interface {
 	Avisa(uid string, cod int, asunto string, v any)
 	Anuncia(asunto string, v any)
 	Puntua(tabla, uid, nick string, puntos, sub int64, meta map[string]any)
+	SaleDeGremio(uid, gremio string) // deja de tener acceso a su canal
 }
 
 type nulo struct{}
@@ -47,6 +68,7 @@ type nulo struct{}
 func (nulo) Avisa(string, int, string, any)                              {}
 func (nulo) Anuncia(string, any)                                         {}
 func (nulo) Puntua(string, string, string, int64, int64, map[string]any) {}
+func (nulo) SaleDeGremio(string, string)                                 {}
 
 // Códigos de aviso a los jugadores.
 const (
@@ -208,6 +230,13 @@ func duplicado(err error) bool {
 	return errors.As(err, &e) && e.SQLState() == "23505"
 }
 
+// DatoMalo indica que la base de datos ha rechazado un valor por su forma (un identificador que no lo es, un
+// carácter nulo…): la petición era incorrecta, no ha fallado el servidor.
+func DatoMalo(err error) bool {
+	var e conSQLState
+	return errors.As(err, &e) && strings.HasPrefix(e.SQLState(), "22")
+}
+
 // Op ejecuta f como una transacción sobre la cuenta uid. Si clave no está vacía y ya se usó, devuelve la
 // respuesta original sin repetir la operación.
 func (j *Juego) Op(ctx context.Context, uid, motivo, clave string, f func(*Tx) error) (*Sinc, error) {
@@ -244,13 +273,13 @@ func (j *Juego) op(ctx context.Context, uid, motivo, clave string, f func(*Tx) e
 	var mot string
 	err = tx.QueryRowContext(ctx, `SELECT nick, doc, baneada, motivo, muda FROM fe_account WHERE uid = $1 FOR NO KEY UPDATE`, uid).Scan(&t.Nick, &doc, &ban, &mot, &muda)
 	if err == sql.ErrNoRows {
-		return nil, no("La cuenta no existe")
+		return nil, &Error{"La cuenta no existe", SinCuenta}
 	}
 	if err != nil {
 		return nil, err
 	}
 	if ban.Valid && ban.Time.After(t.Now) {
-		return nil, no("Cuenta suspendida hasta el %s: %s", ban.Time.Format("02/01/2006"), mot)
+		return nil, &Error{fmt.Sprintf("Cuenta suspendida hasta el %s: %s", ban.Time.Format("02/01/2006"), mot), Suspendida}
 	}
 	t.muda = muda.Valid && muda.Time.After(t.Now)
 	if clave != "" {

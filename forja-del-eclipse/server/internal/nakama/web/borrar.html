@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Borrar mi cuenta · Forja del Eclipse</title>
+{{estilo}}</head><body><main>
+<h1>Borrar mi cuenta</h1>
+<p class="aviso">{{aviso}}</p>
+<div class="caja">
+<p>La forma más sencilla es desde el propio juego: <b>Ajustes → Cuenta → Borrar cuenta</b>.</p>
+<p>Si ya no tienes el juego instalado, puedes hacerlo aquí con tu nombre de jugador y tu código de recuperación. Se eliminan de inmediato la cuenta, los héroes, los objetos, los amigos y los mensajes. <b>No se puede deshacer.</b></p>
+<form method="post" action="/forja/borrar">
+<label for="n">Nombre de jugador</label><input id="n" name="nick" maxlength="16" required autocomplete="off">
+<label for="c">Código de recuperación</label><input id="c" name="cod" maxlength="40" required autocomplete="off">
+<p><button>Borrar para siempre</button></p>
+</form>
+<p>Si no conservas el código, escribe a {{contacto}} indicando tu nombre de jugador.</p>
+</div>
+<footer>Forja del Eclipse: Reinos de Guerra · servidor {{version}} · <a href="/forja">Inicio</a> · <a href="/forja/privacidad">Privacidad</a> · <a href="/forja/borrar">Borrar mi cuenta</a></footer>
+</main></body></html>

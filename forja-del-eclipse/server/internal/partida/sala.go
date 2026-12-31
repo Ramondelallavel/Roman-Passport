@@ -12,6 +12,7 @@ import (
 
 	"forja/internal/juego"
 	"forja/internal/red"
+	"forja/internal/seguro"
 )
 
 const (
@@ -136,7 +137,7 @@ func (a *Anfitrion) CreaSala(ctx context.Context, uid string, d Destino, pub boo
 	a.sala[uid] = s
 	a.mu.Unlock()
 	if _, err = a.Fab.Aloja(s); err != nil {
-		a.cierraSala(s)
+		a.CierraSala(s)
 		return nil, err
 	}
 	return s, nil
@@ -183,7 +184,8 @@ func (a *Anfitrion) DejaSala(uid string) {
 	}
 }
 
-func (a *Anfitrion) cierraSala(s *Sala) {
+// CierraSala olvida una sala vacía o que ha fallado.
+func (a *Anfitrion) CierraSala(s *Sala) {
 	a.mu.Lock()
 	delete(a.salas, s.Cod)
 	for u, x := range a.sala {
@@ -287,6 +289,13 @@ func (s *Sala) Jefe() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.jefe
+}
+
+// Actividad es lo que el grupo piensa jugar.
+func (s *Sala) Actividad() Destino {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.act
 }
 
 // Miembros son las cuentas de la sala.
@@ -444,7 +453,7 @@ func (p *Partida) termina_() bool {
 
 // renueva vuelve a leer la tarjeta de un miembro.
 func (s *Sala) renueva(uid string) {
-	go func() {
+	seguro.Va("tarjeta", func() {
 		ctx, c := context.WithTimeout(context.Background(), 10*time.Second)
 		defer c()
 		t, err := s.A.J.Tarjeta(ctx, uid)
@@ -457,7 +466,7 @@ func (s *Sala) renueva(uid string) {
 				s.sucia = true
 			}
 		})
-	}()
+	})
 }
 
 // Paso atiende la sala cuatro veces por segundo.
@@ -493,7 +502,7 @@ func (s *Sala) Paso() bool {
 	if len(s.ms)+len(s.res) == 0 {
 		if s.vacia += 1.0 / salaRitmo; s.vacia > 3 || s.cerrada {
 			s.cerrada = true
-			s.A.cierraSala(s)
+			s.A.CierraSala(s)
 			return false
 		}
 	} else {
@@ -643,7 +652,7 @@ func (s *Sala) empieza(uid string, jefe bool) {
 	}
 	s.est = "inicia"
 	s.publica()
-	go s.lanza(uids, nicks, eq, d)
+	seguro.Va("lanza", func() { s.lanza(uids, nicks, eq, d) })
 }
 
 // equiposSala valida y numera los equipos de un combate amistoso.

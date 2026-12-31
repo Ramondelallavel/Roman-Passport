@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel · Forja del Eclipse</title>
+{{estilo}}
+<style>
+main{max-width:72rem}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+nav button{padding:.4rem .8rem;background:#221b27;font-weight:normal}
+nav button.on{background:linear-gradient(#3f72c4,#23488a);font-weight:bold}
+section{display:none}section.on{display:block}
+.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.8rem}
+.dato{background:#0e0b12;border:1px solid #4a3820;border-radius:8px;padding:.6rem .8rem}
+.dato b{display:block;font-size:1.35rem;color:#ffd98a}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid #3a2d1c;padding:.35rem .5rem;text-align:left;vertical-align:top;word-break:break-word}
+.tabla{overflow-x:auto;margin-top:1rem}
+#msg{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);max-width:90vw;padding:.7rem 1.1rem;border-radius:8px;background:#23488a;border:1px solid #d9a855;display:none}
+#msg.mal{background:#7c2320}
+.pel button{background:linear-gradient(#a83a32,#6e1f1b)}
+.mini{padding:.2rem .6rem;font-size:.85rem}
+</style></head><body><main>
+<h1>Panel de administración</h1><p class="sub">Servidor «{{nombre}}» · versión {{version}}</p>
+<form id="entra" class="caja"><label for="cl">Contraseña del panel</label><input id="cl" type="password" autocomplete="current-password" required><p><button>Entrar</button></p></form>
+<div id="todo" hidden>
+<nav id="nav"></nav>
+<section id="s-estado" class="caja"><h2>Estado</h2><div id="est" class="fila"></div>
+<h2>Mantenimiento</h2><p>Mientras está activo, nadie puede iniciar sesión y quienes ya juegan reciben el aviso. Úsalo antes de actualizar o reiniciar.</p>
+<label for="mt">Mensaje para los jugadores (opcional)</label><input id="mt" maxlength="200"><p><button data-f="mantOn">Activar</button> <button data-f="mantOff">Desactivar</button></p>
+<h2>Versión mínima del juego</h2><p>Quien tenga una versión anterior verá un aviso para actualizar. Déjalo vacío para admitirlas todas.</p>
+<input id="vm" placeholder="1.0.0" maxlength="12"><p><button data-f="vmin">Guardar</button></p></section>
+<section id="s-jugador" class="caja"><h2>Jugador</h2><label for="qn">Nombre o identificador</label><input id="qn"><p><button data-f="ver">Ver cuenta</button> <button class="mini" data-f="libro">Movimientos</button> <button class="mini" data-f="objetos">Objetos</button> <button class="mini" data-f="partidas">Partidas</button> <button class="mini" data-f="codigo">Código de recuperación nuevo</button></p>
+<h2>Sanciones</h2><div class="fila"><div><label for="hs">Horas (0 = levantar)</label><input id="hs" type="number" min="0" value="24"></div><div><label for="mo">Motivo</label><input id="mo" maxlength="120"></div></div><p class="pel"><button data-f="suspende">Suspender cuenta</button> <button data-f="calla">Silenciar en el chat</button> <button data-f="desconecta">Desconectar</button></p><div id="r-jugador" class="tabla"></div></section>
+<section id="s-regalos" class="caja"><h2>Enviar regalo o mensaje</h2><p>Llega al buzón del jugador. Escribe * para enviarlo a todos.</p><div class="fila"><div><label for="ra">Jugador</label><input id="ra"></div><div><label for="rs">Asunto</label><input id="rs" maxlength="80"></div></div><label for="rt">Texto</label><textarea id="rt" rows="3" maxlength="600"></textarea>
+<div class="fila"><div><label for="rc">Moneda</label><select id="rc"></select><label for="rcn">Cantidad</label><input id="rcn" type="number" min="0" value="0"></div><div><label for="rm">Material</label><select id="rm"></select><label for="rmn">Cantidad</label><input id="rmn" type="number" min="0" value="0"></div><div><label for="rh">Cofre</label><select id="rh"></select><label for="rhn">Cantidad</label><input id="rhn" type="number" min="0" max="10" value="0"></div></div><p><button data-f="regala">Enviar</button></p></section>
+<section id="s-avisos" class="caja"><h2>Aviso inmediato</h2><p>Aparece en pantalla a todos los conectados.</p><input id="an" maxlength="200"><p><button data-f="anuncia">Anunciar</button></p><h2>Noticia de entrada</h2><p>Se muestra al iniciar el juego. Déjala vacía para quitarla.</p><label for="nt">Título</label><input id="nt" maxlength="80"><label for="nx">Texto</label><textarea id="nx" rows="4" maxlength="1200"></textarea><p><button data-f="noticia">Publicar</button></p></section>
+<section id="s-denuncias" class="caja"><h2>Denuncias pendientes</h2><p><button data-f="denuncias">Actualizar</button></p><div id="r-denuncias" class="tabla"></div></section>
+<section id="s-vigilancia" class="caja"><h2>Vigilancia</h2><p>Quién ha ganado más oro en las últimas 24 horas y qué ha hecho la administración.</p><p><button data-f="sospechas">Ganancias del día</button> <button data-f="auditoria">Registro de administración</button></p><div id="r-vigilancia" class="tabla"></div></section>
+</div><div id="msg" role="status"></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},clave=sessionStorage.getItem('clave')||'',t;
+function di(x,mal){var m=$('msg');m.textContent=x;m.className=mal?'mal':'';m.style.display='block';clearTimeout(t);t=setTimeout(function(){m.style.display='none'},4500)}
+function pide(o){return fetch('/forja/adm',{method:'POST',headers:{'Content-Type':'application/json','X-Clave':clave},body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(j){if(j.e)throw Error(j.e);return j.r})}
+function txt(v){if(v===null||v===undefined)return'';if(typeof v==='object')return JSON.stringify(v);if(typeof v==='string'&&/^\d{4}-\d\d-\d\dT/.test(v))return new Date(v).toLocaleString('es');return String(v)}
+function pinta(id,l,extra){var d=$(id);d.textContent='';if(!l||!l.length){d.textContent='No hay nada que mostrar';return}
+ var T=document.createElement('table'),k=Object.keys(l[0]),h=T.insertRow();k.forEach(function(x){var c=document.createElement('th');c.textContent=x;h.appendChild(c)});if(extra)h.insertCell();
+ l.forEach(function(f){var r=T.insertRow();k.forEach(function(x){r.insertCell().textContent=txt(f[x])});if(extra)r.insertCell().appendChild(extra(f))});d.appendChild(T)}
+function dato(n,v){var d=document.createElement('div');d.className='dato';var b=document.createElement('b');b.textContent=v;d.appendChild(b);d.appendChild(document.createTextNode(n));$('est').appendChild(d)}
+function estado(){return pide({que:'estado'}).then(function(e){$('est').textContent='';var b=e.db[0],c=e.carga;
+ dato('jugando ahora',c.jugando);dato('partidas abiertas',c.partidas);dato('salas',c.salas);dato('buscando rival',c.cola);dato('cuentas',b.cuentas);dato('activas hoy',b.activas_dia);dato('activas esta semana',b.activas_semana);dato('héroes',b.heroes);dato('gremios',b.gremios);dato('denuncias pendientes',b.denuncias);dato('cuentas guardándose',c.guardando);dato('ms por paso (tope 50)',c.coste_ms.toFixed(2));dato('fallos contenidos',e.fallos);dato('base de datos (MB)',(b.bytes/1048576).toFixed(1));dato('encendido desde',new Date(e.desde*1000).toLocaleString('es'));dato('correo de recuperación',e.smtp?'activo':'sin configurar');dato('mantenimiento',e.mant&&e.mant.on?'ACTIVO':'no');
+ $('vm').value=e.min||'';if(e.noticia){$('nt').value=e.noticia.titulo||'';$('nx').value=e.noticia.texto||''}})}
+function lista(id,l){var s=$(id);s.textContent='';l.forEach(function(p){var o=document.createElement('option');o.value=p[0];o.textContent=p[1];s.appendChild(o)})}
+var v=function(i){return $(i).value.trim()};
+function consulta(que,donde){return function(){return pide({que:que,a:v('qn')}).then(function(l){pinta(donde,l)})}}
+var F={
+ mantOn:function(){return pide({que:'mantenimiento',on:true,texto:v('mt')}).then(estado)},
+ mantOff:function(){return pide({que:'mantenimiento',on:false}).then(estado)},
+ vmin:function(){return pide({que:'version_min',v:v('vm')})},
+ ver:consulta('cuenta','r-jugador'),libro:consulta('libro','r-jugador'),objetos:consulta('objetos','r-jugador'),partidas:consulta('partidas','r-jugador'),
+ codigo:function(){if(!confirm('Se anulará el código anterior de '+v('qn')+'. ¿Continuar?'))return;return pide({que:'codigo',a:v('qn')}).then(function(r){pinta('r-jugador',[r])})},
+ suspende:function(){if(!confirm('¿Suspender a '+v('qn')+' durante '+v('hs')+' horas?'))return;return pide({que:'suspende',a:v('qn'),horas:+v('hs'),motivo:v('mo')})},
+ calla:function(){return pide({que:'calla',a:v('qn'),horas:+v('hs')})},
+ desconecta:function(){return pide({que:'desconecta',a:v('qn')})},
+ regala:function(){var o={que:'da',a:v('ra'),asunto:v('rs'),texto:v('rt'),cofres:[]},r={};if(+v('rcn')>0){r.cur={};r.cur[v('rc')]=+v('rcn')}if(+v('rmn')>0){r.mat={};r.mat[v('rm')]=+v('rmn')}for(var i=0;i<+v('rhn');i++)o.cofres.push(v('rh'));if(r.cur||r.mat)o.rec=r;if(o.a==='*'&&!confirm('Se enviará a TODOS los jugadores. ¿Continuar?'))return;return pide(o).then(function(n){di('Enviado a '+n+' cuenta(s)')})},
+ anuncia:function(){return pide({que:'anuncia',texto:v('an')})},
+ noticia:function(){return pide({que:'noticia',asunto:v('nt'),texto:v('nx')})},
+ denuncias:function(){return pide({que:'denuncias'}).then(function(l){pinta('r-denuncias',l,function(f){var b=document.createElement('button');b.className='mini';b.textContent='Revisada';b.onclick=function(){pide({que:'atiende',id:f.id}).then(F.denuncias).catch(function(e){di(e.message,1)})};return b})})},
+ sospechas:consulta('sospechas','r-vigilancia'),auditoria:consulta('auditoria','r-vigilancia')};
+document.addEventListener('click',function(e){var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(!f)return;e.preventDefault();var p=F[f]();if(p)p.then(function(){if(f!=='regala')di('Hecho')}).catch(function(e){di(e.message,1)})});
+[['estado','Estado'],['jugador','Jugadores'],['regalos','Regalos'],['avisos','Avisos'],['denuncias','Denuncias'],['vigilancia','Vigilancia']].forEach(function(p){var b=document.createElement('button');b.textContent=p[1];b.onclick=function(){document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id==='s-'+p[0])});document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x===b)});if(p[0]==='denuncias')F.denuncias();if(p[0]==='estado')estado()};$('nav').appendChild(b)});
+function abre(){return estado().then(function(){return pide({que:'catalogo'})}).then(function(c){lista('rc',c.cur);lista('rm',c.mat);lista('rh',c.cofre);sessionStorage.setItem('clave',clave);$('entra').hidden=true;$('todo').hidden=false;document.querySelector('nav button').click()})}
+$('entra').onsubmit=function(e){e.preventDefault();clave=$('cl').value;abre().catch(function(x){di(x.message,1)})};
+if(clave)abre().catch(function(){clave=''});
+})();
+</script></main></body></html>

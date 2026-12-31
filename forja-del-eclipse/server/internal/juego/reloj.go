@@ -36,6 +36,9 @@ func (j *Juego) Reloj(ctx context.Context) error {
 	if err = j.guerras(ctx, now); err != nil {
 		return fmt.Errorf("guerras: %w", err)
 	}
+	if err = j.premiaGremios(ctx, Semana(now)-1); err != nil {
+		return fmt.Errorf("clasificación de gremios: %w", err)
+	}
 	if nuevo, err := j.marca(ctx, "limpieza", now.Unix()/3600); err != nil || !nuevo {
 		return err
 	}
@@ -50,6 +53,16 @@ func (j *Juego) marca(ctx context.Context, k string, v int64) (bool, error) {
 	}
 	n, err := r.RowsAffected()
 	return n == 1, err
+}
+
+// Marcado indica si un contador ya ha alcanzado un valor.
+func (j *Juego) Marcado(ctx context.Context, k string, v int64) (bool, error) {
+	n := int64(0)
+	err := j.DB.QueryRowContext(ctx, `SELECT v FROM fe_meta WHERE k = $1`, k).Scan(&n)
+	if err == sql.ErrNoRows {
+		return false, nil
+	}
+	return n >= v, err
 }
 
 func (j *Juego) limpia(ctx context.Context) error {

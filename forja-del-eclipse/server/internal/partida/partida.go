@@ -12,6 +12,7 @@ import (
 
 	"forja/internal/juego"
 	"forja/internal/red"
+	"forja/internal/seguro"
 	"forja/internal/sim"
 )
 
@@ -317,13 +318,13 @@ func (p *Partida) quita(h *hueco, huye bool) {
 
 func (p *Partida) olvida(uid string) {
 	run := p.Run
-	go func() {
+	seguro.Va("olvida", func() {
 		ctx, c := context.WithTimeout(context.Background(), 20*time.Second)
 		defer c()
 		if err := p.A.J.Olvida(ctx, uid, run); err != nil {
 			p.A.J.Log("olvida %s: %v", uid, err)
 		}
-	}()
+	})
 }
 
 // guarda envía a la base de datos lo pendiente de un jugador (uno en vuelo como mucho).
@@ -577,7 +578,7 @@ func (p *Partida) ofrendas() {
 		if h == nil {
 			continue
 		}
-		go func() {
+		seguro.Va("ofrenda", func() {
 			ctx, c := context.WithTimeout(context.Background(), 20*time.Second)
 			defer c()
 			s, err := p.A.J.Ofrenda(ctx, uid, x.Sec)
@@ -588,7 +589,7 @@ func (p *Partida) ofrendas() {
 				p.entrega(h, s)
 				m.Ofrenda(p.W, x.U, x.Sec, err == nil)
 			})
-		}()
+		})
 	}
 }
 
@@ -654,8 +655,10 @@ func (p *Partida) termina() {
 		return
 	}
 	if fr, parte := p.R.Asalto(); fr > 0 {
-		go p.insiste("asalto", func(ctx context.Context) error {
-			return p.A.J.DanoJefeGremio(ctx, p.P.Gid, p.P.Ref, p.P.Sem, fr, parte)
+		seguro.Va("asalto", func() {
+			p.insiste("asalto", func(ctx context.Context) error {
+				return p.A.J.DanoJefeGremio(ctx, p.P.Gid, p.P.Ref, p.P.Sem, fr, parte)
+			})
 		})
 	}
 	for _, h := range p.orden {
@@ -714,7 +717,7 @@ func (p *Partida) terminaJcj() {
 	for _, h := range p.orden {
 		h.vuelo++
 	}
-	go func() {
+	seguro.Va("jcj", func() {
 		p.insiste("jcj", func(ctx context.Context) error { return p.A.J.TerminaJcj(ctx, p.Run, p.P, l) })
 		for _, r := range l {
 			p.insiste("olvida", func(ctx context.Context) error { return p.A.J.Olvida(ctx, r.UID, p.Run) })
@@ -728,7 +731,7 @@ func (p *Partida) terminaJcj() {
 				p.despide(h, f)
 			}
 		})
-	}()
+	})
 }
 
 // insiste repite una escritura hasta que se confirma.

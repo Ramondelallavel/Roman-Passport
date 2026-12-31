@@ -94,17 +94,28 @@ func (j *Juego) TieneCodigo(ctx context.Context, uid string) (int64, error) {
 	return at, err
 }
 
+// Veces cuenta cuántas veces se ha repetido una acción sensible en una ventana de tiempo (dos días como máximo).
+func (j *Juego) Veces(ctx context.Context, k string, ventana time.Duration) (n int, err error) {
+	err = j.DB.QueryRowContext(ctx, `SELECT count(*) FROM fe_intento WHERE k = $1 AND at > now() - make_interval(secs => $2)`, k, ventana.Seconds()).Scan(&n)
+	return
+}
+
+// Anota registra una acción sensible.
+func (j *Juego) Anota(ctx context.Context, k string) error {
+	_, err := j.DB.ExecContext(ctx, `INSERT INTO fe_intento (k) VALUES ($1)`, k)
+	return err
+}
+
 // Intento registra una acción sensible y falla si se ha repetido demasiado.
 func (j *Juego) Intento(ctx context.Context, k string, tope int, ventana time.Duration) error {
-	n := 0
-	if err := j.DB.QueryRowContext(ctx, `SELECT count(*) FROM fe_intento WHERE k = $1 AND at > now() - make_interval(secs => $2)`, k, ventana.Seconds()).Scan(&n); err != nil {
+	n, err := j.Veces(ctx, k, ventana)
+	if err != nil {
 		return err
 	}
 	if n >= tope {
 		return no("Demasiados intentos. Espera un rato y vuelve a probar")
 	}
-	_, err := j.DB.ExecContext(ctx, `INSERT INTO fe_intento (k) VALUES ($1)`, k)
-	return err
+	return j.Anota(ctx, k)
 }
 
 // VerificaCodigo comprueba un código y lo invalida si es correcto. Devuelve la cuenta a la que pertenece.
@@ -241,4 +252,38 @@ func (j *Juego) EsMiembro(ctx context.Context, uid, gid string) (bool, error) {
 	}
 	err := j.DB.QueryRowContext(ctx, `SELECT count(*) FROM fe_guild_member WHERE uid = $1 AND guild = $2`, uid, gid).Scan(&n)
 	return n > 0, err
+}
+
+// Corta anula todas las sesiones de una cuenta iniciadas antes de t (segundos).
+func (j *Juego) Corta(ctx context.Context, uid string, t int64) error {
+	_, err := j.DB.ExecContext(ctx, `UPDATE fe_account SET corte = GREATEST(corte, $2) WHERE uid = $1`, uid, t)
+	return err
+}
+
+// Vigente indica si una sesión iniciada en el segundo t sigue valiendo.
+func (j *Juego) Vigente(ctx context.Context, uid string, t int64) (bool, error) {
+	var c int64
+	err := j.DB.QueryRowContext(ctx, `SELECT corte FROM fe_account WHERE uid = $1`, uid).Scan(&c)
+	if err == sql.ErrNoRows {
+		return true, nil // identidad sin cuenta todavía
+	}
+	return t >= c, err
+}
+
+// Cortadas devuelve las cuentas cuyas sesiones se anularon después de t.
+func (j *Juego) Cortadas(ctx context.Context, t int64) ([]string, error) {
+	r, err := j.DB.QueryContext(ctx, `SELECT uid::text FROM fe_account WHERE corte > $1`, t)
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+	var l []string
+	for r.Next() {
+		var s string
+		if err = r.Scan(&s); err != nil {
+			return nil, err
+		}
+		l = append(l, s)
+	}
+	return l, r.Err()
 }

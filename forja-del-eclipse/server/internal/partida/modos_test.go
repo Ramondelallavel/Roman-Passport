@@ -36,7 +36,7 @@ func (j *jugador) tot() total {
 // xpTotal es la experiencia acumulada desde el nivel 1.
 func (j *jugador) xpTotal() int64 {
 	n := int64(0)
-	for _, c := range j.est.Ch {
+	for _, c := range j.E.Ch {
 		if c.ID == j.h {
 			for l := 1; l < c.Lvl; l++ {
 				n += j.m.C.Prog.XPFor(l)
@@ -124,20 +124,20 @@ func (m *mesa) revisa(que string, antes map[*jugador]*juego.Estado, xp0 map[*jug
 			m.t.Errorf("%s · %s: el resumen dice %d de experiencia y se han guardado %d", que, j.nick, tot.XP, g)
 		}
 		j.iguala(que)
-		if g := j.est.Cur["oro"] - antes[j].Cur["oro"]; g != tot.Oro {
+		if g := j.E.Cur["oro"] - antes[j].Cur["oro"]; g != tot.Oro {
 			m.t.Errorf("%s · %s: el resumen dice %d de oro y se han guardado %d", que, j.nick, tot.Oro, g)
 		}
 		for k, n := range tot.Mat {
-			if g := j.est.Mat[k] - antes[j].Mat[k]; g != n {
+			if g := j.E.Mat[k] - antes[j].Mat[k]; g != n {
 				m.t.Errorf("%s · %s: el resumen dice %d de %s y se han guardado %d", que, j.nick, n, k, g)
 			}
 		}
 		for k, n := range tot.Cur {
-			if g := j.est.Cur[k] - antes[j].Cur[k]; g != n {
+			if g := j.E.Cur[k] - antes[j].Cur[k]; g != n {
 				m.t.Errorf("%s · %s: el resumen dice %d de %s y se han guardado %d", que, j.nick, n, k, g)
 			}
 		}
-		nuevos := len(j.est.It) - len(antes[j].It)
+		nuevos := len(j.E.It) - len(antes[j].It)
 		raros := 0
 		for _, it := range tot.It {
 			raros++
@@ -157,7 +157,7 @@ func foto(l ...*jugador) (map[*jugador]*juego.Estado, map[*jugador]int64) {
 	a, x := map[*jugador]*juego.Estado{}, map[*jugador]int64{}
 	for _, j := range l {
 		j.refresca()
-		a[j], x[j] = j.est, j.xpTotal()
+		a[j], x[j] = j.E, j.xpTotal()
 		j.refresca()
 	}
 	return a, x
@@ -340,7 +340,7 @@ func TestEventoYGremio(t *testing.T) {
 	_, err := m.Llama(bg, l[0].uid, "gremio_funda", "", js(map[string]any{"n": "Los Últimos Herreros", "s": "ULT", "e": 1, "c": 2, "l": "", "a": true, "m": 1}))
 	m.ok(err)
 	l[0].refresca()
-	gid := l[0].est.Gremio.ID
+	gid := l[0].E.Gremio.ID
 	for _, j := range l[1:] {
 		_, err := m.Llama(bg, j.uid, "gremio_entra", "", js(map[string]any{"g": gid}))
 		m.ok(err)
@@ -360,7 +360,7 @@ func TestEventoYGremio(t *testing.T) {
 	}
 	m.revisa("gremio", a, x, l...)
 	l[0].refresca()
-	for _, b := range l[0].est.Gremio.Jefes {
+	for _, b := range l[0].E.Gremio.Jefes {
 		if b.Boss == "g_baluarte" {
 			if b.Vida >= 1 || b.Mis != 1 {
 				t.Errorf("el asalto no ha dejado huella: %+v", b)
@@ -402,7 +402,7 @@ func TestRegionPersistente(t *testing.T) {
 		j.iguala("región")
 		m.cuadra(j)
 		j.sinPartida()
-		t.Logf("región · %s nv%d (+%d xp) oro %d objetos %d subidas vistas %d recogidas %d %.1f KB/s", j.nick, j.nivel(), j.xpTotal()-xp[j], j.est.Cur["oro"], len(j.est.It), j.r.NvUp, j.r.Botin, float64(j.r.Bytes)/600/1024)
+		t.Logf("región · %s nv%d (+%d xp) oro %d objetos %d subidas vistas %d recogidas %d %.1f KB/s", j.nick, j.nivel(), j.xpTotal()-xp[j], j.E.Cur["oro"], len(j.E.It), j.r.NvUp, j.r.Botin, float64(j.r.Bytes)/600/1024)
 		if j.nivel() < 3 || j.r.Botin == 0 {
 			t.Errorf("%s apenas ha progresado", j.nick)
 		}
