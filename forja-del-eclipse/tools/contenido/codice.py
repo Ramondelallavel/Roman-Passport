@@ -36,6 +36,14 @@ PAGINAS = {
         "¿Invierno? Ya no duele. Qué descanso. Todos se han quedado quietos, qué educados.",
         "Cien. He bailado con tu armadura. Pesa menos que tú.",
         "Si llegas y no te reconozco, tócame la mano izquierda. Ahí guardé un poquito de calor. Por si acaso."]),
+    "s_lapidas": ("Siete Lápidas sin Nombre", "muertos", [
+        "Aquí yace ▒▒▒▒▒▒▒▒. La fecha está intacta. El nombre, arrancado con cuidado, letra a letra, como quien quita espinas.",
+        "«Escriba mayor del rey. Llevó la cuenta de los vivos.» Debajo, otra mano ha añadido: «Y de los otros».",
+        "Hermano de alguien. La palabra «hermano» también la han intentado borrar, pero se cansaron.",
+        "Esta lápida no tiene inscripción. Al pasar los dedos por la piedra se nota que la tuvo.",
+        "«Firmó todos los decretos menos uno.» La tierra de esta tumba está removida. Desde dentro.",
+        "Alguien viene a dejar flores a la sexta. Son frescas. En esta ciudad no crecen flores.",
+        "«Si has leído las otras seis, ya sabes que falta un muerto.» La séptima tumba está abierta. Y vacía."]),
     "h_valdrak": ("Decretos de Valdrak", "muertos", [
         "Decreto 1.º Queda prohibido morir. Los infractores serán ejecutados.",
         "Decreto 2.º Vista la confusión generada por el Decreto 1.º, los ejecutados deberán presentarse al trabajo al día siguiente.",
