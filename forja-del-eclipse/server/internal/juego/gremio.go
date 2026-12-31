@@ -978,8 +978,16 @@ func (j *Juego) DanoJefeGremio(ctx context.Context, gid, boss string, sem int64,
 			return err
 		}
 	}
-	if err = tx.Commit(); err != nil {
-		return err
+	var uids []string // los hitos se premian en la misma transacción: ni se pierden ni se repiten
+	if hito < n {
+		if err = consulta(ctx, tx, `SELECT h.uid FROM fe_guild_hit h JOIN fe_guild_member g ON g.uid = h.uid AND g.guild = h.guild WHERE h.guild = $1 AND h.semana = $2`, func(r *sql.Rows) error {
+			var u string
+			err := r.Scan(&u)
+			uids = append(uids, u)
+			return err
+		}, gid, sem); err != nil {
+			return err
+		}
 	}
 	for i := hito; i < n; i++ {
 		m := j.C.Guild.Milestones[i]
@@ -987,20 +995,17 @@ func (j *Juego) DanoJefeGremio(ctx context.Context, gid, boss string, sem int64,
 		if m.Chest != "" {
 			e.C = []string{m.Chest}
 		}
-		var l []string
-		if err = consulta(ctx, j.DB, `SELECT h.uid FROM fe_guild_hit h JOIN fe_guild_member g ON g.uid = h.uid AND g.guild = h.guild WHERE h.guild = $1 AND h.semana = $2`, func(r *sql.Rows) error {
-			var u string
-			err := r.Scan(&u)
-			l = append(l, u)
-			return err
-		}, gid, sem); err != nil {
-			return err
-		}
-		for _, u := range l {
-			if err = j.Correo(ctx, u, "El Tesorero", fmt.Sprintf("%s: %d%% de daño", nom, m.P), "La cacería del gremio avanza.", e, 30); err != nil {
+		for _, u := range uids {
+			if err = mete(ctx, tx, u, "El Tesorero", fmt.Sprintf("%s: %d%% de daño", nom, m.P), "La cacería del gremio avanza.", e, 30); err != nil {
 				return err
 			}
 		}
+	}
+	if err = tx.Commit(); err != nil {
+		return err
+	}
+	for _, u := range uids {
+		j.Ext.Avisa(u, AvCorreo, "Cacería de gremio", map[string]any{"de": "El Tesorero"})
 	}
 	return nil
 }

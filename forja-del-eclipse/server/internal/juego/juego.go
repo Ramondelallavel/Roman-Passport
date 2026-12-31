@@ -54,9 +54,12 @@ const (
 	AvInvita    = 3 // invitación a un gremio
 	AvSala      = 4 // invitación a una sala
 	AvSancion   = 5
-	AvAnuncio   = 6 // anuncio general
-	AvAncestral = 7 // alguien ha forjado un arma ancestral
-	AvMundial   = 8 // aparece un jefe mundial
+	AvAnuncio   = 6  // anuncio general
+	AvAncestral = 7  // alguien ha forjado un arma ancestral
+	AvMundial   = 8  // aparece un jefe mundial
+	AvPartida   = 9  // hay una partida lista a la que entrar
+	AvCola      = 10 // la búsqueda de rival ha cambiado
+	AvDatos     = 11 // cambios guardados al salir de una partida
 )
 
 // Juego reúne el contenido y la base de datos.
@@ -180,6 +183,7 @@ type Tx struct {
 	gpts     float64
 	gh       []Hecho
 	hondo    int
+	muda     bool
 }
 
 type conSQLState interface{ SQLState() string }
@@ -229,9 +233,9 @@ func (j *Juego) op(ctx context.Context, uid, motivo, clave string, f func(*Tx) e
 		dcur: map[string]int64{}, dmat: map[string]int64{}, tocaIt: map[int64]bool{}, nuevoIt: map[int64]bool{}, tocaCh: map[int64]bool{}, hoja: map[int64]bool{}, stat: map[string]bool{}}
 	t.S = &Sinc{T: t.Now.Unix()}
 	var doc []byte
-	var ban sql.NullTime
+	var ban, muda sql.NullTime
 	var mot string
-	err = tx.QueryRowContext(ctx, `SELECT nick, doc, baneada, motivo FROM fe_account WHERE uid = $1 FOR UPDATE`, uid).Scan(&t.Nick, &doc, &ban, &mot)
+	err = tx.QueryRowContext(ctx, `SELECT nick, doc, baneada, motivo, muda FROM fe_account WHERE uid = $1 FOR UPDATE`, uid).Scan(&t.Nick, &doc, &ban, &mot, &muda)
 	if err == sql.ErrNoRows {
 		return nil, no("La cuenta no existe")
 	}
@@ -241,6 +245,7 @@ func (j *Juego) op(ctx context.Context, uid, motivo, clave string, f func(*Tx) e
 	if ban.Valid && ban.Time.After(t.Now) {
 		return nil, no("Cuenta suspendida hasta el %s: %s", ban.Time.Format("02/01/2006"), mot)
 	}
+	t.muda = muda.Valid && muda.Time.After(t.Now)
 	if clave != "" {
 		r, err := tx.ExecContext(ctx, `INSERT INTO fe_idem (uid, clave) VALUES ($1, $2) ON CONFLICT DO NOTHING`, uid, clave)
 		if err != nil {
@@ -592,6 +597,11 @@ func (t *Tx) cierra() error {
 		t.S.Hoj = append(t.S.Hoj, id)
 	}
 	des := t.D.secciones()
+	for k := range t.antes {
+		if _, ok := des[k]; !ok { // sección vaciada
+			des[k] = json.RawMessage("null")
+		}
+	}
 	for k, v := range des {
 		if string(t.antes[k]) != string(v) {
 			if t.S.Doc == nil {

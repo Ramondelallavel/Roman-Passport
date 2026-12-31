@@ -136,6 +136,9 @@ func (g *Guardador) Espera(ctx context.Context, uid string) error {
 	}
 }
 
+// Ocupa retiene el apagado mientras haya escrituras ajenas a las colas (n = 1 al empezar, −1 al acabar).
+func (g *Guardador) Ocupa(n int) { g.wg.Add(n) }
+
 // Pendientes es el número de cuentas con envíos sin confirmar.
 func (g *Guardador) Pendientes() int {
 	g.mu.Lock()

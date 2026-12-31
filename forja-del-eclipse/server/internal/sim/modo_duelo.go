@@ -169,6 +169,14 @@ func (m *ModoDuelo) Tick(w *World) {
 }
 
 func (m *ModoDuelo) lucha(w *World) {
+	quedan := map[int]bool{}
+	for _, p := range w.Players {
+		quedan[m.equipo(p)] = true
+	}
+	if len(quedan) < 2 { // el rival se ha ido para siempre
+		m.termina(w, "abandono")
+		return
+	}
 	if len(m.presentes(w)) < 2 { // el rival no está: gana quien queda
 		if m.vuelta[nil] == 0 {
 			m.vuelta[nil] = w.T + 20

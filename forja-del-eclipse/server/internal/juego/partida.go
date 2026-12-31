@@ -337,6 +337,7 @@ type Ficha struct {
 	Lim   map[string]Limite
 	Sec   map[string]bool // secretos ya descubiertos alguna vez
 	Gid   string
+	Muda  bool // no puede escribir en los chats
 }
 
 func (t *Tx) ficha(ch *rpg.Char) (*Ficha, error) {
@@ -344,7 +345,7 @@ func (t *Tx) ficha(ch *rpg.Char) (*Ficha, error) {
 	if err != nil {
 		return nil, err
 	}
-	f := &Ficha{S: s, UID: t.UID, Nick: t.Nick, H: ch.ID, Lvl: ch.Lvl, XP: ch.XP, Prest: ch.Prest, Pie: t.D.Pie, Aut: t.D.Aut, Mem: map[string]int64{}, Lim: map[string]Limite{}, Sec: map[string]bool{}}
+	f := &Ficha{S: s, UID: t.UID, Nick: t.Nick, H: ch.ID, Lvl: ch.Lvl, XP: ch.XP, Prest: ch.Prest, Pie: t.D.Pie, Aut: t.D.Aut, Mem: map[string]int64{}, Lim: map[string]Limite{}, Sec: map[string]bool{}, Muda: t.muda}
 	for k, v := range t.D.Mem {
 		f.Mem[k] = v
 	}

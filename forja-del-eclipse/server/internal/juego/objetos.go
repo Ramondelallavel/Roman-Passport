@@ -159,6 +159,9 @@ func (t *Tx) enBolsa() (int, error) {
 
 // DaItem entrega un objeto nuevo; si la bolsa está llena viajará al correo.
 func (t *Tx) DaItem(it *rpg.Item, que string) error {
+	if it == nil {
+		return fmt.Errorf("objeto vacío (%s)", que)
+	}
 	if t.J.C.Defs[it.Def] == nil || it.Rar < 0 || it.Rar > 6 {
 		return fmt.Errorf("objeto %q de rareza %d", it.Def, it.Rar)
 	}

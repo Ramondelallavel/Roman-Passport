@@ -543,6 +543,9 @@ func (g *Gen) Ancestral(rng *rand.Rand, c *content.Class, lvl int, slot string) 
 		}
 	}
 	if len(l) == 0 {
+		if slot != "" { // no existen ancestrales de todas las ranuras
+			return g.Ancestral(rng, c, lvl, "")
+		}
 		return nil
 	}
 	return g.Make(rng, l[rng.Intn(len(l))], 6, max(100, lvl))

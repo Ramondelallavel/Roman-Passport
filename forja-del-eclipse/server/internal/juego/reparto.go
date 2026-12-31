@@ -97,9 +97,9 @@ type Libro struct {
 
 // Peticion es algo que la simulación pide a la capa persistente.
 type Peticion struct {
-	U   *sim.Unit
-	Sec string
-	id  int
+	U    *sim.Unit
+	Sec  string
+	Prop int
 }
 
 // Reparto convierte lo que ocurre en una partida en experiencia, botín y progreso de cada jugador.
@@ -501,7 +501,7 @@ func (r *Reparto) nota(n *sim.Note, suc map[string]int) {
 			return
 		}
 		r.ultPide[k] = r.W.T
-		r.Pide = append(r.Pide, Peticion{U: l.U, Sec: n.ID, id: int(n.N)})
+		r.Pide = append(r.Pide, Peticion{U: l.U, Sec: n.ID, Prop: int(n.N)})
 	case "visita":
 		if l.F.Mem["v:"+n.ID] == 0 {
 			l.recuerda("v:"+n.ID, 1)

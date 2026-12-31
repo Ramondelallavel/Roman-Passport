@@ -89,3 +89,21 @@ func Censura(s string) string {
 	}
 	return strings.Join(w, " ")
 }
+
+// LimpiaTexto prepara un mensaje de chat: sin caracteres de control ni saltos, y con una longitud máxima.
+func LimpiaTexto(s string, n int) string {
+	s = strings.Map(func(r rune) rune {
+		if r == '\n' || r == '\t' {
+			return ' '
+		}
+		if unicode.IsControl(r) || (r >= 0x202a && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069) {
+			return -1
+		}
+		return r
+	}, s)
+	s = strings.Join(strings.Fields(s), " ")
+	if r := []rune(s); len(r) > n {
+		s = string(r[:n])
+	}
+	return s
+}

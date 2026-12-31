@@ -35,13 +35,13 @@ type Doc struct {
 	Sem Tareas                     `json:"sem"`
 	Tem TemporadaSt                `json:"tem"`
 	Lim map[string]Limite          `json:"lim"` // compras con límite
-	Rot *Rotacion                  `json:"rot,omitempty"`
+	Rot *Rotacion                  `json:"rot"`
 	Pvp map[string]*PvpSt          `json:"pvp"`
 	Mem map[string]int64           `json:"mem"` // cofres, hogueras, lugares, secretos y accesos
 	Tut map[string]int             `json:"tut"`
 	Aut int                        `json:"aut"` // desguace automático: rarezas inferiores a este valor
 	Sel int64                      `json:"sel"` // héroe elegido
-	Ref *Refundido                 `json:"ref,omitempty"`
+	Ref *Refundido                 `json:"ref"`
 }
 
 // Limite cuenta las compras de un artículo en un periodo.
