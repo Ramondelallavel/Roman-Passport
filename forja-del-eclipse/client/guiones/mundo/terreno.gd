@@ -358,7 +358,7 @@ func _trozo(cx: int, cy: int) -> Dictionary:
 			var i2 := i0 + S
 			var i3 := i2 + 1
 			if v == BLOQUE:
-				if _dist[k] > 9:
+				if _dist[k] > 11:
 					continue
 				_cara(s.techo, i0, i1, i2, i3, _alt[i0], _alt[i1], _alt[i2], _alt[i3], _tono_techo(i0), _tono_techo(i1), _tono_techo(i2), _tono_techo(i3))
 				continue
@@ -559,6 +559,7 @@ func _acaba() -> void:
 		_nodo_hierba.custom_aabb = AABB(Vector3(-20, -8, -20), Vector3(W + 40, 20, H + 40))
 		_nodo_hierba.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(_nodo_hierba)
+	_orla()
 	enfoca(_foco, true)
 	preparado = true
 	listo.emit()
@@ -749,6 +750,8 @@ func _coloca() -> void:
 		_anillo()
 	else:
 		_exterior(ocup, ru)
+	if not inte:
+		_alrededor()
 	_adornos(ocup, ru, inte)
 
 
@@ -813,6 +816,100 @@ func _exterior(ocup: PackedByteArray, ru: FastNoiseLite) -> void:
 			continue
 		puestos.append(Vector2(x, y))
 		_planta(faro, x + .5, _cima(x + .5, y + .5) - .05, y + .5, _rng.randf() * TAU, 1.15)
+
+
+const ORLA := 20.0
+
+## Piezas por fuera del mapa: en los claros de los jefes la cámara asoma por encima del borde.
+func _alrededor() -> void:
+	var puestos := []
+	var ancho := 11.0
+	var mayor := maxf(W, H)
+	for i in int((W + H) * 2 * ancho * .16 * clampf(tema.get("dens", .6) * 1.5, .5, 1.2)):
+		var p := Vector2(_rng.randf_range(-ancho, W + ancho), _rng.randf_range(-ancho, H + ancho))
+		if mayor > 90.0:  # en las regiones casi todo caería dentro: se reparte por los cuatro lados
+			var a := _rng.randf_range(-ancho, .0)
+			match _rng.randi() % 4:
+				0: p.x = a
+				1: p.y = a
+				2: p.x = W - a
+				3: p.y = H - a
+		if Rect2(-.6, -.6, W + 1.2, H + 1.2).has_point(p) or not _borde_firme(p):
+			continue
+		var e := _elige("bloque")
+		if e.is_empty():
+			return
+		var esc := _rng.randf_range(e.esc[0], e.esc[1]) * 1.12
+		var r: float = e.r * esc
+		if puestos.any(func(q: Vector3) -> bool: return Vector2(q.x, q.z).distance_to(p) < (q.y + r) * .85):
+			continue
+		puestos.append(Vector3(p.x, r, p.y))
+		if puestos.size() > 160:
+			puestos.pop_front()
+		_planta(e, p.x, _cima(clampf(p.x, .05, W - .05), clampf(p.y, .05, H - .05)) - .05, p.y, _rng.randf() * TAU, esc)
+
+
+## ¿El terreno llega hasta el borde en esa dirección? Donde hay abismo o agua no se inventa nada.
+func _borde_firme(p: Vector2) -> bool:
+	return _cl[clampi(int(p.y), 0, H - 1) * W + clampi(int(p.x), 0, W - 1)] == BLOQUE
+
+
+## Prolonga la coronación del borde hacia fuera con la misma altura y la misma tierra.
+func _orla() -> void:
+	if tema.interior:
+		return
+	var s := [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedColorArray(), PackedInt32Array()]
+	var S := W + 1
+	for x in W:
+		if _cl[x] == BLOQUE:
+			_faldon(s, x, x + 1, Vector2(0, -ORLA), true)
+		if _cl[(H - 1) * W + x] == BLOQUE:
+			_faldon(s, H * S + x, H * S + x + 1, Vector2(0, ORLA), false)
+	for y in H:
+		if _cl[y * W] == BLOQUE:
+			_faldon(s, y * S, (y + 1) * S, Vector2(-ORLA, 0), false)
+		if _cl[y * W + W - 1] == BLOQUE:
+			_faldon(s, y * S + W, (y + 1) * S + W, Vector2(ORLA, 0), true)
+	for q in [[0, -1, -1], [W, 1, -1], [H * S, -1, 1], [H * S + W, 1, 1]]:
+		if not _borde_firme(Vector2(_px[q[0]], _pz[q[0]]) - Vector2(q[1], q[2]) * .5):
+			continue
+		var p := Vector3(_px[q[0]], _alt[q[0]], _pz[q[0]])
+		var a := Vector3(q[1] * ORLA, 0, 0)
+		var b := Vector3(0, 0, q[2] * ORLA)
+		var o: int = s[0].size()
+		s[0].append_array(PackedVector3Array([p, p + a, p + b, p + a + b]))
+		s[1].append_array(PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]))
+		var t := _tono_techo(q[0])
+		s[3].append_array(PackedColorArray([t, t, t, t]))
+		s[4].append_array(PackedInt32Array([o, o + 1, o + 2, o + 1, o + 3, o + 2] if q[1] * q[2] > 0 else [o, o + 2, o + 1, o + 1, o + 2, o + 3]))
+	if s[0].is_empty():
+		return
+	var ar := []
+	ar.resize(Mesh.ARRAY_MAX)
+	ar[Mesh.ARRAY_VERTEX] = s[0]
+	ar[Mesh.ARRAY_NORMAL] = s[1]
+	ar[Mesh.ARRAY_COLOR] = s[3]
+	ar[Mesh.ARRAY_INDEX] = s[4]
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar)
+	var n := MeshInstance3D.new()
+	n.mesh = m
+	n.material_override = _mat_techo
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(n)
+
+
+func _faldon(s: Array, i: int, j: int, f: Vector2, inv: bool) -> void:
+	var a := Vector3(_px[i], _alt[i], _pz[i])
+	var b := Vector3(_px[j], _alt[j], _pz[j])
+	var v := Vector3(f.x, 0, f.y)
+	var o: int = s[0].size()
+	s[0].append_array(PackedVector3Array([a, b, a + v, b + v]))
+	s[1].append_array(PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]))
+	var t := _tono_techo(i)
+	var u := _tono_techo(j)
+	s[3].append_array(PackedColorArray([t, u, t, u]))
+	s[4].append_array(PackedInt32Array([o, o + 2, o + 1, o + 1, o + 2, o + 3] if inv else [o, o + 1, o + 2, o + 1, o + 3, o + 2]))
 
 
 ## Altura de la coronación en un punto de los bloques.

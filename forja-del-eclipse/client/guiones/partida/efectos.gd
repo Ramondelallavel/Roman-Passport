@@ -31,6 +31,7 @@ var _luego: Array = []        ## [cuándo, función]
 var _moviles: Array = []      ## objetos en vuelo
 var _focos := [[0.0, 0.0, Vector3.ZERO, Color.BLACK, 0.0, 0.0], [0.0, 0.0, Vector3.ZERO, Color.BLACK, 0.0, 0.0]]
 var _foco_on := [true, true]
+var _rastros: Array = []      ## manchas recientes del suelo: [posición, radio, hasta cuándo]
 
 
 func _init() -> void:
@@ -83,6 +84,7 @@ func _process(d: float) -> void:
 
 ## Borra todo lo que esté en pantalla (cambio de mapa o de ronda).
 func limpia() -> void:
+	_rastros.clear()
 	_luego.clear()
 	for v in _vivos:
 		if is_instance_valid(v[1]):
@@ -361,13 +363,13 @@ func estallido(el: int, p: Vector3, r: float, k := 1.0) -> void:
 		FUE:
 			chispas(q, n, c, .55, {"dib": 0, "v": 2.8 + r * 1.1, "g": -3.0, "t": .42 + r * .10, "r": r * .45, "c2": c2, "ab": 1.2})
 			chispas(q, n, Color(1, .8, .35), .8, {"dib": 1, "v": 5.5 + r * 1.2, "g": 7, "t": .055, "largo": 3.0, "r": r * .3, "c2": c2})
-			chispas(q + Vector3(0, .3, 0), int(n * .5), Color(.20, .16, .15, .8), 1.1, {"dib": 3, "v": 1.6 + r * .4, "g": -1.4, "t": .5 + r * .12, "r": r * .5, "humo": .75, "c2": Color(.12, .10, .10)})
-			zona(CIRCULO, p, 0, r * 1.05, 0, 0, Color(.05, .03, .02, .75), MANCHA, 5.0)
+			chispas(q + Vector3(0, .3, 0), int(n * .4), Color(.36, .29, .25, .55), 1.0, {"dib": 3, "v": 1.6 + r * .4, "g": -1.4, "t": .5 + r * .12, "r": r * .5, "humo": .5, "c2": Color(.24, .20, .19)})
+			mancha(p, r * 1.05, Color(.09, .055, .035, .50), 4.0)
 			luz(q, c, r * 2.6 + 3, .85 * k, .45)
 		HIE:
 			chispas(q, n, Color(.80, .95, 1), .7, {"dib": 2, "v": 4.2 + r, "g": 9, "t": .13 + r * .015, "r": r * .4, "humo": .55, "c2": Color(.45, .75, 1)})
 			chispas(q, int(n * .7), Color(.72, .88, 1, .6), 1.1, {"dib": 3, "v": 1.5 + r * .7, "g": -.2, "t": .5 + r * .1, "r": r * .6, "humo": .35, "c2": Color(.55, .75, .95), "ab": 1.4})
-			zona(CIRCULO, p, 0, r, 0, 0, Color(.62, .85, 1, .42), MANCHA, 3.5)
+			mancha(p, r, Color(.62, .85, 1, .42), 3.5)
 			luz(q, c, r * 2.2 + 3, .6 * k, .4)
 		RAY:
 			for i in 2 + int(r > 3.0):
@@ -377,7 +379,7 @@ func estallido(el: int, p: Vector3, r: float, k := 1.0) -> void:
 			luz(q, c, r * 3.0 + 4, 1.0 * k, .30)
 		SOM:
 			chispas(q, n, Color(.62, .30, 1, .9), .75, {"dib": 0, "v": 2.4 + r, "g": -1.6, "t": .34 + r * .06, "r": r * .5, "c2": c2, "ab": 1.3})
-			chispas(q, int(n * .8), Color(.13, .05, .22, .9), 1.0, {"dib": 3, "v": 1.8 + r * .7, "g": -.9, "t": .55 + r * .1, "r": r * .6, "humo": .85, "c2": Color(.05, .02, .10)})
+			chispas(q, int(n * .6), Color(.20, .09, .32, .7), .95, {"dib": 3, "v": 1.8 + r * .7, "g": -.9, "t": .55 + r * .1, "r": r * .6, "humo": .6, "c2": Color(.10, .05, .18)})
 			luz(q, c, r * 2.4 + 3, .6 * k, .45)
 		LUZ:
 			columna(p, c, r * .42 + .3, 7.0, .6)
@@ -388,6 +390,17 @@ func estallido(el: int, p: Vector3, r: float, k := 1.0) -> void:
 			chispas(q, n, Color(.55, .80, .28), .9, {"dib": 5, "v": 3.4 + r, "g": 4.5, "t": .13, "r": r * .5, "humo": .9, "c2": Color(.34, .46, .16)})
 			chispas(q, int(n * .7), Color(.62, .95, .34, .8), .8, {"dib": 0, "v": 2.0 + r * .7, "g": -.8, "t": .22, "r": r * .6, "c2": c2})
 			luz(q, c, r * 2.0 + 3, .45 * k, .4)
+
+
+## Rastro que deja un golpe en el suelo. Los golpes seguidos en el mismo sitio no lo ennegrecen más.
+func mancha(p: Vector3, r: float, c: Color, dur: float) -> void:
+	_rastros = _rastros.filter(func(q: Array) -> bool: return reloj < q[2])
+	for q: Array in _rastros:
+		var o: Vector3 = q[0]
+		if o.distance_to(p) < maxf(r, float(q[1])) * .8 and r < float(q[1]) * 1.6:
+			return
+	_rastros.append([p, r, reloj + dur * .5])
+	zona(CIRCULO, p, 0, r, 0, 0, c, MANCHA, dur)
 
 
 func columna(p: Vector3, c: Color, radio: float, alto := 8.0, dur := .7) -> void:

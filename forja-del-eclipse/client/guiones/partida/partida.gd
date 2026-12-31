@@ -1166,6 +1166,11 @@ func _ev_Qg(a: Array, viejo: bool) -> void:
 	if x == null or viejo:
 		return
 	x.corta(efx)
+	if float(a[1]) < 3.0:  # un esbirro aturdido: sin alardes
+		rot.numero(x.centro() + Vector3(0, x.alto() * .4, 0), "Aturdido", Color("#ffd98a"), 16, false, true)
+		efx.chispas(x.centro(), 12, Color(1, .85, .4), .5, {"dib": 1, "v": 7, "g": 9, "t": .055, "largo": 3})
+		Sonido.en("quiebre", x.position, .35, 1.25, .1)
+		return
 	rot.numero(x.centro() + Vector3(0, x.alto() * .4, 0), "¡GUARDIA ROTA!", Color("#ffd24a"), 30, true, true)
 	efx.zona(Efectos.CIRCULO, x.position, 0, x.radio + 2.6, 0, 0, Color(1, .85, .35), Efectos.ONDA, .7)
 	efx.chispas(x.centro(), 34, Color(1, .85, .4), .8, {"dib": 1, "v": 11, "g": 9, "t": .07, "largo": 4})

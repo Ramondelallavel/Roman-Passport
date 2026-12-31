@@ -195,7 +195,7 @@ func _toca(id: String) -> bool:
 		"mapa":
 			return calma and vista("mision") and _reloj > 100.0
 		"grupo":
-			return calma and int(Sesion.heroe().get("lvl", 1)) >= 3 and not Grupo.dentro() and _reloj > 60.0
+			return calma and pa.destino.get("modo", "") == "region" and int(Sesion.heroe().get("lvl", 1)) >= 3 and not Grupo.dentro() and _reloj > 60.0
 	return false
 
 

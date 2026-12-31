@@ -412,6 +412,20 @@ func TestTiendas(t *testing.T) {
 				b.llama(u, "comprar", map[string]any{"t": id, "i": k})
 				b.falla(u, "comprar", map[string]any{"t": id, "i": k})
 			}
+			b.op(u, func(tx *Tx) error {
+				van := map[string]bool{}
+				for _, g := range tx.D.Rot.L {
+					sl := b.C.Items.Defs[g.It.Def].Slot
+					if van[sl] {
+						t.Errorf("dos piezas de %s en el género del mismo día", sl)
+					}
+					van[sl] = true
+				}
+				if !van["arma"] {
+					t.Error("ningún arma en el género del día")
+				}
+				return nil
+			})
 			s2 := b.llama(u, "tienda", map[string]any{"t": id})
 			if js(s1.Res) == js(s2.Res) {
 				t.Error("el género vendido sigue a la venta")

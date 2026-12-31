@@ -721,6 +721,7 @@ func pide(titulo: String, texto: String, valor := "", maximo := 24, sugerencia :
 
 
 ## Selector de cantidad con botones y deslizador. Devuelve 0 si se cancela.
+## `detalle` recibe la cantidad y devuelve un texto o un control ya montado (un coste, por ejemplo).
 func cantidad(titulo: String, maximo: int, detalle := Callable()) -> int:
 	if maximo <= 1:
 		return maximo
@@ -729,6 +730,7 @@ func cantidad(titulo: String, maximo: int, detalle := Callable()) -> int:
 	var n := [1]
 	var l := t("1", 30, ORO, gorda, 1)
 	var det := rico("", 17)
+	var otro := CenterContainer.new()
 	var s := HSlider.new()
 	s.min_value = 1
 	s.max_value = maximo
@@ -738,7 +740,14 @@ func cantidad(titulo: String, maximo: int, detalle := Callable()) -> int:
 		n[0] = clampi(int(v), 1, maximo)
 		l.text = "%s / %s" % [Datos.miles(n[0]), Datos.miles(maximo)]
 		if detalle.is_valid():
-			det.text = "[center]%s[/center]" % detalle.call(n[0])
+			var x: Variant = detalle.call(n[0])
+			det.visible = not x is Control
+			otro.visible = x is Control
+			if x is Control:
+				Pantalla.vacia(otro)
+				otro.add_child(x)
+			else:
+				det.text = "[center]%s[/center]" % x
 	s.value_changed.connect(pon)
 	d[1].add_child(l)
 	var f := fil(8)
@@ -750,6 +759,7 @@ func cantidad(titulo: String, maximo: int, detalle := Callable()) -> int:
 	f.add_child(b("Máx.", "gris", func() -> void: s.value = maximo))
 	d[1].add_child(f)
 	d[1].add_child(det)
+	d[1].add_child(otro)
 	pon.call(1.0)
 	var g := fil(14)
 	g.alignment = BoxContainer.ALIGNMENT_CENTER

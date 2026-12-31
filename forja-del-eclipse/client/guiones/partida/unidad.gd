@@ -301,6 +301,8 @@ func _tinta() -> void:
 	for id in estados:
 		if TINTES.has(id) and TINTES[id].a > c.a:
 			c = TINTES[id]
+	if radio > .85:  # los jefes pasan el combate cargados de estados: conservan sus colores
+		c.a *= .26
 	fig.pon_estado(c)
 
 

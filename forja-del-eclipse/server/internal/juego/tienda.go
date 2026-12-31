@@ -41,6 +41,10 @@ func (t *Tx) rotacion(n int) (*Rotacion, error) {
 	fmt.Fprintf(h, "%s/%d", t.UID, d)
 	rng := rand.New(rand.NewSource(int64(h.Sum64())))
 	r := &Rotacion{D: d}
+	// cada pieza ocupa una ranura distinta, y el arma nunca falta entre las del propio héroe
+	sl := []string{"secundaria", "yelmo", "hombreras", "pecho", "guantes", "pantalones", "botas", "amuleto", "anillo", "reliquia"}
+	rng.Shuffle(len(sl), func(a, b int) { sl[a], sl[b] = sl[b], sl[a] })
+	sl = append([]string{"arma"}, sl...)
 	for i := 0; i < n; i++ {
 		rar := t.J.G.RollRarity(rng, ch.Lvl, 60, 1)
 		if rar > 4 {
@@ -50,7 +54,7 @@ func (t *Tx) rotacion(n int) (*Rotacion, error) {
 		if i >= n*3/4 { // parte del género es para otros héroes
 			c = nil
 		}
-		it := t.J.G.Item(rng, rar, max(1, ch.Lvl-rng.Intn(3)), "", c, "")
+		it := t.J.G.Item(rng, rar, max(1, ch.Lvl-rng.Intn(3)), sl[i%len(sl)], c, "")
 		r.L = append(r.L, &Genero{It: it, P: it.SellGold(t.J.C) * []int64{5, 6, 8, 12, 20}[it.Rar]})
 	}
 	t.D.Rot = r

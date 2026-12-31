@@ -570,6 +570,9 @@ class Jefes extends Pieza:
 		var l := []
 		for uid in h._der.jug:
 			var j: Array = h._der.jug[uid]
+			var x: Unidad = pa.unidades.get(uid)
+			if x and x.ficha.get("n", "") != "":
+				j[0] = x.ficha.n  # el apodo de la cuenta: dos héroes pueden llamarse igual
 			l.append([j[0], int(j[1]), int(j[2]), uid])
 		if marc.size() == 2:
 			var mio := pa.equipo if pa.equipo in [0, 1] else 0
