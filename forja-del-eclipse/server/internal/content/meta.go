@@ -856,6 +856,8 @@ type Progress struct {
 	XPA        float64 `json:"xp_a"`
 	XPB        float64 `json:"xp_b"`
 	XPPow      float64 `json:"xp_pow"`
+	XPK        float64 `json:"xp_k"`
+	XPQ        float64 `json:"xp_q"`
 	KillA      float64 `json:"kill_a"`
 	KillB      float64 `json:"kill_b"`
 	TalentFrom int     `json:"talent_from"`
@@ -878,7 +880,16 @@ type Progress struct {
 }
 
 // XPFor es la experiencia necesaria para pasar de nivel l a l+1.
-func (p *Progress) XPFor(l int) int64 { return int64(p.XPA + p.XPB*math.Pow(float64(l), p.XPPow)) }
+// XPFor es la experiencia que hace falta para pasar del nivel l al siguiente. El primer tramo es ágil y a partir
+// del nivel 20 cada nivel pide proporcionalmente más.
+func (p *Progress) XPFor(l int) int64 {
+	x := float64(l)
+	v := p.XPA + p.XPB*math.Pow(x, p.XPPow)
+	if p.XPK > 0 {
+		v *= 1 + math.Pow(x/p.XPK, p.XPQ)
+	}
+	return int64(math.Round(v/5) * 5)
+}
 
 type Recipe struct {
 	ID   string           `json:"id"`

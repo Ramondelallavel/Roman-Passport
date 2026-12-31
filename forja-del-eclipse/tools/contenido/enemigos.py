@@ -286,11 +286,11 @@ M("m_heraldo_menor", "Heraldo Menor", "eclipse", "demonio", "heraldo", "support"
     A("hem_g", "Guadaña Astral", [arco(3.2, 160, 1.4, el="som")], cast=0.65, cd=2.2, rng=2.9, anim="spin_slash"),
     A("hem_p", "Proclama", [buff("enfurecido", 8, to="allies", r=10)], cast=1.2, cd=18, rng=14, w=9, anim="shout", tele=False, use="allies"),
     A("hem_c", "Convergencia", [anillo(3.0, 6.5, 1.8, el="luz"), circulo(3.0, 1.8, at=0.9, el="som")], cast=1.0, cd=9, rng=6, w=10, anim="cast_aoe")],
-  "Anuncia el fin del mundo con tono de quien vende pescado.", weak=["luz"], res={"som": 50, "luz": 30}, brk=1.6)
+  "Anuncia el fin del mundo con tono de quien vende pescado.", weak=["luz"], res={"som": 50, "luz": 30}, brk=1.6, pref=2.2)
 
 # =============================================================================== ESPECIALES
 M("m_urraca", "Urraca Ladrona", "todas", "humanoide", "urraca", "flee", 2.4, 0.5, 6.4, 0.45, [
-    A("urr_h", "Polvo a los Ojos", [arco(3, 100, 0.4, st=st("cegado", 2))], cast=0.3, cd=5, rng=2.6, anim="throw", tele=False)],
+    A("urr_h", "Polvo a los Ojos", [arco(3.6, 110, 0.4, st=st("cegado", 2))], cast=0.3, cd=5, rng=3.2, anim="throw", tele=False)],
   "Deja caer lo que robó a otros. Lo que te roba a ti, jamás.", treasure=True, life=25, xp=2.0)
 M("m_mimico", "Cofre Mímico", "todas", "demonio", "mimico", "ambush", 3.0, 1.4, 4.4, 0.7, [
     A("mim_m", "Tapa Voraz", [arco(2.2, 90, 1.3, st=st("sangrado", 4))], cast=0.4, cd=1.6, rng=2.0, anim="bite", tele=False),

@@ -20,13 +20,13 @@ func KillXP(ct *content.Content, ml, pl int, mul float64) float64 {
 }
 
 // KillGold es el oro base de un enemigo.
-func KillGold(ml int) float64 { l := float64(ml); return 2 + 0.75*l + 0.011*l*l }
+func KillGold(ml int) float64 { l := float64(ml); return 2 + 0.72*l + 0.006*l*l }
 
 // QuestXP es la experiencia de una misión de nivel l.
 func QuestXP(ct *content.Content, typ string, l int) int64 {
-	f := map[string]float64{"principal": 0.42, "secundaria": 0.30, "cadena": 0.35, "prestigio": 0.35, "diaria": 0.10, "semanal": 0.5}[typ]
+	f := map[string]float64{"principal": 0.35, "secundaria": 0.22, "cadena": 0.28, "prestigio": 0.30, "diaria": 0.05, "semanal": 0.2}[typ]
 	if f == 0 {
-		f = 0.25
+		f = 0.2
 	}
 	return int64(float64(ct.Eco.Prog.XPFor(l)) * f)
 }

@@ -40,7 +40,11 @@ func TestBestiario(t *testing.T) {
 		}
 		n := max(1, m.Pack[0])
 		for k := 0; k < n; k++ {
-			w.SpawnMob(m, lvl, mp.Center, sim.SpawnOpt{HP: 6, Aggro: true, Tag: "sala"})
+			at := mp.Center
+			if m.AI == "flee" { // a quien huye hay que sorprenderlo de cerca
+				at = mp.Cercano(w.Players[0].Pos.Add(sim.V{X: 2}), 0.5, false)
+			}
+			w.SpawnMob(m, lvl, at, sim.SpawnOpt{HP: 6, Aggro: true, Tag: "sala"})
 		}
 		for k, u := range w.Players {
 			ls = append(ls, NuevoLocal(w, u, int64(i*3+k)))
@@ -74,7 +78,15 @@ func TestBestiario(t *testing.T) {
 				}
 				for _, u := range w.Players {
 					in := sim.Input{Seq: uint16(w.Tick), Slot: -1}
-					if w.T > 38 { // un rato alejándose para provocar cargas y saltos
+					if w.T > 24 && w.T < 38 { // un rato pegados a él para provocar sus defensas de cerca
+						for _, x := range w.Units {
+							if x.Mob == m && !x.Dead && x.Pos.Dist(u.Pos) > 1.2 {
+								in.MX, in.MY = x.Pos.X-u.Pos.X, x.Pos.Y-u.Pos.Y
+								break
+							}
+						}
+					}
+					if w.T > 38 { // y otro alejándose para provocar cargas y saltos
 						in.MX = math.Cos(w.T * 1.3)
 						in.MY = math.Sin(w.T * 1.3)
 					}

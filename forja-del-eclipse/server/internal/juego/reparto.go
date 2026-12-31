@@ -398,7 +398,7 @@ func (r *Reparto) merecen(u *sim.Unit, at sim.V) []*Libro {
 	return l
 }
 
-var xpJefe = map[string]float64{"mazmorra": 30, "region": 45, "mundial": 60, "secreto": 60, "gremio": 40, "evento": 45}
+var xpJefe = map[string]float64{"mazmorra": 45, "region": 45, "mundial": 60, "secreto": 60, "gremio": 40, "evento": 45}
 
 var reglaJefe = map[string]string{"mazmorra": "jefe", "region": "region", "mundial": "mundial", "secreto": "secreto", "gremio": "gremio", "evento": "evento"}
 
@@ -802,7 +802,7 @@ func (r *Reparto) Acaba() {
 			if f.Deaths == 0 {
 				suma64(&l.L.St, "dun_sin_muertes", 1)
 			}
-			r.kXP(l, lv, 20+4*float64(f.Medal))
+			r.kXP(l, lv, 60+15*float64(f.Medal))
 			r.entrega(l, &rpg.Drops{Gold: r.oro(l, lv, 22+5*float64(f.Medal))}, "final", p.Pos)
 		case MArena:
 			coop = coop && f.Score >= 5

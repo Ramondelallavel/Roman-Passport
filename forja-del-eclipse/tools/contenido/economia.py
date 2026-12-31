@@ -414,7 +414,7 @@ FOSA = {"start": 1, "per": {"hp": 1.055, "dmg": 1.040}, "boss_every": 5, "chest_
 
 # --------------------------------------------------------------------------- progresión
 PROGRESO = {
-    "max_level": 100, "xp_a": 60, "xp_b": 40, "xp_pow": 1.9, "kill_a": 8, "kill_b": 2.2,
+    "max_level": 100, "xp_a": 60, "xp_b": 40, "xp_pow": 1.9, "xp_k": 38, "xp_q": 1.1, "kill_a": 8, "kill_b": 2.2,
     "talent_from": 5, "skill_ranks": 10, "skill_gain": 0.09,
     "ranks_cost": [1, 1, 2, 2, 3, 1, 1, 2, 3], "ranks_gold": [300, 800, 2000, 5000, 9000, 18000, 32000, 60000, 110000], "aug_rank": 5,
     "ult_slots": 1, "skill_slots": 4, "potions": 5, "potion_heal": 0.40, "potion_cd": 12, "revive_time": 4.0, "down_time": 30, "free_revives": 3,

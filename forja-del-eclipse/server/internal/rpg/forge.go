@@ -44,7 +44,8 @@ func UpgradeCost(ct *content.Content, it *Item) (Cost, error) {
 		return Cost{}, ErrMax
 	}
 	p := float64(it.Plus + 1)
-	g := f.Gold * f.GoldRar[it.Rar] * math.Pow(p, 1.35) * (1 + float64(it.ILvl)/9)
+	l := float64(it.ILvl)
+	g := f.Gold * f.GoldRar[it.Rar] * math.Pow(p, 1.35) * (1 + l/9 + l*l/2025)
 	return gold(int64(math.Round(g))).with(map[string]int64{f.Stone[it.Plus]: f.Stones[it.Plus]}), nil
 }
 

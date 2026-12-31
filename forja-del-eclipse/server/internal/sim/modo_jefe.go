@@ -441,6 +441,9 @@ func (m *ModoFosa) monta(w *World) {
 			c := m.focos[i%len(m.focos)]
 			d := w.C.Mobs[bolsa.saca(w.Rng)]
 			n := 3 + w.Rng.Intn(3)
+			if len(w.presentes()) <= 1 { // quien baja solo encuentra grupos más pequeños
+				n = 2 + w.Rng.Intn(2)
+			}
 			if d.Big {
 				n = 1
 			}

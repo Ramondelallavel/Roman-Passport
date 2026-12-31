@@ -50,7 +50,11 @@ func (w *World) aggroR(u *Unit) float64 {
 	if u.Champion || len(u.Elites) > 0 {
 		r += 2
 	}
-	if u.Tag != "" && u.Tag != "campo" {
+	switch u.Tag {
+	case "", "campo":
+	case "fosa": // la fosa se limpia grupo a grupo
+		r += 2
+	default:
 		r += 8
 	}
 	return r
@@ -640,7 +644,7 @@ func (w *World) fleeTick(u *Unit) {
 	if u.Act != nil && w.T < u.LockUntil {
 		return
 	}
-	if t != nil && t.Pos.Dist(u.Pos) < 2.4 && w.T >= a.GCD && len(u.Mob.Attacks) > 0 && w.attack(u, t, u.Mob.Attacks, 3) {
+	if t != nil && t.Pos.Dist(u.Pos) < 3.8 && w.T >= a.GCD && len(u.Mob.Attacks) > 0 && w.attack(u, t, u.Mob.Attacks, 3) {
 		return
 	}
 	if a.Path == nil || w.T > a.PathAt+2.5 || len(a.Path) == 0 {
