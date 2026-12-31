@@ -699,7 +699,7 @@ func (r *Reparto) secreto(l *Libro, n *sim.Note, now int64) {
 			v = 0
 			if s.Rew.Boss != "" {
 				l.recuerda("a:"+s.Rew.Boss, now+1800)
-				r.W.Para(l.U, "msg", "Has encontrado el camino hasta "+r.J.C.Bosses[s.Rew.Boss].Name, "secreto")
+				r.W.Para(l.U, "msg", "Has encontrado el camino "+r.J.C.Bosses[s.Rew.Boss].Con("hasta"), "secreto")
 			}
 			r.descubre(l, s, n.At)
 		} else {

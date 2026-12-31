@@ -38,9 +38,9 @@ static func objetivo(o: Dictionary) -> String:
 		"boss":
 			if id == "kind:region":
 				return "Derrota jefes de región"
-			return "Derrota jefes" if id in ["any", ""] else "Vence a " + Datos.jefes.get(id, {}).get("name", id)
+			return "Derrota jefes" if id in ["any", ""] else "Vence " + Datos.con("a", Datos.jefes.get(id, {"name": id}))
 		"world":
-			return "Participa contra jefes mundiales" if id in ["any", ""] else "Vence a " + Datos.jefes.get(id, {}).get("name", id)
+			return "Participa contra jefes mundiales" if id in ["any", ""] else "Vence " + Datos.con("a", Datos.jefes.get(id, {"name": id}))
 		"collect":
 			return "Reúne: " + Ui.nombre_de(id)
 		"chest":
@@ -52,7 +52,7 @@ static func objetivo(o: Dictionary) -> String:
 		"wave":
 			return "Resiste oleadas en las arenas"
 		"event":
-			return "Completa sucesos" if id in ["any", ""] else "Completa sucesos en " + Datos.reg.get(id, {}).get("name", id)
+			return "Completa sucesos" if id in ["any", ""] else "Completa sucesos " + Datos.con("en", Datos.reg.get(id, {"name": id}))
 		"forge":
 			return (FORJA.get(id, "Usa la forja %s") % _veces(n))
 		"equip":

@@ -208,7 +208,7 @@ func _aviso(cod: int, d: Variant) -> void:
 			var m: Variant = Sesion.E.get("mundo", {}).get("mun")
 			if m is Dictionary:
 				m.merge({"boss": x.get("boss", ""), "reg": x.get("reg", ""), "fin": x.get("fin", 0), "act": true}, true)
-			rotulo(x.get("nom", "Jefe mundial"), "Ha despertado un jefe mundial en %s" % Datos.reg.get(x.get("reg", ""), {}).get("name", "Ardehm"), CART.mundial, Color("#ff9a7a"))
+			rotulo(x.get("nom", "Jefe mundial"), "Ha despertado un jefe mundial %s" % Datos.con("en", Datos.reg.get(x.get("reg", ""), {"name": "Ardehm"})), CART.mundial, Color("#ff9a7a"))
 			Sonido.toca("rugido", .7)
 			Sesion.cambia.emit({"mundo": 1})
 		10:

@@ -14,6 +14,14 @@ RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
 
 import clases, clases2, objetos, unicos, enemigos, jefes, jefes2, regiones, misiones, economia, codice, estados  # noqa: E401,E402
 from dsl import texto_mod  # noqa: E402
+from esp import ART, FEM  # noqa: E402
+
+for _x in regiones.REGIONES + jefes2.JEFES:
+    if _x["id"] in ART:
+        _x["art"] = ART[_x["id"]]
+for _x in enemigos.ENEMIGOS:
+    if _x["id"] in FEM:
+        _x["fem"] = True
 
 errores = []
 

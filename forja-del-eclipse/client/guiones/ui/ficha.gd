@@ -96,6 +96,18 @@ static func afijo(i: String, ilvl: float, q: float, plus := 0) -> Array:
 	return [a.stat, v * (1.35 if plus >= 20 else 1.2 if plus >= 15 else 1.1 if plus >= 10 else 1.0)]
 
 
+## Hueco al que va un objeto (de dos anillos, el vacío o el peor).
+static func ranura_de(it: Dictionary, puesto: Dictionary) -> String:
+	var s: String = Datos.objetos[it.d].slot
+	if s != "anillo":
+		return s
+	if not puesto.has("anillo1"):
+		return "anillo1"
+	if not puesto.has("anillo2"):
+		return "anillo2"
+	return "anillo1" if float(puesto.anillo1.pw) <= float(puesto.anillo2.pw) else "anillo2"
+
+
 # ───────────────────────── montaje ─────────────────────────
 ## `puesto`: equipo del héroe para comparar; `corta`: sin historia ni precio.
 func pon(it: Dictionary, clase := "", puesto := {}, corta := false) -> Ficha:

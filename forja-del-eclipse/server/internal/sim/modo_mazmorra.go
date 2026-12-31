@@ -136,7 +136,7 @@ func (m *ModoMazmorra) obj(w *World) {
 		}
 	}
 	if m.s[m.jefe].est >= 2 {
-		w.Ob("maz", "Derrota a "+w.C.Bosses[m.D.Boss].Name, 0, 0, 0, "jefe")
+		w.Ob("maz", "Derrota "+w.C.Bosses[m.D.Boss].Con("a"), 0, 0, 0, "jefe")
 		w.ObDel("llave")
 		return
 	}
@@ -461,7 +461,7 @@ func (m *ModoMazmorra) abre(w *World, j int) {
 	m.prepara(w, max(d.A, d.B))
 	w.Puerta(j, false)
 	if d.Kind == "sello" {
-		w.Banner("El sello se ha roto", w.C.Bosses[m.D.Boss].Name+" te espera", "jefe")
+		w.Banner("El sello se ha roto", w.C.Bosses[m.D.Boss].Name+map[bool]string{true: " te esperan", false: " te espera"}[w.C.Bosses[m.D.Boss].Plural()], "jefe")
 	}
 }
 
@@ -622,7 +622,7 @@ func (m *ModoMazmorra) victoria(w *World) {
 		k = "oro"
 	}
 	w.cofrePara(k, c, 0, m.lvl(w), "mazmorra")
-	w.Banner(w.C.Bosses[m.D.Boss].Name+" ha caído", "Mazmorra completada", "victoria")
+	w.Banner(w.C.Bosses[m.D.Boss].HaCaido(), "Mazmorra completada", "victoria")
 	m.acaba(w, Fin{Ok: true, Why: "victoria", Medal: md, Score: int(t)}, 5)
 }
 

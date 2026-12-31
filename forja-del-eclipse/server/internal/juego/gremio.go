@@ -914,7 +914,7 @@ func opGremioInvoca(t *Tx, p *struct {
 	if _, err = t.exec(`INSERT INTO fe_guild_boss (guild, semana, boss, lvl, factor) VALUES ($1, $2, $3, $4, $5)`, g.ID, sem, p.B, g.Lvl, 1+0.45*float64(mi)); err != nil {
 		return err
 	}
-	if err = t.apunta(g.ID, t.Nick+" convoca la cacería de "+t.J.C.Bosses[p.B].Name); err != nil {
+	if err = t.apunta(g.ID, t.Nick+" convoca la cacería "+t.J.C.Bosses[p.B].Con("de")); err != nil {
 		return err
 	}
 	t.difunde(g.ID, "jefe", map[string]any{"boss": p.B})
@@ -977,7 +977,7 @@ func (j *Juego) DanoJefeGremio(ctx context.Context, gid, boss string, sem int64,
 	}
 	nom := j.C.Bosses[boss].Name
 	if vida == 0 && hito < n {
-		if _, err = tx.ExecContext(ctx, `INSERT INTO fe_guild_log (guild, txt) VALUES ($1, $2)`, gid, nom+" ha caído ante el gremio"); err != nil {
+		if _, err = tx.ExecContext(ctx, `INSERT INTO fe_guild_log (guild, txt) VALUES ($1, $2)`, gid, j.C.Bosses[boss].HaCaido()+" ante el gremio"); err != nil {
 			return err
 		}
 	}

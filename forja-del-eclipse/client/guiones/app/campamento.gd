@@ -68,6 +68,8 @@ func _exit_tree() -> void:
 
 ## Con una pantalla opaca delante no se dibuja el mundo: ahorra batería.
 func _pila() -> void:
+	if not is_inside_tree():
+		return
 	var tapa := false
 	for x in Ui.pantallas.get_children():
 		if x is Pantalla and x.opaca and x.visible and not x.is_queued_for_deletion():

@@ -364,6 +364,14 @@ func velocidad() -> Vector2:
 	return (Vector2(b[1] - a[1], b[2] - a[2]) / dt).limit_length(9.0)
 
 
+## Cómo se le llama a un jugador: por el apodo que conocen sus amigos, con las siglas de su gremio.
+func apodo() -> String:
+	var n: String = ficha.get("n", "")
+	if tipo != JUGADOR or n == "":
+		return nombre
+	return "[%s] %s" % [ficha.g, n] if ficha.get("g", "") != "" else n
+
+
 ## Ha subido de nivel o cambiado de equipo.
 func cambia_ficha(lv: int, vida: float, f: Variant, nom: String) -> void:
 	nivel = lv

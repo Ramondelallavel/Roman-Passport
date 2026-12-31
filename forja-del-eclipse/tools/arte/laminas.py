@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reúne las fotos del estudio (client/herramientas/estudio.tscn) en láminas para la interfaz y
-prepara la portada, el fondo y los iconos de la aplicación.
+prepara la portada, el fondo, el mapa del mundo y los iconos de la aplicación. Las dos pinturas (portada y mapa) están en fuentes/.
     python3 laminas.py [pintura de portada]
 Escribe en salida/ui/ (láminas) y en client/ (iconos de la aplicación)."""
 import glob, json, math, os, sys
@@ -177,4 +177,6 @@ if __name__ == "__main__":
     lamina("retratos", R, 160)
     lamina("clases", [(os.path.basename(f)[:-4], f) for f in C], 340, 510)
     iconos_app()
-    pinturas(sys.argv[1] if len(sys.argv) > 1 else "/opt/forja/art/ai/key_art.png")
+    F = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fuentes")
+    pinturas(sys.argv[1] if len(sys.argv) > 1 else F + "/portada.jpg")
+    Image.open(F + "/mapa.jpg").convert("RGB").save(UI + "mundo.jpg", quality=95)

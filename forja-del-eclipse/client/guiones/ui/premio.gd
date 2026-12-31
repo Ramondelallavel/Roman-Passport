@@ -73,7 +73,7 @@ static func fila(l: Array, lado := 52.0, tope := 0) -> Rejilla:
 	g.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	g.pon(l)
-	g.toca.connect(func(i: int) -> void: Ui.aviso(g.L[i].get("txt", ""), "aviso", g.L[i].ic if not String(g.L[i].ic).begins_with("g:") else ""))
+	g.toca.connect(func(i: int) -> void: Fichas.cosa(g.L[i]))
 	return g
 
 

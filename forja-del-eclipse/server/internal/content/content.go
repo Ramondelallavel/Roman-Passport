@@ -241,6 +241,7 @@ type Phase struct {
 // Boss añade fases a un enemigo.
 type Boss struct {
 	ID, Name, Title, Kind, Reg, Guide, Lore, Music, Mat string
+	Art                                                 string // artículo de los nombres que no lo llevan escrito
 	Phases                                              []*Phase
 	GoldX                                               float64
 	Still, Copy                                         bool
@@ -524,6 +525,7 @@ type rawMob struct {
 	Life     float64            `json:"life"`
 	Big      bool               `json:"big"`
 	Fly      bool               `json:"fly"`
+	Fem      bool               `json:"fem"` // nombre femenino: solo lo usa la aplicación
 	NoLoot   bool               `json:"noloot"`
 	Sub      bool               `json:"sub"`
 	Treasure bool               `json:"treasure"`
@@ -639,6 +641,7 @@ func (ct *Content) loadBosses(c *comp) error {
 		Brk    float64            `json:"brk"`
 		Front  float64            `json:"front"`
 		GoldX  float64            `json:"goldx"`
+		Art    string             `json:"art"`
 		Big    bool               `json:"big"`
 		Still  bool               `json:"still"`
 		Copy   bool               `json:"copy"`
@@ -676,7 +679,7 @@ func (ct *Content) loadBosses(c *comp) error {
 			m.Brk = 1
 		}
 		c.weakRes(m, x.Weak, x.Res)
-		b := &Boss{ID: x.ID, Name: x.Name, Title: x.Title, Kind: x.Kind, Guide: x.Guide, Lore: x.Lore, Music: x.Music, Mat: x.Mat, GoldX: x.GoldX, Still: x.Still, Copy: x.Copy, M: m}
+		b := &Boss{ID: x.ID, Name: x.Name, Art: x.Art, Title: x.Title, Kind: x.Kind, Guide: x.Guide, Lore: x.Lore, Music: x.Music, Mat: x.Mat, GoldX: x.GoldX, Still: x.Still, Copy: x.Copy, M: m}
 		if x.Reg != nil {
 			b.Reg, m.Reg = *x.Reg, *x.Reg
 		}

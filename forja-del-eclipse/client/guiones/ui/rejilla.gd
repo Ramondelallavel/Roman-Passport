@@ -112,7 +112,7 @@ func _process(d: float) -> void:
 func _draw() -> void:
 	var ini := 0
 	var fin := L.size() + vacias
-	if _des:
+	if _des and fin > 40:   # las bolsas grandes solo pintan lo que se ve
 		var v := _des.get_global_rect()
 		var y := v.position.y - global_position.y
 		ini = maxi(0, int(floorf(y / (lado + SEP)))) * _c
@@ -198,7 +198,7 @@ static func de_cosa(k: String, n: Variant) -> Dictionary:
 		r = int(Datos.materiales[k].get("tier", 1))
 	elif k.begins_with("g_"):
 		r = int(k.get_slice(":", 1)) + 1
-	return {"ic": Ui.icono_de(k), "r": r, "n": Datos.corto(n), "it": k}
+	return {"ic": Ui.icono_de(k), "r": r, "n": Datos.corto(n) if not n is String else n, "it": k}
 
 
 static func de_def(def: String, rar: int, clase := "") -> Dictionary:

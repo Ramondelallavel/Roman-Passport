@@ -83,11 +83,11 @@ func (j *Juego) OlvidaTodas(ctx context.Context) error {
 // regionAbierta comprueba que el héroe ha llegado hasta una región.
 func (t *Tx) regionAbierta(ch *rpg.Char, g *content.Region) error {
 	if ch.Lvl < g.Lvl[0] {
-		return no("%s exige nivel %d", g.Name, g.Lvl[0])
+		return no("Para entrar %s necesitas nivel %d", g.Con("en"), g.Lvl[0])
 	}
 	if g.Idx > 0 && ch.Prest == 0 {
 		if b := t.J.C.Bosses[t.J.C.Regions[g.Idx-1].Boss]; ch.Prog["j:"+b.ID] == 0 {
-			return no("Para llegar a %s antes debes derrotar a %s", g.Name, b.Name)
+			return no("Para llegar %s antes debes derrotar %s", g.Con("a"), b.Con("a"))
 		}
 	}
 	return nil
@@ -168,7 +168,7 @@ func (t *Tx) permite(ch *rpg.Char, p *Plan, abre bool) error {
 			return t.regionAbierta(ch, g)
 		}
 		if ch.Lvl < g.Lvl[0]-2 {
-			return no("%s exige nivel %d", g.Name, g.Lvl[0]-2)
+			return no("Para entrar %s necesitas nivel %d", g.Con("en"), g.Lvl[0]-2)
 		}
 		return nil
 	case MMazmorra:

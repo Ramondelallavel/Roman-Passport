@@ -11,6 +11,8 @@ var centro := .50              ## altura del centro, en partes de la estatura
 var gira := true               ## se puede girar con el dedo
 var luz := Color("#ffb45a")    ## halo de fondo
 var _g := .35
+var _ancho := 0.0              ## envergadura de una criatura ancha: se aleja la cámara para que quepa
+var _ve := 0.0
 var _arr := false
 var _piso: MeshInstance3D
 
@@ -81,7 +83,30 @@ func heroe(a: Dictionary) -> void:
 
 
 func criatura(ruta: String, alto_ := 2.0, tinte := Color(1, 1, 1, 0)) -> void:
-	_figura().criatura(ruta, alto_, tinte)
+	_ancho = 0.0
+	var f := _figura()
+	f.lista.connect(func() -> void:
+		if f == fig:
+			_ancho = _envergadura(f), CONNECT_ONE_SHOT)
+	f.criatura(ruta, alto_, tinte)
+
+
+## Lo que mide en horizontal, sumando todas sus mallas.
+func _envergadura(f: Figura) -> float:
+	var caja := AABB()
+	var hay := false
+	for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null:
+			continue
+		var t := m.transform
+		var n := m.get_parent()
+		while n != f and n is Node3D:
+			t = (n as Node3D).transform * t
+			n = n.get_parent()
+		var b := t * m.get_aabb()
+		caja = caja.merge(b) if hay else b
+		hay = true
+	return maxf(caja.size.x, caja.size.z) if hay else 0.0
 
 
 func accion(n: String) -> void:
@@ -96,7 +121,11 @@ func _process(d: float) -> void:
 	if fig:
 		fig.rotation.y = _g
 		var ob := Vector3(0, fig.altura * centro + fig.vuelo, 0)
-		var di := alto / 2 / tan(deg_to_rad(cam.fov / 2))
+		var ve := maxf(alto, _ancho * .90 / maxf(.2, size.x / maxf(1.0, size.y)))
+		if not is_equal_approx(ve, _ve):
+			_ve = ve
+			queue_redraw()
+		var di := ve / 2 / tan(deg_to_rad(cam.fov / 2))
 		cam.look_at_from_position(ob + Vector3(0, .10, 1).normalized() * di, ob)
 		cam.near = maxf(.05, di - 6)
 		cam.far = di + 12
@@ -117,8 +146,9 @@ func _draw() -> void:
 		var r := minf(size.x, size.y) * .72
 		Ui.dibuja(self, "brillo", Rect2(c - Vector2(r, r), Vector2(r, r) * 2), Color(luz.r, luz.g, luz.b, luz.a * .22))
 	# sombra en el suelo
-	var y := size.y * (.5 + (centro * (fig.altura if fig else 1.8)) / alto)
-	var w := size.y / alto * .75
+	var v := maxf(alto, _ve)
+	var y := size.y * (.5 + (centro * (fig.altura if fig else 1.8)) / v)
+	var w := size.y / v * maxf(.75, _ancho * .42)
 	if y < size.y + 20:
 		draw_set_transform(Vector2(size.x / 2, y), 0, Vector2(1, .20))
 		for i in 6:

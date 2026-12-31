@@ -338,6 +338,7 @@ type Secret struct {
 type Region struct {
 	ID       string             `json:"id"`
 	Name     string             `json:"name"`
+	Art      string             `json:"art"`
 	Lvl      [2]int             `json:"lvl"`
 	Desc     string             `json:"desc"`
 	Lore     string             `json:"lore"`

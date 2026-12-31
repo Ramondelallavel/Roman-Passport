@@ -516,7 +516,7 @@ class Jefes extends Pieza:
 		for x in l.slice(1, 4):
 			var u: Unidad = x[0]
 			var w := ancho * .56
-			Ui.escribe(self, Ui.letra, Vector2(-w / 2 - 8, y + 11), u.nombre, 14, Color("#ffd9b8"), 2, 4)
+			Ui.escribe(self, Ui.letra, Vector2(-w / 2 - 8, y + 11), u.apodo(), 14, Color("#ffd9b8"), 2, 4)
 			barra(Rect2(-w / 2, y, w, 13), clampf(u.hp / u.hpmax, 0, 1), Color("#c22a1c"), u.hp_vista, u.escudo, "barra_fina")
 			y += 22
 
@@ -1189,7 +1189,14 @@ class Caido extends Pieza:
 		_seg = seg
 		reanima = n
 		_t = 0.0
-		_por = por.nombre if por and por != h.partida.u_yo else ""
+		_por = ""
+		if por and por != h.partida.u_yo:
+			if por.tipo == Unidad.JUGADOR:
+				_por = "de " + por.apodo()
+			elif Datos.jefes.has(por.def):
+				_por = Datos.con("de", Datos.jefes[por.def])
+			else:
+				_por = ("de una " if por.datos.get("fem", false) else "de un ") + por.nombre
 		_muerte = muerte
 
 	func _process(d: float) -> void:
@@ -1210,7 +1217,7 @@ class Caido extends Pieza:
 		banda(Vector2(c, size.y * .5 - 34), size.x * 1.15, 250, Color(.06, 0, 0, .74 * a))
 		Ui.escribe(self, Ui.titular, Vector2(c, size.y * .5 - 62), "Has caído" if not _muerte else "Has muerto", 46, Color(1, .42, .34, a), 1, 11)
 		if _por != "":
-			Ui.escribe(self, Ui.cursiva, Vector2(c, size.y * .5 - 32), "a manos de " + _por, 19, Color(1, .86, .8, a), 1, 5)
+			Ui.escribe(self, Ui.cursiva, Vector2(c, size.y * .5 - 32), "a manos " + _por, 19, Color(1, .86, .8, a), 1, 5)
 		var reg: bool = h.partida.destino.get("modo", "") == "region"
 		var falta := maxf(0.0, _seg - _t)
 		var s := ""
@@ -1228,7 +1235,7 @@ class Caido extends Pieza:
 			Ui.nueve(get_canvas_item(), "b_oro_p" if b.get("p", false) else "b_oro", b.q)
 			Ui.escribe(self, Ui.gorda, Vector2(c, b.q.get_center().y + 7), "Volver a la hoguera" if reg else "Levantarse (quedan %d)" % reanima, 21, Color("#fff6e0"), 1, 5)
 		if h.partida.observado():
-			Ui.escribe(self, Ui.letra, Vector2(c, size.y - 120), "Observas a " + h.partida.observado().nombre, 17, Color("#cfe8ff"), 1, 5)
+			Ui.escribe(self, Ui.letra, Vector2(c, size.y - 120), "Observas a " + h.partida.observado().apodo(), 17, Color("#cfe8ff"), 1, 5)
 
 
 ## Hallazgo de un objeto legendario o mítico (los ancestrales tienen su propia escena: véase Hallazgo).

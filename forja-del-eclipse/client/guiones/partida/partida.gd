@@ -158,9 +158,11 @@ func _cuenta(_que: Dictionary) -> void:
 
 
 func _pila() -> void:
+	if not is_inside_tree():
+		return
 	var tapa := false
 	for x in Ui.pantallas.get_children():
-		if x is Pantalla and x.opaca and x.visible:
+		if x is Pantalla and x.opaca and x.visible and not x.is_queued_for_deletion():
 			tapa = true
 	get_viewport().disable_3d = tapa
 	if Ui.tapado():
@@ -751,7 +753,7 @@ func _busca_uso() -> void:
 				var q := x.srv.distance_to(p)
 				if q < dm:
 					dm = q
-					nuevo = {"txt": "Reanimar a " + x.nombre, "ic": "revive"}
+					nuevo = {"txt": "Reanimar a " + x.apodo(), "ic": "revive"}
 		if nuevo.is_empty():
 			var mejor: Objeto = null
 			dm = 1e9
@@ -1271,7 +1273,7 @@ func _ev_Dw(a: Array, viejo: bool) -> void:
 	else:
 		hud.sucio_grupo = true
 		if not viejo and x.equipo == equipo:
-			hud.mensaje(x.nombre + " ha caído. ¡Acércate para reanimarlo!", "error")
+			hud.mensaje(x.apodo() + " ha caído. ¡Acércate para reanimarlo!", "error")
 			Sonido.toca("aliado_cae", .7)
 
 
@@ -1293,7 +1295,7 @@ func _ev_gn(a: Array, _v: bool) -> void:
 		x.ausente = int(a[1]) == 1
 		hud.sucio_grupo = true
 		if x != u_yo:
-			hud.mensaje(x.nombre + (" ha perdido la conexión" if x.ausente else " ha vuelto"), "aviso")
+			hud.mensaje(x.apodo() + (" ha perdido la conexión" if x.ausente else " ha vuelto"), "aviso")
 
 
 func _ev_po(a: Array, viejo: bool) -> void:
@@ -1330,7 +1332,8 @@ func _ev_Bo(a: Array, viejo: bool) -> void:
 		hud.sucio_jefes = true
 		_pon_musica()
 		if x and not viejo:
-			hud.rotulo(d.get("name", x.nombre), "ha caído", "victoria")
+			var nj: String = d.get("name", x.nombre)
+			hud.rotulo(nj, "han caído" if nj.begins_with("Los ") or nj.begins_with("Las ") else "ha caído", "victoria")
 			cam.mira(x.position + Vector3(0, 1, 0), 11.0, 2.2)
 			cam.sacude(.9)
 			vibra(220)
@@ -1681,7 +1684,7 @@ func _ev_mk(a: Array, viejo: bool) -> void:
 		return
 	var x := u(a[0])
 	var p := Vector3(a[1], altura(a[1], a[2]), a[2])
-	rot.marca(p, x.nombre if x else "")
+	rot.marca(p, x.apodo() if x else "")
 	hud.marca_mapa(Vector2(a[1], a[2]))
 	efx.zona(Efectos.CIRCULO, p, 0, 1.2, 0, 0, Color(1, .8, .3), Efectos.ONDA, .8)
 	Sonido.toca("marca", .6)

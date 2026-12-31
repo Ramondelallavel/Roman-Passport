@@ -79,6 +79,26 @@ func _sigue() -> void:
 				var ex := Expression.new()
 				var er := ex.parse(r, ["Sesion", "Datos", "Ui", "Red", "Grupo", "Config", "Charla"])
 				print("ROBOT x ", r, " = ", ex.get_error_text() if er != OK else str(ex.execute([Sesion, Datos, Ui, Red, Grupo, Config, Charla], self)).left(4000))
+			"k":   # k,W+D,1.5 mantiene pulsadas las teclas ese tiempo
+				var te: Array = Array(r.get_slice(",", 0).split("+"))
+				for v in [true, false]:
+					for c: String in te:
+						var ev := InputEventKey.new()
+						ev.physical_keycode = OS.find_keycode_from_string(c)
+						ev.keycode = ev.physical_keycode
+						ev.pressed = v
+						Input.parse_input_event(ev)
+					if v:
+						await get_tree().create_timer(maxf(.1, r.get_slice(",", 1).to_float())).timeout
+			"lib":   # deja la partida y la sala que tuviera a medias
+				var p: Partida = Novedades.yo.partida if Novedades.yo else null
+				if p:
+					p.sal()
+					await get_tree().create_timer(3.0).timeout
+				if Grupo.dentro():
+					await Grupo.sal()
+				Ui.cierra_todo()
+				print("ROBOT libre")
 			"est":
 				print("ROBOT estado: pila=", Ui.pila.map(func(p: Pantalla) -> String: return p.nombre), " dlg=", Ui._dialogos.size(), " red=", Red.estado, " heroe=", Sesion.heroe().get("name", "-"), " nodos=", Performance.get_monitor(Performance.OBJECT_NODE_COUNT), " huérfanos=", Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 			"fin":

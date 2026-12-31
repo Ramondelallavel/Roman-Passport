@@ -199,7 +199,7 @@ func _unidad(u: Unidad) -> void:
 			var col: Color = Color("#ffb1a6") if enemigo else Color("#bfe9ff")
 			if u.ausente:
 				col = Color("#8b90a0")
-			Ui.escribe(self, Ui.letra, p - Vector2(0, 13), u.nombre + (" (sin conexión)" if u.ausente else ""), 16, col, 1, 4)
+			Ui.escribe(self, Ui.letra, p - Vector2(0, 13), u.apodo() + (" (sin conexión)" if u.ausente else ""), 16, col, 1, 4)
 			var ti: String = Datos.titulos.get(u.ficha.get("ti", ""), {}).get("name", "")
 			if ti != "":
 				Ui.escribe(self, Ui.cursiva, p - Vector2(0, 29), ti, 13, Color("#e8c987"), 1, 3)

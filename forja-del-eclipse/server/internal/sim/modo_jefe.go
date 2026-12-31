@@ -33,9 +33,9 @@ func (m *ModoJefe) Start(w *World) {
 		w.Respawn, w.RiseCD = true, 8
 	}
 	if m.TMax > 0 {
-		w.Ob("jefe", "Derrota a "+m.B.Name, 0, 0, w.T+m.TMax, "jefe")
+		w.Ob("jefe", "Derrota "+m.B.Con("a"), 0, 0, w.T+m.TMax, "jefe")
 	} else {
-		w.Ob("jefe", "Derrota a "+m.B.Name, 0, 0, 0, "jefe")
+		w.Ob("jefe", "Derrota "+m.B.Con("a"), 0, 0, 0, "jefe")
 	}
 }
 
@@ -96,7 +96,7 @@ func (m *ModoJefe) Killed(w *World, u, by *Unit) {
 		}
 	}
 	w.ObDel("jefe")
-	w.Banner(m.B.Name+" ha caído", "Victoria", "victoria")
+	w.Banner(m.B.HaCaido(), "Victoria", "victoria")
 	md := 1
 	d := 0
 	for _, p := range w.Players {

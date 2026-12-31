@@ -142,7 +142,8 @@ func _termina(p: Partida, _motivo: String) -> void:
 		return
 	var d: Variant = Viaje.luego
 	Viaje.luego = null
-	if d is Dictionary and await Viaje.a(d):
+	var abre: String = d.get("_abre", "") if d is Dictionary else ""
+	if d is Dictionary and abre == "" and await Viaje.a(d):
 		return
 	if part:
 		return
@@ -150,6 +151,8 @@ func _termina(p: Partida, _motivo: String) -> void:
 	_campamento()
 	if Grupo.dentro() and Grupo.ms.size() > 1:
 		Ui.abre("multijugador")
+	elif abre != "":
+		Ui.abre(abre)
 	if Red.vivo():
 		await Sesion.recarga()
 

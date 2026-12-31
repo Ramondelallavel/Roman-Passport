@@ -215,6 +215,20 @@ func moneda_n(k: String) -> String:
 	return monedas.get(k, {}).get("name", k)
 
 
+## Preposición y artículo ante un nombre propio: con("a", región) → «al Bosque de los Condenados».
+static func con(prep: String, x: Dictionary) -> String:
+	var n: String = x.get("name", "")
+	var art: String = x.get("art", "")
+	for a in ["El ", "La ", "Los ", "Las "]:
+		if n.begins_with(a):
+			art = a.strip_edges().to_lower()
+			n = n.substr(a.length())
+			break
+	if art == "el" and prep in ["a", "de"]:
+		return ("al " if prep == "a" else "del ") + n
+	return " ".join([prep, art, n].filter(func(s: String) -> bool: return s != ""))
+
+
 static func miles(n: Variant) -> String:
 	var s := str(absi(int(n)))
 	var o := ""

@@ -2,6 +2,7 @@
 from regiones import REGIONES
 from jefes2 import JEFES
 from enemigos import ENEMIGOS
+from esp import ART, con, cuenta
 
 MONEDAS = [
     {"id": "oro", "name": "Oro", "desc": "La moneda corriente de los ocho reinos.", "cap": 2_000_000_000},
@@ -314,7 +315,7 @@ def Lg(id, cat, name, desc, stat, pasos, rew=None, titles=None, hidden=False):
             r.update(rew)
         if titles and titles[i]:
             r["title"] = titles[i]
-        d = {"id": f"{id}_{i+1}", "cat": cat, "name": (name + " " + suf).strip(), "desc": desc.replace("{n}", f"{n:,}".replace(",", ".")), "stat": stat, "n": n, "rew": r}
+        d = {"id": f"{id}_{i+1}", "cat": cat, "name": (name + " " + suf).strip(), "desc": cuenta(desc, n), "stat": stat, "n": n, "rew": r}
         if hidden:
             d["hidden"] = True
         LOGROS.append(d)
@@ -331,13 +332,13 @@ for _f, _n in [("bestia", "Montero Mayor"), ("no-muerto", "Sepulturero"), ("huma
     Lg(f"l_fam_{_f.replace('-', '')}", "Bestiario", _n, f"Derrota a {{n}} enemigos de tipo {_f}.", f"fam:{_f}", [(100, 5), (1000, 20), (10000, 60)])
 for _r in REGIONES:
     _b = next(j for j in JEFES if j["id"] == _r["boss"])
-    Lg(f"l_reg_{_r['id']}", "Exploración", f"Señor de {_r['name']}", f"Derrota a {_b['name']} en cada dificultad ({{n}} de 5).", f"bossdiff:{_r['boss']}", [(1, 10), (3, 30), (5, 100)])
-    Lg(f"l_sec_{_r['id']}", "Exploración", f"Secretos de {_r['name']}", f"Descubre {{n}} secretos en {_r['name']}.", f"secretreg:{_r['id']}", [(1, 10), (4, 40)])
-    Lg(f"l_dun_{_r['id']}", "Mazmorras", f"Profundidades: {_r['name']}", f"Completa {{n}} mazmorras de {_r['name']}.", f"dunreg:{_r['id']}", [(3, 10), (50, 40)])
+    Lg(f"l_reg_{_r['id']}", "Exploración", f"Señor {con('de', _r['name'], ART[_r['id']])}", f"Derrota {con('a', _b['name'], ART.get(_b['id'], ''))}{',' if ', ' in _b['name'] else ''} en cada dificultad ({{n}} de 5).", f"bossdiff:{_r['boss']}", [(1, 10), (3, 30), (5, 100)])
+    Lg(f"l_sec_{_r['id']}", "Exploración", f"Secretos {con('de', _r['name'], ART[_r['id']])}", f"Descubre {{n}} secretos {con('en', _r['name'], ART[_r['id']])}.", f"secretreg:{_r['id']}", [(1, 10), (4, 40)])
+    Lg(f"l_dun_{_r['id']}", "Mazmorras", f"Profundidades: {_r['name']}", f"Completa {{n}} mazmorras {con('de', _r['name'], ART[_r['id']])}.", f"dunreg:{_r['id']}", [(3, 10), (50, 40)])
 Lg("l_dun", "Mazmorras", "Espeleólogo", "Completa {n} mazmorras.", "dungeons", [(1, 5), (25, 15), (150, 40), (600, 100)])
 Lg("l_speed", "Mazmorras", "Contrarreloj", "Completa {n} mazmorras en menos de seis minutos.", "dun_rapidas", [(1, 10), (25, 40)])
 Lg("l_nodeath", "Mazmorras", "Sin un Rasguño", "Completa {n} mazmorras sin que caiga nadie.", "dun_sin_muertes", [(5, 10), (100, 60)])
-Lg("l_world", "Mundo", "Alianza de Ardehm", "Participa en {n} jefes mundiales derrotados.", "worldbosses", [(1, 10), (20, 40), (100, 120)])
+Lg("l_world", "Mundo", "Alianza de Ardehm", "Participa en la derrota de {n} jefes mundiales.", "worldbosses", [(1, 10), (20, 40), (100, 120)])
 Lg("l_worldall", "Mundo", "Azote de Titanes", "Derrota a {n} jefes mundiales distintos.", "uniq:mundial", [(8, 150)], {"title": "t_mundial"})
 Lg("l_event", "Mundo", "Protector", "Completa {n} sucesos del mundo.", "events", [(5, 5), (100, 25), (500, 80)])
 Lg("l_chest", "Exploración", "Manos Largas", "Abre {n} cofres.", "chests", [(10, 5), (200, 20), (1500, 80)])
@@ -353,7 +354,7 @@ Lg("l_pvp", "Honor", "Gladiador", "Gana {n} combates de honor.", "pvp_wins", [(1
 Lg("l_rating", "Honor", "Escalada", "Alcanza {n} de valoración.", "max:rating", [(1200, 10), (1500, 40), (1800, 120), (2100, 300)], None, [None, None, "t_gladiador", None])
 Lg("l_coop", "Comunidad", "Compañía de Armas", "Completa {n} actividades en grupo.", "coops", [(1, 10), (25, 20), (100, 60), (500, 150)], None, [None, None, "t_social", None])
 Lg("l_revive", "Comunidad", "Mano Amiga", "Reanima a {n} aliados.", "reanimar", [(1, 5), (50, 25), (500, 100)])
-Lg("l_friends", "Comunidad", "Lista Larga", "Ten {n} amigos.", "max:amigos", [(1, 10), (10, 25)])
+Lg("l_friends", "Comunidad", "Lista Larga", "Ten {n} amigos en tu lista.", "max:amigos", [(1, 10), (10, 25)])
 Lg("l_guildpts", "Comunidad", "Pilar del Gremio", "Aporta {n} puntos a tu gremio.", "guild_puntos", [(100, 10), (1000, 30), (5000, 100)], {"title": "t_gremio"})
 Lg("l_guildwar", "Comunidad", "Señor de la Guerra", "Gana {n} guerras de gremio.", "guild_guerras", [(1, 20), (10, 100)], {"title": "t_guerra"})
 Lg("l_level", "Progreso", "Ascenso", "Alcanza el nivel {n}.", "max:nivel", [(10, 10), (25, 20), (50, 50), (75, 80), (100, 200)])
@@ -378,7 +379,7 @@ Lg("l_best", "Bestiario", "Naturalista Temerario", "Registra {n} criaturas en el
 Lg("l_codex", "Colección", "Bibliófilo", "Encuentra {n} páginas perdidas.", "uniq:paginas", [(5, 5), (25, 30), (50, 120)])
 for _id, _b, _t in [("urr", "x_urraca", "t_urraca"), ("far", "x_farero", "t_faro"), ("ast", "x_astado", "t_astado"), ("olv", "x_olvidado", "t_olvidado"), ("ref", "x_reflejo", "t_reflejo"), ("vha", "x_vharn", "t_vharn")]:
     _j = next(j for j in JEFES if j["id"] == _b)
-    Lg(f"l_x_{_id}", "Secretos", _j["name"], f"Derrota a {_j['name']}.", f"mob:{_b}", [(1, 60)], {"title": _t}, hidden=True)
+    Lg(f"l_x_{_id}", "Secretos", _j["name"], f"Derrota {con('a', _j['name'], ART.get(_b, ''))}.", f"mob:{_b}", [(1, 60)], {"title": _t}, hidden=True)
 Lg("l_nyxar", "Secretos", "Quien Encendió el Cielo", "Derrota a Nyxar, la Corona Negra.", "mob:b_nyxar", [(1, 100)], {"title": "t_nyxar"})
 Lg("l_apoc", "Secretos", "Fin del Mundo", "Derrota a Nyxar en Apocalipsis.", "apoc_nyxar", [(1, 500)], {"title": "t_apoc"})
 Lg("l_perfect", "Secretos", "Intocable", "Derrota a un jefe de región en Pesadilla o superior sin recibir daño.", "perfectos", [(1, 200)], {"title": "t_perfecto"}, hidden=True)
