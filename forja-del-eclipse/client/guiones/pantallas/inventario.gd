@@ -141,6 +141,7 @@ func _m_bolsa() -> void:
 	_det = Ui.col(8)
 	var d := Ui.panel("", _det)
 	d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	d.custom_minimum_size.x = 556  # lo que piden los botones: así la rejilla no cambia de columnas según la pieza
 	f.add_child(d)
 	_pinta_bolsa()
 

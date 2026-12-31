@@ -8,8 +8,8 @@ signal azar
 var look := {"g": 0, "s": 1, "h": 1, "hc": 1, "f": 0}
 
 
-static func al_azar() -> Dictionary:
-	var m := randi() % 2 == 0
+static func al_azar(g := -1) -> Dictionary:
+	var m := randi() % 2 == 0 if g < 0 else g == 0
 	return {"g": 0 if m else 1, "s": randi() % 6, "h": randi_range(1, 8), "hc": randi() % 8, "f": randi() % 3 + (3 * (randi() % 4) if m else 0)}
 
 
@@ -55,7 +55,7 @@ func pinta() -> void:
 	_colores("Color del pelo", Figura.CABELLOS, int(look.get("hc", 0)), 6, func(v: int) -> void: _da("hc", v))
 	add_child(Ui.hueco())
 	add_child(Ui.b("Al azar", "azul", func() -> void:
-		look = al_azar()
+		look = al_azar(int(look.get("g", 0)))
 		pinta()
 		cambia.emit(look)
 		azar.emit(), 18, "g:dados"))

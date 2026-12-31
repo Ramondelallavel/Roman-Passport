@@ -19,6 +19,8 @@ var _nodos := {}
 var _look := {}
 var _aura := ""
 var _tit_id := ""
+var _guarda_b: Button
+var _guarda_t: Label
 var _der: VBoxContainer
 var _sep := {}
 
@@ -41,6 +43,8 @@ func abre(a: Dictionary) -> void:
 
 
 func _cambia_tab(k: String) -> void:
+	if k == _ver:  # volver a tocar la pestaña abierta no debe borrar lo que se está editando
+		return
 	if _ver == "talentos" and k != "talentos" and _cambiado() and not await _pregunta_talentos():
 		for x in _tabs.get_children():
 			x.button_pressed = x.get_meta("clave") == _ver
@@ -659,7 +663,7 @@ class Rama extends Control:
 		Ui.escribe(self, Ui.titular, Vector2(size.x / 2, 22), _k.tree[_b].name, 19, _c.lerp(Color.WHITE, .35), 1, 5)
 		if _l.is_empty():
 			return
-		Ui.escribe(self, Ui.gorda, Vector2(size.x / 2, 40), "%d puntos" % suma(_l), 15, Ui.SUAVE, 1, 3)
+		Ui.escribe(self, Ui.gorda, Vector2(size.x / 2, 40), "%d punto%s" % [suma(_l), "" if suma(_l) == 1 else "s"], 15, Ui.SUAVE, 1, 3)
 		for i in range(2, _m.size()):
 			var ac := int(_l[i]) > 0
 			var pa := [i - 2] if i < 10 else [8, 9]
@@ -702,7 +706,17 @@ func _aspecto() -> void:
 	_ve_aspecto()
 
 
+## ¿Han cambiado los rasgos? Es lo único que se paga.
+func _otros_rasgos() -> bool:
+	var a: Dictionary = Sesion.heroe().get("look", {})
+	for k in _look:
+		if int(_look[k]) != int(a.get(k, 0)):
+			return true
+	return false
+
+
 func _ve_aspecto() -> void:
+	_pie_gala()
 	var h := Sesion.heroe().duplicate()
 	h.look = _look
 	h.aura = _aura
@@ -716,7 +730,6 @@ func _ve_aspecto() -> void:
 
 func _pinta_gala() -> void:
 	Pantalla.vacia(_der)
-	var h := Sesion.heroe()
 	var c := Ui.col(5)
 	c.add_child(Ui.t("Aura", 19, Ui.ORO, Ui.titular))
 	var mias: Array = Sesion._l(Sesion.E.get("doc", {}), "cos")
@@ -734,11 +747,22 @@ func _pinta_gala() -> void:
 	for x in t:
 		c.add_child(_fila_gala(x.id, x.name, x.desc, Color(x.color), _tit_id == x.id, tit.has(x.id), func() -> void: _tit_id = x.id))
 	_der.add_child(Ui.desliza(c))
-	var paga := str(_look) != str(h.get("look", {}))
-	var b := Ui.b("Guardar aspecto", "oro", _guarda_asp, 20)
-	b.custom_minimum_size.y = 56
-	_der.add_child(b)
-	_der.add_child(Ui.t("Cambiar los rasgos cuesta 1.000 de oro; las auras y los títulos son gratis" if paga else "Las auras y los títulos se cambian gratis", 14, Ui.TENUE, null, 1))
+	_guarda_b = Ui.b("Guardar aspecto", "oro", _guarda_asp, 20)
+	_guarda_b.custom_minimum_size.y = 56
+	_der.add_child(_guarda_b)
+	_guarda_t = Ui.t("", 14, Ui.TENUE, null, 1)
+	_der.add_child(_guarda_t)
+	_pie_gala()
+
+
+func _pie_gala() -> void:
+	if not is_instance_valid(_guarda_b):
+		return
+	var h := Sesion.heroe()
+	var paga := _otros_rasgos()
+	_guarda_b.disabled = not (paga or _aura != h.get("aura", "") or _tit_id != h.get("title", ""))
+	_guarda_b.text = "Guardar por 1.000 de oro" if paga else "Guardar aspecto"
+	_guarda_t.text = "Las auras y los títulos se cambian gratis"
 
 
 func _fila_gala(_id: String, n: String, desc: String, col: Color, on: bool, mia: bool, cb: Callable) -> Control:
@@ -771,7 +795,7 @@ func _fila_gala(_id: String, n: String, desc: String, col: Color, on: bool, mia:
 func _guarda_asp() -> void:
 	var h := Sesion.heroe()
 	var d := {"h": int(h.id), "a": _aura, "t": _tit_id}
-	if str(_look) != str(h.get("look", {})):
+	if _otros_rasgos():
 		if Sesion.moneda("oro") < 1000:
 			Ui.aviso("Te faltan %s de oro" % Datos.miles(1000 - Sesion.moneda("oro")), "error")
 			return

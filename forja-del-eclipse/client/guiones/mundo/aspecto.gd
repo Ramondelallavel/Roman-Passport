@@ -137,7 +137,7 @@ static func jugador(k: Dictionary) -> Dictionary:
 static func de_heroe(h: Dictionary, puesto: Dictionary) -> Dictionary:
 	var q := {}
 	for r in puesto:
-		q[r] = [puesto[r].d, puesto[r].r, puesto[r].p]
+		q[r] = [puesto[r].d, puesto[r].r, int(puesto[r].get("p", 0))]  # «p» no viaja cuando es 0
 	return jugador({"c": h.cls, "l": h.look, "eq": q, "au": h.get("aura", "")})
 
 
