@@ -201,6 +201,11 @@ func lugar(modo: String, ref: String) -> String:
 	return ref
 
 
+func calidad_gema(q: int) -> String:
+	var l: Array = bruto.objetos.gem_q
+	return l[clampi(q, 0, l.size() - 1)]
+
+
 func moneda_n(k: String) -> String:
 	return monedas.get(k, {}).get("name", k)
 

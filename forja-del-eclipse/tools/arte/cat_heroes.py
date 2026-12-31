@@ -59,6 +59,33 @@ def tapadas(m, a):
     return o
 
 
+def bajo_yelmo(m, a):
+    """Parte del cuero cabelludo que queda bajo el yelmo: rayos desde la cabeza hacia fuera contra la malla.
+    Un casco hueco no «toca» la piel, pero el pelo lo atravesaría igual."""
+    y = [q for q in m.mallas if q['nombre'] == 'yelmo']
+    if not y:
+        return 0.
+    V, T = y[0]['V'], y[0]['T']
+    ca = a.V[personas.region(a, a.V) == personas.REGIONES.index('cabeza')]
+    P = ca[ca[:, 1] > a.c.ojos['l'][0][1] + .045 * a.e][::3]
+    D = P - np.array([a.cc[0], a.cc[1], a.cc[2]])
+    D /= np.linalg.norm(D, axis=1, keepdims=True)
+    A, e1, e2 = V[T[:, 0]], V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]
+    n = 0
+    for p, r in zip(P - D * .01, D):
+        h = np.cross(r, e2)
+        k = (e1 * h).sum(1)
+        ok = np.abs(k) > 1e-12
+        f = np.where(ok, 1 / np.where(ok, k, 1), 0)
+        s_ = p - A
+        u = f * (s_ * h).sum(1)
+        q = np.cross(s_, e1)
+        v = f * (q @ r)
+        l = f * (e2 * q).sum(1)
+        n += bool((ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (l > 0) & (l < .12)).any())
+    return n / len(P)
+
+
 def equipo(d, cls, t, rapido=False):
     from esculpe import Modelo
     from visor import dibuja
@@ -68,6 +95,8 @@ def equipo(d, cls, t, rapido=False):
     CLASES[cls](m, a, t)
     m.construye(tris=7600 + 500 * t, tex=512 if rapido else 1024, densidad={'yelmo': 1.5, 'hombreras': 1.15})
     ta = tapadas(m, a)
+    if 'pelo' not in ta.get('yelmo', ()) and bajo_yelmo(m, a) > .5:
+        ta['yelmo'].append('pelo')
     meta = {'cubre': ta, 'cuerpo': PAR[cls][0], 'otro': PAR[cls][1]}
     # segunda complexión: misma malla adaptada al otro cuerpo
     B = cuerpo(PAR[cls][1])

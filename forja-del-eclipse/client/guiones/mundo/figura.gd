@@ -48,6 +48,7 @@ var _aura := Color(0, 0, 0, 0)
 var _estado := Color(0, 0, 0, 0)
 var _vivo := Vector4(0, 1, 0, 0)
 var _velo := 0.0
+var estudio := false       ## luz propia de vitrina en vez de la del escenario
 var _alas: Array[int] = []
 var _cola: Array[int] = []
 var _alas_r: Array[Quaternion] = []
@@ -719,12 +720,12 @@ func oscurece(k: float) -> void:
 func vela(k: float) -> void:
 	_velo = k
 	for m in mallas:
-		m.set_instance_shader_parameter("velado", k)
+		m.set_instance_shader_parameter("velado", Vector2(k, 1.0 if estudio else 0.0))
 
 
 func _aplica() -> void:
 	for m in mallas:
-		m.set_instance_shader_parameter("velado", _velo)
+		m.set_instance_shader_parameter("velado", Vector2(_velo, 1.0 if estudio else 0.0))
 		m.set_instance_shader_parameter("aura", _aura)
 		m.set_instance_shader_parameter("estado", _estado)
 	_aplica_vivo()

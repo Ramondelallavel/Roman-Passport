@@ -62,6 +62,56 @@ static func arma(def: String, rar: int, mejora := 0) -> Array:
 	return [d.type, est, t, luz]
 
 
+const CLASE_DE := {"tela": "mago", "ligera": "cazador", "media": "barbaro", "pesada": "caballero"}
+
+
+## Icono de un objeto → [nombre en la lámina, tinte]. La armadura se ve como la lleva `clase`.
+static func icono(def: String, rar := 0, clase := "") -> Array:
+	var d: Dictionary = Datos.objetos.get(def, {})
+	if d.is_empty():
+		return ["g:info", Color.WHITE]
+	match d.slot:
+		"arma", "secundaria":
+			var a := arma(def, rar)
+			return ["%s_%s_%d" % ["a" if d.slot == "arma" else "s", a[0], a[1]], _tenido(a[2])]
+		"amuleto", "anillo", "reliquia":
+			var n := indice_reg(d.ilvl)
+			var g: String = d.slot
+			if d.has("icon"):
+				g = String(d.icon).get_slice(":", 0).trim_prefix("joya_")
+				n = int(String(d.icon).get_slice(":", 1))
+			elif g == "anillo" and hash(def) & 1:
+				g = "anillo_b"
+			return ["j_%s_%d" % [g, n], Color.WHITE]
+	if d.has("cls"):
+		clase = d.cls
+	elif Datos.clases.get(clase, {}).get("armor", "") != d.type:
+		clase = CLASE_DE.get(d.type, "caballero")
+	var p := pieza(def, rar)
+	return ["h_%s_%d_%s" % [clase, p[0], d.slot], _tenido(p[1])]
+
+
+static func _tenido(t: Color) -> Color:
+	var m := maxf(maxf(t.r, t.g), maxf(t.b, .01))
+	return Color.WHITE.lerp(Color(t.r / m, t.g / m, t.b / m), clampf(t.a * 1.15, 0.0, .8))
+
+
+## ¿Puede esa clase llevar el objeto?
+static func puede(clase: String, def: String) -> bool:
+	var d: Dictionary = Datos.objetos.get(def, {})
+	var c: Dictionary = Datos.clases.get(clase, {})
+	if d.is_empty() or c.is_empty() or d.get("cls", clase) != clase:
+		return false
+	match d.slot:
+		"arma":
+			return c.weapons.has(d.type)
+		"secundaria":
+			return d.type == c.off
+		"amuleto", "anillo", "reliquia":
+			return true
+	return d.type == c.armor
+
+
 ## Ficha LookJSON de un jugador → argumentos de Figura.viste.
 static func jugador(k: Dictionary) -> Dictionary:
 	var eq := {}
@@ -77,6 +127,9 @@ static func jugador(k: Dictionary) -> Dictionary:
 				ar = arma(x[0], int(x[1]), int(x[2]))
 			elif r == "secundaria":
 				sec = arma(x[0], int(x[1]), int(x[2]))
+	for r in ["pecho", "pantalones", "botas"]:  # nadie va desnudo: ropa sencilla de su clase
+		if not eq.has(r):
+			eq[r] = [1, Color(1, 1, 1, 0)]
 	return {"clase": k.get("c", "caballero"), "look": k.get("l") if k.get("l") is Dictionary else {}, "eq": eq, "arma": ar, "sec": sec, "aura": k.get("au", "")}
 
 

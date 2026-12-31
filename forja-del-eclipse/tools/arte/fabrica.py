@@ -3,6 +3,7 @@
 
   fabrica.py [filtros…] [-j N] [--rapido] [--forzar]     construye (filtro: prefijo «grupo/nombre»)
   fabrica.py --hoja salida.png [filtros…] [--col N]      hoja de revisión con las vistas previas
+  fabrica.py --sella [filtros…]                          da por buenos los modelos ya hechos tras un cambio que no les afecta
 """
 import hashlib, json, os, sys, time, traceback
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -60,6 +61,14 @@ def main():
     fil = [x for x in a if not x.startswith('--')]
     c = catalogo()
     q = [(n, x) for n, x in c.items() if not fil or any(n.startswith(f) for f in fil)]
+    if '--sella' in a:
+        n = 0
+        for nombre, (mod, fn, args) in q:
+            if os.path.exists(f'{SAL}/{nombre}.ok'):
+                open(f'{SAL}/{nombre}.ok', 'w').write(huella(mod, fn, args, rap))
+                n += 1
+        print(n, 'modelos sellados')
+        return
     if hoja:
         import numpy as np
         from PIL import Image, ImageDraw

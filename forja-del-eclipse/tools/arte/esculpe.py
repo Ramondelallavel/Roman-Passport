@@ -650,8 +650,9 @@ class Modelo:
             at = {'POSITION': g.acceso((m['V'] * escala).astype(np.float32), 'VEC3', 34962, True), 'NORMAL': g.acceso(m['N'].astype(np.float32), 'VEC3', 34962),
                   'TANGENT': g.acceso(m['TG'].astype(np.float32), 'VEC4', 34962), 'TEXCOORD_0': g.acceso(m['UV'].astype(np.float32), 'VEC2', 34962)}
             if self.rig:
-                at['JOINTS_0'] = g.acceso(m['J'].astype(np.uint8), 'VEC4', 34962)
-                at['WEIGHTS_0'] = g.acceso(m['W'].astype(np.float32), 'VEC4', 34962)
+                cuatro = lambda x: np.pad(x, ((0, 0), (0, max(0, 4 - x.shape[1]))))  # esqueletos de menos de cuatro huesos
+                at['JOINTS_0'] = g.acceso(cuatro(m['J']).astype(np.uint8), 'VEC4', 34962)
+                at['WEIGHTS_0'] = g.acceso(cuatro(m['W']).astype(np.float32), 'VEC4', 34962)
             if m['C'].any():
                 at['COLOR_0'] = g.acceso(m['C'].astype(np.float32), 'VEC4', 34962)
             ix = m['T'].astype(np.uint16 if len(m['V']) < 65535 else np.uint32).reshape(-1)

@@ -13,7 +13,7 @@ uniform float hueco = 0.0;                                       // criaturas en
 instance uniform vec4 aura : source_color = vec4(0.0);           // contorno de luz · fuerza
 instance uniform vec4 estado : source_color = vec4(0.0);         // velo de estado (hielo, veneno…) · fuerza
 instance uniform vec4 vivo = vec4(0.0, 1.0, 0.0, 0.0);           // golpe · luz propia · disolución · sombra
-instance uniform float velado = 0.0;                             // transparencia por trama (sigilo, entrada y salida)
+instance uniform vec2 velado = vec2(0.0);                        // transparencia por trama · luz de estudio (vitrinas y retratos)
 
 varying vec3 mundo;
 
@@ -22,7 +22,7 @@ void vertex() {
 }
 
 void fragment() {
-	float ver = 1.0 - velado;
+	float ver = 1.0 - velado.x;
 	if (hueco > 0.5) {
 		ver = min(ver, mix(0.22, 1.0, despeja(mundo, CAMERA_POSITION_WORLD, PROJECTION_MATRIX)));
 	}
@@ -48,13 +48,21 @@ void fragment() {
 	SPECULAR = mix(0.25, 1.0, metal);
 	vec3 nm = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	vec3 rm = normalize((INV_VIEW_MATRIX * vec4(reflect(-VIEW, n), 0.0)).xyz);
-	vec3 amb = ambiente(nm);
-	vec4 l = lamparas(mundo + nm * 0.35);
+	vec3 cie = amb_cielo.rgb, sue = amb_suelo.rgb, so = sol_color.rgb;
+	vec4 l = vec4(0.0, 0.0, 0.0, 1.0);
+	if (velado.y > 0.5) {
+		cie = vec3(0.40, 0.47, 0.62);
+		sue = vec3(0.15, 0.12, 0.12);
+		so = vec3(1.0, 0.78, 0.52);
+	} else {
+		l = lamparas(mundo + nm * 0.35);
+	}
+	vec3 amb = mix(sue, cie, nm.y * 0.5 + 0.5);
 	amb = amb * mix(l.a, 1.0, 0.6) + l.rgb * (0.7 + 0.3 * nm.y);
 	vec3 e = c * amb * (1.12 - 0.45 * metal);
-	e += c * reflejo(rm, r) * metal * 1.15;
+	e += c * reflejo_de(rm, r, cie, sue, so) * metal * 1.15;
 	e += c * luz * 2.2 * vivo.y;
-	e += (amb * 0.55 + sol_color.rgb * 0.10) * borde * (0.35 + 0.65 * (1.0 - r));
+	e += (amb * 0.55 + so * 0.10) * borde * (0.35 + 0.65 * (1.0 - r));
 	e += aura.rgb * (borde * 1.8 + 0.10) * aura.a;
 	e = mix(e, vec3(1.0, 0.93, 0.85) * (0.55 + 0.45 * borde), vivo.x);
 	if (vivo.z > 0.001) {

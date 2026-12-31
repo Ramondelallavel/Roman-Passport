@@ -12,12 +12,16 @@ var sal := ""
 var hechos := 0
 var iguales := 0
 var forzar := false
+var sella := false          ## --sella: da por buenos los recursos que ya existen
+const VERSION := "1"        ## subir al cambiar el formato de modelos o texturas
 
 
 func _init() -> void:
 	var a := Array(OS.get_cmdline_user_args())
 	forzar = a.has("--forzar")
 	a.erase("--forzar")
+	sella = a.has("--sella")
+	a.erase("--sella")
 	sal = a.pop_front()
 	var t := Time.get_ticks_msec()
 	for g in GRUPOS:
@@ -36,6 +40,9 @@ func _init() -> void:
 	for f in DirAccess.get_files_at(sal + "/suelo"):
 		if f.ends_with(".png") and not f.begins_with("_") and _entra(a, "suelo/" + f.get_basename()):
 			_textura(sal + "/suelo/" + f, "res://arte/suelo/" + f.get_basename() + ".res", 1024 if f == "follaje.png" else 512, true)
+	for f in DirAccess.get_files_at(sal + "/ui"):
+		if _entra(a, "ui/" + f.get_basename()):
+			_ui(f)
 	print("%d convertidos, %d sin cambios · %.1f s" % [hechos, iguales, (Time.get_ticks_msec() - t) / 1000.0])
 	quit()
 
@@ -46,7 +53,7 @@ func _entra(fil: Array, n: String) -> bool:
 
 ## ¿Hay que rehacer `destino`? Compara el contenido del origen con la marca guardada.
 func _cambia(origenes: Array, destino: String, extra := "") -> bool:
-	var h := FileAccess.get_md5("res://herramientas/convierte.gd") + extra
+	var h := VERSION + extra
 	for o in origenes:
 		h += FileAccess.get_md5(o)
 	h = h.md5_text()
@@ -58,6 +65,9 @@ func _cambia(origenes: Array, destino: String, extra := "") -> bool:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(destino.get_base_dir()))
 	var f := FileAccess.open(m, FileAccess.WRITE)
 	f.store_string(h)
+	if sella and ResourceLoader.exists(destino):
+		iguales += 1
+		return false
 	hechos += 1
 	return true
 
@@ -78,6 +88,28 @@ func _textura(png: String, destino: String, lado: int, alfa: bool, sharp := fals
 	im.generate_mipmaps()
 	im.compress_from_channels(Image.COMPRESS_ASTC, Image.USED_CHANNELS_RGBA if alfa else Image.USED_CHANNELS_RGB, Image.COMPRESS_PROFILE_MAX_QUALITY if sharp else Image.COMPRESS_PROFILE_MAX_COMPRESSION)
 	_guarda(im, destino)
+
+
+## Láminas de interfaz: marcos sin pérdida, iconos en ASTC 4×4 y pinturas en 6×6.
+func _ui(f: String) -> void:
+	var n := f.get_basename()
+	var d := "res://arte/ui/%s.res" % n
+	if f.ends_with(".json"):
+		DirAccess.make_dir_recursive_absolute("res://arte/ui")
+		DirAccess.copy_absolute(sal + "/ui/" + f, ProjectSettings.globalize_path("res://arte/ui/" + f))
+		return
+	if not f.get_extension() in ["png", "jpg"] or not _cambia([sal + "/ui/" + f], d):
+		return
+	var im := Image.load_from_file(sal + "/ui/" + f)
+	if n == "glifos":
+		im.convert(Image.FORMAT_RGBA8)
+	im.generate_mipmaps()
+	if f.ends_with(".jpg"):
+		im.convert(Image.FORMAT_RGB8)
+		im.compress_from_channels(Image.COMPRESS_ASTC, Image.USED_CHANNELS_RGB, Image.COMPRESS_PROFILE_COMPRESSED)
+	elif n in ["iconos", "objetos", "retratos", "clases"]:
+		im.compress_from_channels(Image.COMPRESS_ASTC, Image.USED_CHANNELS_RGBA, Image.COMPRESS_PROFILE_MAX_QUALITY)
+	_guarda(im, d)
 
 
 # ───────────────────────── modelos ─────────────────────────

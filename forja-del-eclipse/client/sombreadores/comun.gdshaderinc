@@ -69,11 +69,15 @@ float despeja(vec3 p, vec3 cam, mat4 proy) {
 	return smoothstep(0.9, 2.3, d + smoothstep(L - 2.4, L - 0.9, t) * 1.5);
 }
 
-// Reflejo de un cielo de estudio: horizonte claro, franja cálida del sol y suelo oscuro.
-vec3 reflejo(vec3 r, float rug) {
+// Reflejo de un cielo: horizonte claro, franja cálida del sol y suelo oscuro.
+vec3 reflejo_de(vec3 r, float rug, vec3 cie, vec3 sue, vec3 so) {
 	float f = mix(9.0, 2.0, rug);
 	float cielo = 1.0 / (1.0 + exp(-r.y * f));
 	float sol = pow(clamp(dot(r, normalize(vec3(-0.55, 0.78, -0.25))), 0.0, 1.0), mix(28.0, 3.0, rug));
 	float banda = exp(-pow((r.y - 0.25) * mix(4.5, 1.6, rug), 2.0));
-	return amb_suelo.rgb * (1.0 - cielo) * 0.8 + amb_cielo.rgb * (cielo * 0.9 + banda * 1.1) + sol_color.rgb * sol * mix(0.9, 0.35, rug);
+	return sue * (1.0 - cielo) * 0.8 + cie * (cielo * 0.9 + banda * 1.1) + so * sol * mix(0.9, 0.35, rug);
+}
+
+vec3 reflejo(vec3 r, float rug) {
+	return reflejo_de(r, rug, amb_cielo.rgb, amb_suelo.rgb, sol_color.rgb);
 }

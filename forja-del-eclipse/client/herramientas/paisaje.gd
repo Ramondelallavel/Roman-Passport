@@ -20,32 +20,12 @@ func _ready() -> void:
 	await t.listo
 	print("terreno en ", Time.get_ticks_msec() - t0, " ms · piezas ", t._piezas.size(), " · luces ", t.luces.size())
 	var tm: Dictionary = t.tema
-	var am: Array = tm.amb
-	RenderingServer.global_shader_parameter_set("amb_cielo", Color(am[0]))
-	RenderingServer.global_shader_parameter_set("amb_suelo", Color(am[1]))
-	RenderingServer.global_shader_parameter_set("sol_color", Color(tm.sol) * float(tm.sole))
+	Clima.aplica(tm)
 	RenderingServer.global_shader_parameter_set("heroe", Vector3(o.x, 0, o.y))
-	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(tm.niebla)
-	e.fog_enabled = true
-	e.fog_light_color = Color(tm.niebla)
-	e.fog_mode = Environment.FOG_MODE_DEPTH
-	e.fog_depth_begin = o.dist + 6
-	e.fog_depth_end = o.dist + 26
-	e.fog_depth_curve = 1.3
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.tonemap_white = 1.6
 	var we := WorldEnvironment.new()
-	we.environment = e
+	we.environment = Clima.entorno(tm, o.dist)
 	add_child(we)
-	var sol := DirectionalLight3D.new()
-	sol.look_at_from_position(Vector3(-.55, .78, -.25), Vector3.ZERO)
-	sol.light_color = Color(tm.sol)
-	sol.light_energy = float(tm.sole)
-	sol.shadow_enabled = true
-	sol.directional_shadow_max_distance = 45
-	add_child(sol)
+	add_child(Clima.sol(tm))
 	var f := Figura.new()
 	add_child(f)
 	f.criatura("bicho/esqueleto" if Arte.hay("bicho/esqueleto") else "bicho/ent")

@@ -1,0 +1,135 @@
+{
+ "estilos": {
+  "escudo": {
+   "idle": "guardia@escudo",
+   "calma": "idle",
+   "corre": "corre@escudo",
+   "camina": "camina"
+  },
+  "1m": {
+   "idle": "guardia@1m",
+   "calma": "idle",
+   "corre": "corre",
+   "camina": "camina"
+  },
+  "2m": {
+   "idle": "guardia@2m",
+   "calma": "idle",
+   "corre": "corre@2m",
+   "camina": "camina"
+  },
+  "dual": {
+   "idle": "guardia",
+   "calma": "idle",
+   "corre": "corre@dual",
+   "camina": "camina"
+  },
+  "baston": {
+   "idle": "guardia@baston",
+   "calma": "guardia@baston",
+   "corre": "corre@baston",
+   "camina": "camina"
+  },
+  "arco": {
+   "idle": "guardia@arco",
+   "calma": "idle",
+   "corre": "corre@arco",
+   "camina": "camina_b"
+  },
+  "ballesta": {
+   "idle": "guardia@ballesta",
+   "calma": "idle",
+   "corre": "corre@ballesta",
+   "camina": "camina"
+  },
+  "puno": {
+   "idle": "guardia@puno",
+   "calma": "idle",
+   "corre": "corre",
+   "camina": "camina"
+  },
+  "zombi": {
+   "idle": "idle_zombi",
+   "corre": "camina_zombi",
+   "camina": "camina_zombi",
+   "rapido": "corre_zombi",
+   "muere": "muere_d"
+  },
+  "momia": {
+   "idle": "idle_zombi",
+   "corre": "camina_momia",
+   "camina": "camina_momia",
+   "muere": "muere_d"
+  },
+  "bruto": {
+   "idle": "idle_bruto",
+   "corre": "camina_pesado",
+   "camina": "camina_pesado",
+   "rapido": "corre",
+   "muere": "muere"
+  },
+  "guerrero": {
+   "idle": "guardia",
+   "corre": "corre",
+   "camina": "camina",
+   "muere": "muere_b"
+  },
+  "sigilo": {
+   "idle": "guardia",
+   "corre": "corre_sigilo",
+   "camina": "corre_sigilo",
+   "muere": "muere_c"
+  },
+  "mago": {
+   "idle": "idle",
+   "corre": "camina",
+   "camina": "camina",
+   "rapido": "corre_b",
+   "muere": "muere_c"
+  },
+  "flota": {
+   "idle": "flota",
+   "corre": "vuela",
+   "camina": "vuela",
+   "muere": "muere_c"
+  },
+  "flota_mago": {
+   "idle": "flota_mago",
+   "corre": "vuela",
+   "camina": "vuela",
+   "muere": "muere_c"
+  },
+  "pnj": {
+   "idle": "idle",
+   "corre": "camina",
+   "camina": "camina"
+  },
+  "bestia": {
+   "idle": "idle",
+   "corre": "corre"
+  },
+  "vuelo": {
+   "idle": "vuela_idle",
+   "corre": "vuela",
+   "muere": "muere"
+  },
+  "serpiente": {
+   "idle": "idle",
+   "corre": "corre"
+  }
+ },
+ "modelos": {
+  "bicho/momia": "momia",
+  "bicho/cria_dragon": "vuelo",
+  "bicho/sombra": "sigilo",
+  "jefe/farero": "bruto",
+  "jefe/mercader": "bruto",
+  "jefe/luna_sangre": "sigilo",
+  "jefe/comadre": "mago",
+  "bicho/capataz": "guerrero",
+  "jefe/gorrak": "bruto",
+  "jefe/segador": "2m",
+  "jefe/serafel": "flota",
+  "bicho/angel_caido": "flota"
+ }
+}
