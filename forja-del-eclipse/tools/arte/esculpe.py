@@ -185,12 +185,37 @@ class Parte:
         return self._f('plano', base_y(n), p, (0,), **o)
 
 
+def _desvio(V, T, v, t, n=3000):
+    """Cuánto se aparta la malla simplificada de la original, en fracción de su tamaño."""
+    from scipy.spatial import cKDTree
+    al, a = np.random.default_rng(1), v[t].astype(float)
+    ar = np.linalg.norm(np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]), axis=1) + 1e-12
+    i, r = al.choice(len(t), 4 * n, p=ar / ar.sum()), al.random((4 * n, 2))
+    r = np.where(r.sum(1, keepdims=True) > 1, 1 - r, r)
+    P = a[i, 0] + (a[i, 1] - a[i, 0]) * r[:, :1] + (a[i, 2] - a[i, 0]) * r[:, 1:]
+    return np.quantile(cKDTree(P).query(V[al.integers(0, len(V), n)])[0], .995) / np.linalg.norm(np.ptp(V, axis=0))
+
+
 def simplifica(V, T, q, u=1.):
+    """Simplifica a q triángulos; si la forma se estropea (una caja que pierde una esquina), concede algunos más."""
+    for _ in range(4):
+        r = []
+        for previa in (True, False):  # en superficies perfectamente planas la primera pasada puede equivocarse
+            v, t = _simplifica(V, T, int(q), u, previa)
+            e = 0. if len(t) >= len(T) else _desvio(V, T, v, t)
+            r.append((e, v, t))
+            if e < .028:
+                return v, t
+        q *= 1.28
+    return min(r, key=lambda x: x[0])[1:]
+
+
+def _simplifica(V, T, q, u, previa=True):
     """Dos pasadas: la primera recoloca los vértices en las aristas; la segunda reparte los triángulos por error."""
     import fast_simplification as fs
     import meshoptimizer as mo
     n = max(6 * q, 9000)
-    if len(T) > n:  # el umbral de esta librería es absoluto: se trabaja a tamaño humano
+    if previa and len(T) > n:  # el umbral de esta librería es absoluto: se trabaja a tamaño humano
         V, T = fs.simplify((V * u).astype(np.float32), T.astype(np.int32), target_count=n, agg=5)
         V = V / np.float32(u)
     V, T = V.astype(np.float32), T.astype(np.uint32)
@@ -364,6 +389,7 @@ class Modelo:
             Eg = E if len(grupos) == 1 else self._sub(E, grupos[g])
             lo, hi = self._limites(Eg, grupos[g])
             h = paso or max((hi - lo).max() / getattr(self, 'fino', 210), .0036 * self.L * detalle ** -1 * .75)
+            lo = lo - h * np.array([.31831, .36788, .41421])  # ninguna cara plana debe caer justo sobre un plano de la rejilla
             n = np.ceil((hi - lo) / h).astype(np.int64) + 1
             F = nu.llena(Eg, lo, h, n)
             V, T, _, _ = marching_cubes(F, 0, spacing=(h,) * 3)
