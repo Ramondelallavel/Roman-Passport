@@ -27,6 +27,7 @@ services:
     restart: unless-stopped
     depends_on: {bd: {condition: service_healthy}}
     env_file: [.env]
+    volumes: ["./descargas:/descargas"] # aquí prepara el APK con la dirección de este servidor grabada
     stop_grace_period: 75s # tiempo para guardar a todo el mundo antes de apagarse
     ports:
       - "${PUERTO_LOCAL:-127.0.0.1:7350}:7350" # el juego (sin cifrar): por defecto solo accesible desde este equipo

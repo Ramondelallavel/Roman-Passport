@@ -30,7 +30,9 @@ func _ready() -> void:
 			var x: Variant = _cf.get_value("ajustes", k, DEFECTO[k])
 			if typeof(x) == typeof(DEFECTO[k]) or (x is float and DEFECTO[k] is int) or (x is int and DEFECTO[k] is float):
 				_v[k] = x
-	# servidor grabado al preparar la aplicación (opcional)
+	# servidor grabado por quien reparte el juego: en el APK descargado de su página o al preparar la aplicación
+	if _v.servidor == "":
+		_v.servidor = normaliza(Marca.direccion())
 	if _v.servidor == "" and FileAccess.file_exists("res://servidor.txt"):
 		_v.servidor = normaliza(FileAccess.get_file_as_string("res://servidor.txt").strip_edges())
 	for a in OS.get_cmdline_user_args():  # pruebas con varios clientes en el mismo equipo

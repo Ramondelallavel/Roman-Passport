@@ -56,6 +56,20 @@ pon_archivos() { # sustituye los archivos sueltos sin tocar los que se estén us
 	done
 }
 
+# copia el APK de una versión (en partes) para que el servidor lo prepare; JUEGO_NUEVO queda relleno si ha cambiado
+pon_juego() {
+	JUEGO_NUEVO=
+	compgen -G "$1/entrega/forja-del-eclipse.apk*" >/dev/null || return 0
+	mkdir -p descargas/partes
+	if [ "$(cat "$1"/entrega/forja-del-eclipse.apk.sha256 2>/dev/null)" = "$(cat descargas/partes/forja-del-eclipse.apk.sha256 2>/dev/null)" ] && [ -f descargas/forja-del-eclipse.apk ]; then return 0; fi
+	rm -rf descargas/partes.nuevas
+	mkdir descargas/partes.nuevas
+	cp "$1"/entrega/forja-del-eclipse.apk* descargas/partes.nuevas/
+	rm -rf descargas/partes
+	mv descargas/partes.nuevas descargas/partes
+	JUEGO_NUEVO=1
+}
+
 construye() {
 	FORJA_IMAGEN=$(huella ..)
 	export FORJA_IMAGEN
@@ -70,7 +84,7 @@ enciende() {
 
 arrancar() {
 	[ -f .env ] || mal "Falta el archivo .env. Ejecuta antes instalar.sh"
-	mkdir -p copias descargas
+	mkdir -p copias descargas/partes
 	di "Construyendo el servidor (la primera vez tarda unos minutos)…"
 	construye
 	di "Arrancando…"
@@ -141,10 +155,16 @@ actualizar() {
 	fi
 	n=$(find "$t" -maxdepth 3 -type d -name forja-del-eclipse | head -1)
 	[ -n "$n" ] && [ -f "$n/despliegue/compose.yml" ] || mal "El archivo no contiene el juego"
-	mkdir -p descargas
-	cp -a "$n"/entrega/*.apk descargas/ 2>/dev/null || true
+	pon_juego "$n"
 	nueva=$(huella "$n")
-	if [ "$nueva" = "$(v FORJA_IMAGEN)" ]; then di "Ya tienes la última versión"; return; fi
+	if [ "$nueva" = "$(v FORJA_IMAGEN)" ]; then
+		if [ -n "$JUEGO_NUEVO" ]; then
+			di "Preparando la descarga del juego nuevo"
+			c exec -T juego sh -c '/nakama/marca -url "$FORJA_URL" -sal /descargas/forja-del-eclipse.apk /descargas/partes/forja-del-eclipse.apk*'
+		fi
+		di "Ya tienes la última versión del servidor"
+		return
+	fi
 	di "Copia de seguridad previa"
 	c exec -T copias sh /copias.sh ahora "manual-antes-de-$nueva"
 	guarda_anterior

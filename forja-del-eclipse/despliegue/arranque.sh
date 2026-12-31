@@ -16,6 +16,10 @@ umask 077
 	echo "runtime:"; echo "  http_key: $(c "$CLAVE_HTTP")"; echo "  env:"
 	while IFS= read -r v; do echo "    - $(c "$v=${!v}")"; done < <(compgen -v FORJA_)
 } > /nakama/secreto.yml
+# el juego que se descargan los jugadores lleva grabada la dirección de este servidor
+if compgen -G "/descargas/partes/forja-del-eclipse.apk*" >/dev/null; then
+	/nakama/marca -url "${FORJA_URL:-}" -sal /descargas/forja-del-eclipse.apk /descargas/partes/forja-del-eclipse.apk* || echo "No se ha podido preparar la descarga del juego" >&2
+fi
 echo "Preparando la base de datos…"
 n=0
 until /nakama/nakama migrate up --config /nakama/forja.yml --config /nakama/secreto.yml; do
