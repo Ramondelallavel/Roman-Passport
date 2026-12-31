@@ -121,11 +121,13 @@ func (m *ModoJefe) Joined(w *World, p *Unit) {
 }
 
 func (m *ModoJefe) Spawn(w *World, p *Unit) V {
-	a := math.Pi/2 + w.rnd(-0.5, 0.5)
-	if m.Tipo == "mundial" {
-		a = w.rnd(-math.Pi, math.Pi)
-	}
-	return w.M.Cercano(w.M.Center.Add(mapa.Pol(a, w.M.Radius*0.78)), 0.5, false)
+	return w.sueltos(p, func() V {
+		a := math.Pi/2 + w.rnd(-0.5, 0.5)
+		if m.Tipo == "mundial" {
+			a = w.rnd(-math.Pi, math.Pi)
+		}
+		return w.M.Cercano(w.M.Center.Add(mapa.Pol(a, w.M.Radius*0.78)), 0.5, false)
+	})
 }
 
 func (m *ModoJefe) Info(w *World) []any {
@@ -330,7 +332,7 @@ func (m *ModoArena) Sincroniza(w *World, p *Unit) {
 }
 
 func (m *ModoArena) Spawn(w *World, p *Unit) V {
-	return w.libreEn(w.M.Center, 0, 3, 0.5, 0)
+	return w.sueltos(p, func() V { return w.libreEn(w.M.Center, 0, 3, 0.5, 0) })
 }
 
 func (m *ModoArena) Info(w *World) []any {
@@ -607,7 +609,9 @@ func (m *ModoFosa) Sincroniza(w *World, p *Unit) {
 	}
 }
 
-func (m *ModoFosa) Spawn(w *World, p *Unit) V { return w.libreEn(w.M.Start, 0, 2, 0.5, 0) }
+func (m *ModoFosa) Spawn(w *World, p *Unit) V {
+	return w.sueltos(p, func() V { return w.libreEn(w.M.Start, 0, 2.4, 0.5, 0) })
+}
 
 func (m *ModoFosa) Info(w *World) []any {
 	return []any{"fosa", "fosa", m.region(w).ID, m.Lvl, 0, m.Piso}

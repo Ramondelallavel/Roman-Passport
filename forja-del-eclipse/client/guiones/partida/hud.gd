@@ -579,22 +579,24 @@ class Jefes extends Pieza:
 				(yo if j[1] == mio else ri).append(j[0])
 			for s in 2:
 				var a: Array = yo if s == 0 else ri
-				var q := Rect2(-262 if s == 0 else 42, 2, 220, 40)
+				var an := ancho / 2 - 44.0
+				var q := Rect2(-44 - an if s == 0 else 44.0, 2, an, 40)
 				Ui.nueve(get_canvas_item(), "titulo", q, Color(.7, .85, 1) if s == 0 else Color(1, .72, .68))
-				Ui.escribe(self, Ui.gorda, Vector2(q.get_center().x, 28), " y ".join(a).left(26), 16, Color("#cfe8ff") if s == 0 else Color("#ffd0c8"), 1, 4)
+				Ui.escribe(self, Ui.gorda, Vector2(q.get_center().x, 28), " y ".join(a).left(int(an / 8.5)), 16, Color("#cfe8ff") if s == 0 else Color("#ffd0c8"), 1, 4)
 			Ui.escribe(self, Ui.negra, Vector2(0, 36), "%d – %d" % [int(marc[mio]), int(marc[1 - mio])], 32, Color("#ffe3a8"), 1, 8)
 			return
 		var tot := []
 		for j in l:
 			tot.append([j[0], int(marc[j[1]]) if j[1] < marc.size() else j[2], j[3] == pa.yo])
 		tot.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
-		var x := -tot.size() * 62.0
+		var an := minf(124.0, ancho / maxi(1, tot.size()))
+		var x := -tot.size() * an / 2
 		for j in tot:
-			var q := Rect2(x + 3, 2, 118, 38)
+			var q := Rect2(x + 3, 2, an - 6, 38)
 			Ui.nueve(get_canvas_item(), "negro", q, Color(1, .9, .6) if j[2] else Color.WHITE)
 			Ui.escribe(self, Ui.letra, Vector2(q.position.x + 9, 27), String(j[0]).left(9), 15, Color("#ffe3a8") if j[2] else Ui.TXT, 0, 3)
 			Ui.escribe(self, Ui.gorda, Vector2(q.end.x - 9, 28), str(j[1]), 19, Color("#ffe3a8"), 2, 4)
-			x += 124
+			x += an
 
 
 ## Reloj o lugar bajo el radar, objetivos de la partida y misión seguida.

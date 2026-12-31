@@ -525,6 +525,8 @@ func revive() -> void:
 	_acc = ""
 	_peso_obj = 0.0
 	_vivo.z = 0.0
+	if esq == null:  # aún se está cargando: nacerá ya en pie
+		return
 	esq.position.y = vuelo
 	_aplica()
 	if jugador:

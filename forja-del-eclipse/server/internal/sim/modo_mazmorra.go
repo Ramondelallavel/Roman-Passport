@@ -671,7 +671,8 @@ func (m *ModoMazmorra) Spawn(w *World, p *Unit) V {
 			}
 		}
 	}
-	return w.libreEn(w.M.Cercano(c, 0.6, false), 0.3, 2.6, 0.5, 0)
+	c = w.M.Cercano(c, 0.6, false)
+	return w.sueltos(p, func() V { return w.libreEn(c, 0.3, 2.8, 0.5, 0) })
 }
 
 func (m *ModoMazmorra) Info(w *World) []any {

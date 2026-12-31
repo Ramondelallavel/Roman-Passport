@@ -342,7 +342,6 @@ class Lienzo extends Control:
 		var m := _marco()
 		if tx:
 			draw_texture_rect(tx, m, false)
-		Ui.degradado(self, Rect2(0, 0, size.x, 92), Color(0, 0, 0, .8), Color(0, 0, 0, 0))
 		Ui.degradado(self, Rect2(0, size.y - 90, size.x, 90), Color(0, 0, 0, 0), Color(0, 0, 0, .7))
 		_r.clear()
 		var h := Sesion.heroe()
@@ -351,6 +350,9 @@ class Lienzo extends Control:
 			var ab := Destinos.abierto(r.id)
 			var c: Vector2 = m.position + m.size * (SITIO[r.id] as Vector2)
 			_rotulo(r, c, ab, h.get("reg", "") == r.id, mu is Dictionary and mu.reg == r.id and mu.act)
+		# la cabecera va por encima de los rótulos: al acercarse, los vecinos pasan por debajo
+		draw_rect(Rect2(0, 0, size.x, 46), Color(.015, .018, .035, .90))
+		Ui.degradado(self, Rect2(0, 46, size.x, 52), Color(.015, .018, .035, .90), Color(.015, .018, .035, 0))
 
 	func _rotulo(r: Dictionary, c: Vector2, ab: bool, aqui: bool, mundial: bool) -> void:
 		var pal: PackedStringArray = r.name.split(" ")

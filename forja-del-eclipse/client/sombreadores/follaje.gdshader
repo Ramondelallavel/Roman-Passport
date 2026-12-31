@@ -32,6 +32,13 @@ void fragment() {
 	ALPHA = h.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
 	vec3 c = h.rgb * mix(vec3(0.70, 0.80, 0.70), vec3(0.98, 0.90, 0.78), vc.g) * mix(0.50, 1.05, vc.b);
+	if (vc.a < 0.75) {  // aguja de abeto; con la alfa a cero, además, nevada
+		c *= vec3(0.40, 0.60, 0.84);
+		if (vc.a < 0.25) {
+			float ni = smoothstep(0.35, 0.85, nor.y) * smoothstep(0.30, 0.62, azar(floor(UV * 420.0)) * 0.35 + h.g * 1.5 + 0.18);
+			c = mix(c * vec3(1.0, 1.15, 1.75), vec3(0.50, 0.60, 0.74) * mix(0.45, 1.0, vc.b) * (0.75 + h.g), ni * 0.88);
+		}
+	}
 	vec4 l = lamparas(mundo);
 	NORMAL = normalize((VIEW_MATRIX * vec4(nor, 0.0)).xyz);
 	ALBEDO = c;

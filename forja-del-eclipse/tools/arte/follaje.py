@@ -8,7 +8,7 @@ import numpy as np
 from numba import njit
 from suelos import SAL, rgb
 
-CELDAS = ['roble', 'otono', 'sauce', 'mangle', 'hierba', 'flores', 'helecho', 'hierba_seca', 'matojo', 'junco', 'hierba_nevada', 'hierba_muerta', 'brasas', 'hierba_eclipse', 'hiedra', 'trebol']
+CELDAS = ['roble', 'otono', 'sauce', 'mangle', 'hierba', 'flores', 'helecho', 'hierba_seca', 'matojo', 'junco', 'hierba_nevada', 'hierba_muerta', 'brasas', 'hierba_eclipse', 'palma', 'trebol']
 
 
 @njit(cache=True)
@@ -179,6 +179,22 @@ def helecho(s, cs, cs2, n=11):
     return c
 
 
+def fronda(s, cs, cs2, n=34):
+    """Hoja de palma entera: el nervio sube del pie a la punta y los foliolos se abren a los lados."""
+    c = Celda(s)
+    al = c.al
+    c.pon(2, [.5], [.995], [-np.pi / 2], [.88], [.017], [5], [0], '#a89a52', '#7e8a3a')
+    for sg in (-1, 1):
+        u = np.linspace(.07, .985, n) + al.uniform(-.008, .008, n)
+        la = .47 * np.sin(np.pi * np.clip(u * .80 + .16, 0, 1)) ** .7 * al.uniform(.86, 1.05, n)
+        an = -np.pi / 2 + sg * (1.12 - .62 * u + al.normal(0, .05, n))
+        z = u + al.uniform(0, .05, n)
+        m = al.random(n) < .30
+        for q, a, b in ((m, cs2, cs2), (~m, cs, cs2)):
+            c.pon(1, np.full(q.sum(), .5), .995 - .855 * u[q], an[q], la[q], .021, z[q], sg * .10, a, b)
+    return c
+
+
 def atlas():
     F = {
         'roble': lambda: racimo(1, ('#3e5a22', '#4c6e2a', '#5c7e30'), ('#6e9238', '#82a644', '#97b34c')),
@@ -195,7 +211,7 @@ def atlas():
         'hierba_muerta': lambda: mata(12, ('#2c302c', '#3a3e38'), ('#6e7668', '#868e7e', '#5e645a'), 40, (.35, .82), .011, .75, .28),
         'brasas': lambda: mata(13, ('#1a1010', '#2a1814'), ('#4a2a22', '#8a3418', '#e06a1e'), 30, (.30, .75), .014, .8, .06, .24, _puntas(('#ff9a2a', '#ffd06a'), 14, .014)),
         'hierba_eclipse': lambda: mata(14, ('#221a3a', '#2e2250'), ('#6a4ab0', '#9a6ae0', '#4a3a8a'), 38, (.40, .88), .012, .6, .26, extra=_puntas(('#ffd88a', '#e0b8ff', '#ffffff'), 18, .015)),
-        'hiedra': lambda: colgante(15, ('#26381a', '#334a22'), ('#4e6a2c', '#5e7e34'), 11, .10),
+        'palma': lambda: fronda(15, ('#3c5222', '#4a622a', '#566e2e'), ('#8a9a44', '#a2a850', '#74883a')),
         'trebol': lambda: racimo(16, ('#36501e', '#425e24'), ('#5e7e30', '#74963a'), 120, .085, .040, .36, '#36501e'),
     }
     A = np.zeros((1024, 1024, 4))
@@ -225,7 +241,31 @@ def tarjetas(copas, semilla=1):
     """Malla de tarjetas que miran siempre a la cámara. copas: [(centro, radio, celda, n, tamaño relativo, achatado, recta)]."""
     al = np.random.default_rng(semilla)
     V, N, UV, O, C, T = [], [], [], [], [], []
-    top = max(c[0][1] + c[1] for c in copas)
+    tiras = [c for c in copas if isinstance(c[0], str)]  # ('tira', puntos, anchos, celda): hojas largas con forma propia
+    copas = [c for c in copas if not isinstance(c[0], str)]
+    top = max([c[0][1] + c[1] for c in copas] + [max(p[1] for p in t[1]) for t in tiras])
+    for _, P, W, cel, *tinte in tiras:
+        tono = {'pino': .5, 'nieve': 0.}.get(tinte[0] if tinte else '', 1.)  # el sombreador vira a aguja, con o sin nieve
+        P = np.asarray(P, float)
+        u0, v0 = uv_celda(cel)
+        az, k = al.random(), len(P)
+        for i in range(k):
+            t = P[min(i + 1, k - 1)] - P[max(i - 1, 0)]
+            t /= np.linalg.norm(t)
+            la = np.cross([0, 1., 0] if abs(t[1]) < .9 else [1., 0, 0], t)
+            la /= max(1e-6, np.linalg.norm(la))
+            no = np.cross(t, la)
+            u = i / (k - 1)
+            b = len(V)
+            for x in (-1, 0, 1):
+                V.append(P[i] + la * x * W[i] - no * abs(x) * W[i] * .34)
+                N.append(no * .7 + la * x * .45 + [0, .4, 0])
+                UV.append((u0 + (.5 + .5 * x) / 4 * .985 + .002, v0 + (1 - u) / 4 * .985 + .002))
+                O.append((0, 0))
+                C.append((min(1, .25 + .75 * u), az, .55 + .45 * min(1, u * 1.6), tono))
+            if i:
+                for x in (0, 1):
+                    T += [(b - 3 + x, b + x, b + x + 1), (b - 3 + x, b + x + 1, b - 2 + x)]
     for c, r, cel, n, t, ach, recta in copas:
         c = np.asarray(c, float)
         u0, v0 = uv_celda(cel)

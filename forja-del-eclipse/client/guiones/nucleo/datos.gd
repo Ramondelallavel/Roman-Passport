@@ -135,6 +135,10 @@ func _indiza() -> void:
 	logros = _por_id(econ.achievements)
 	eventos = _por_id(econ.events)
 	cosmeticos = _por_id(econ.cosmetics)
+	for g: Dictionary in [jefes, materiales, eventos]:  # «sin región» llega como null y casi todo espera un texto
+		for x: Dictionary in g.values():
+			if x.get("reg") == null:
+				x.reg = ""
 	misiones = _por_id(bruto.misiones.quests)
 	capitulos.clear()
 	for c in bruto.misiones.chapters:

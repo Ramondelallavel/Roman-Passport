@@ -292,6 +292,42 @@ func _alturas() -> void:
 						d = mini(d, _dist[q[1] * W + q[0]])
 				h = minf(cor * (.7 + .6 * r) + mini(d, 5) * sube * (.4 + 1.2 * r), .45 + t * .85)
 			_alt[i] = h
+	if nat:
+		_lima(.45 if inte else .38)
+
+
+## Entre esquinas vecinas de roca la altura cambia poco a poco: sin dientes donde el muro alto pasa a bajo.
+## Solo rebaja, así que nada que antes se veía queda tapado.
+func _lima(k: float) -> void:
+	var S := W + 1
+	var roca := PackedByteArray()
+	roca.resize(S * (H + 1))
+	for y in H + 1:
+		for x in S:
+			roca[y * S + x] = 1 if _clase(x, y) == BLOQUE or _clase(x - 1, y) == BLOQUE or _clase(x, y - 1) == BLOQUE or _clase(x - 1, y - 1) == BLOQUE else 0
+	var k2 := k * 1.41
+	for pasada in 2:
+		var o := 1 if pasada == 0 else -1
+		for j in H + 1:
+			var y := j if o == 1 else H - j
+			for l in S:
+				var x := l if o == 1 else W - l
+				var i := y * S + x
+				if roca[i] == 0:
+					continue
+				var h := _alt[i]
+				var hx := x - o >= 0 and x - o <= W
+				if hx and roca[i - o]:
+					h = minf(h, _alt[i - o] + k)
+				if y - o >= 0 and y - o <= H:
+					var u := i - S * o
+					if roca[u]:
+						h = minf(h, _alt[u] + k)
+					if hx and roca[u - o]:
+						h = minf(h, _alt[u - o] + k2)
+					if x + o >= 0 and x + o <= W and roca[u + o]:
+						h = minf(h, _alt[u + o] + k2)
+				_alt[i] = h
 
 
 ## Altura visible del suelo en un punto (tarimas).
@@ -894,7 +930,7 @@ func _adornos(ocup: PackedByteArray, ru: FastNoiseLite, inte: bool) -> void:
 				_mata(px, h, pz, cel)
 
 
-const CELDAS := ["roble", "otono", "sauce", "mangle", "hierba", "flores", "helecho", "hierba_seca", "matojo", "junco", "hierba_nevada", "hierba_muerta", "brasas", "hierba_eclipse", "hiedra", "trebol"]
+const CELDAS := ["roble", "otono", "sauce", "mangle", "hierba", "flores", "helecho", "hierba_seca", "matojo", "junco", "hierba_nevada", "hierba_muerta", "brasas", "hierba_eclipse", "palma", "trebol"]
 
 
 func _mata(x: float, y: float, z: float, cel: String) -> void:

@@ -244,6 +244,42 @@ def adoquin(P, cs, junta, s=1, gr=.10, dom=.35, musgo=None, wob=.018, rugoso=.25
     return col, h
 
 
+def lajas(cs, grava, s=1, P=3, niveles=6, oxido=None, liquen=None, veta=None, cg=('#7c766c', '#948c80', '#68625a')):
+    """Roca viva: repisas de pizarra gastada, grava en los huecos, óxido, liquen y vetas."""
+    w = (fbm(U, V, 4, 4, s + 21) - .5) * .16, (fbm(U, V, 4, 4, s + 22) - .5) * .16
+    x, y = U + w[0], V + w[1]
+    f = np.clip((fbm(x, y, P, 4, s, g=.46) - .24) / .52, 0, .999)
+    g, d = fbm(U, V, 14, 4, s + 3), fbm(U, V, 48, 2, s + 4)
+    _, e, n = celdas(x + (g - .5) * .03, y, P * 2, s + 7)
+    _, e2, n2 = celdas(U + w[1] * .6, V + w[0] * .6, P * 6, s + 9)
+    t = f * niveles + (n - .5) * .9 + (n2 - .5) * .22   # cada bloque queda algo más alto o más bajo
+    k = np.floor(t)
+    q = t - k
+    h = (k + suave(.0, .22, q) + .30 * q) / (niveles + 1) * .95 + g * .10 + d * .025
+    r = suave(.30, .72, fbm(U, V, 5, 3, s + 60))      # las juntas solo se abren a trechos
+    ju, ju2 = (1 - suave(.004, .050, e)) * r, (1 - suave(.0, .055, e2)) * (1 - r) * .55
+    h = h - ju * .16 - ju2 * .05
+    tono = _h(k.astype(int) + 40, np.floor(n * 61).astype(int), s + 5)
+    col = rampa(np.clip(.16 + .34 * tono + .24 * f + (g - .5) * .85 + (d - .5) * .25, 0, 1), *cs)
+    col = col * (1 - .42 * ju - .22 * ju2 - .10 * (1 - suave(.0, .3, q)))[..., None]
+    if oxido:
+        m = suave(.50, .70, fbm(U + (g - .5) * .06, V * 1, 4, 4, s + 41)) * (.35 + .65 * suave(.35, .7, d))
+        col = mez(col, rampa(g, *oxido), m * .62)
+    if liquen:
+        m = suave(.56, .68, fbm(U, V, 7, 4, s + 31)) * suave(.40, .55, d) * (1 - ju)
+        col, h = mez(col, rampa(fbm(U, V, 40, 2, s + 32), *liquen), m * .85), h + m * .02
+    hu = 1 - suave(1.0, 1.9, t)                          # huecos: grava
+    if hu.max() > 0:
+        gc, gh = tierra(*grava, s + 50, 40, cg, 9)
+        col, h = mez(col, gc, hu), h * (1 - hu) + hu * (gh * .25 + .10)
+    estampa(col, h, 'piedra', 240, (1.5, 5), (1.2, 4), cg, (-.42, -.16), s + 13, donde=suave(.45, .75, fbm(U, V, 5, 3, s + 14)))
+    if veta:
+        _, e3, _ = celdas(x + w[1], y + w[0], P + 1, s + 77)
+        v = np.exp(-(e3 / .013) ** 2) * suave(.52, .66, fbm(U, V, 3, 3, s + 78))
+        col, h = mez(col, rampa(g, *veta), np.clip(v, 0, 1)), h + v * .03
+    return col, h
+
+
 def losado(nx, ny, cs, junta, s=1, gr=.035, bisel=.09, desf=.5, var=0., musgo=None, roto=.35, orn=None, wob=.006, rugoso=.22):
     w = (fbm(U, V, 9, 3, s + 21) - .5) * wob * 2, (fbm(U, V, 9, 3, s + 22) - .5) * wob * 2
     e, n, fx, fy = losas(U + w[0], V + w[1], nx, ny, desf, var, s)
@@ -298,10 +334,15 @@ def costra(a, b, c, grieta, s=1, P=5, brasa=None, ancho=.05):
     return col, h
 
 
-def nieve(a, b, c, s=1, pisadas=0, piedras=0, cs=('#6a7886',)):
+def nieve(a, b, c, s=1, pisadas=0, piedras=0, cs=('#6a7886',), viento=0.):
     f, g = fbm(U, V, 3, 4, s, g=.42), fbm(U, V, 50, 2, s + 4)
     h = f * .62 + g * .035
-    col = rampa(suave(.25, .75, f) * .85 + g * .15, a, b, c)
+    k = suave(.25, .75, f) * .85 + g * .15
+    if viento:  # ondas que el viento talla en la nieve
+        w = fbm(U, V, 3, 3, s + 11) * 1.5 + fbm(U, V, 8, 2, s + 12) * .25
+        r = (.5 + .5 * np.sin((V * 7 + U * 3 + w * 1.5) * 2 * np.pi)) ** 1.6 * suave(.38, .62, fbm(U, V, 2, 3, s + 15))
+        h, k = h + r * .13 * viento * 2, k * .85 + r * .20
+    col = rampa(k, a, b, c)
     if piedras:
         estampa(col, h, 'piedra', piedras, (6, 15), (5, 12), cs, (-.22, .02), s + 3)
     if pisadas:
@@ -416,7 +457,7 @@ F = {
     'bosque_b': lambda: (*hierba(('#36501f', '#4a6a2a', '#5e7c34', '#2c4420', '#77873c'), ('#1e2014', '#2f3220', '#42422a'), 2, 6200), .85),
     'bosque_c': lambda: (*tierra('#3a2e20', '#574632', '#766248', 3, 70, ('#6e675a', '#827a6a', '#5a544a')), 1.),
     # montañas
-    'montanas_a': lambda: (*adoquin(4, ('#55504a', '#6f6960', '#8a8276'), ('#3a3733', '#4c4842'), 4, .024, .30, None, .05, .55), 1.),
+    'montanas_a': lambda: (*lajas(('#3e4146', '#5a5d61', '#787a7a', '#949390'), ('#4a4238', '#665c4e', '#83786a'), 4, 3, 6, ('#6e4a32', '#8a5e3c'), ('#5e6446', '#787c58')), 1.),
     'montanas_b': lambda: (*hierba(('#6a6a3a', '#7f7a44', '#918a52', '#585a34'), ('#4a443c', '#645c50', '#7c7364'), 5, 3000, (6, 14), claro=.48), .9),
     'montanas_c': lambda: (*tierra('#5a4c3a', '#7a6850', '#968268', 6, 130, ('#7c766c', '#948c80', '#68625a')), 1.),
     # desierto
@@ -428,9 +469,9 @@ F = {
     'pantanos_b': lambda: (*hierba(('#3e5220', '#566a2a', '#6f8036', '#2e4020', '#8a8a40'), ('#1c2012', '#2c301c', '#3e3e26'), 11, 5400, (9, 22), claro=.40), .85),
     'pantanos_c': lambda: (*tablones(7, ('#3a3020', '#54452e', '#6e5c40'), 12, '#12120c', 2), 1.),
     # reino congelado
-    'congelado_a': lambda: (*nieve('#a4bcd6', '#d2e0ee', '#f6faff', 13), 1.),
+    'congelado_a': lambda: (*nieve('#7d9abc', '#a9c0d9', '#d6e3f0', 13, viento=.5), 1.),
     'congelado_b': lambda: (*hielo('#2f6a98', '#5aa0cc', '#9ad0ec', 14), .8),
-    'congelado_c': lambda: (*nieve('#8fa8c0', '#b8c8d8', '#dce6f0', 15, 60, 46, ('#76828e', '#8a96a2')), 1.),
+    'congelado_c': lambda: (*nieve('#7f97b0', '#a3b6ca', '#c9d6e4', 15, 60, 46, ('#66727e', '#7a8692')), 1.),
     # ciudad de los muertos
     'muertos_a': lambda: (*tierra('#2c2c34', '#43434d', '#5e5c66', 16, 60, ('#6a6874', '#7c7a86', '#565460')), 1.),
     'muertos_b': lambda: (*hierba(('#4c5248', '#62675a', '#3a4038', '#77786a'), ('#26262c', '#36363e', '#48484e'), 17, 4400, (7, 17), claro=.42), .85),
@@ -440,11 +481,11 @@ F = {
     'dragon_b': lambda: (*tierra('#241a18', '#3a2c28', '#54423c', 20, 110, ('#4a3a36', '#5e4a44', '#2e2422')), 1.),
     'dragon_c': lambda: (*losado(5, 7, ('#4a302a', '#6a463c', '#866052'), ('#1a0e0c', '#2c1a16'), 21, .04, .09, .5, .6, None, .5), 1.),
     # reino del eclipse
-    'eclipse_a': lambda: (*adoquin(4, ('#2a2238', '#3e3352', '#57486e'), ('#1a1328', '#2a2140'), 22, .024, .30, None, .05, .55), 1.),
+    'eclipse_a': lambda: (*lajas(('#221b30', '#382e4c', '#51446a', '#6c5c88'), ('#1a1428', '#2a2140', '#3c3056'), 22, 3, 6, ('#3a1f5a', '#5a3488'), None, ('#c89a4a', '#ffdf9a'), ('#5a4c72', '#6e5e88', '#43385a')), 1.),
     'eclipse_b': lambda: (*costra('#221a34', '#33284a', '#4a3c66', '#0e0818', 23, 5, ('#1e0a3a', '#7a3ae0', '#d8a8ff'), .040), 1.),
     'eclipse_c': lambda: (*losado(4, 4, ('#40364f', '#584b6c', '#74658a'), ('#120c1c', '#20182e'), 24, .03, .06, 0, 0, None, .25, runas_('#d8a24a', -.05)), .9),
     # interiores
-    'cueva': lambda: (*adoquin(5, ('#5a564e', '#76716a', '#918b82'), ('#38342f', '#4c4740'), 25, .024, .34, None, .06, .7), 1.),
+    'cueva': lambda: (*lajas(('#3f3b36', '#5a554e', '#767068', '#8f887e'), ('#3a342c', '#524a3f', '#6c6355'), 25, 4, 5, None, ('#4a5840', '#5e6c4e')), 1.),
     'cripta': lambda: (*losado(4, 5, ('#55525c', '#6f6c78', '#8a8694'), ('#1e1c22', '#302e36'), 26, .035, .08, .5, .5, ('#3c4438', '#56604e'), .5), 1.),
     'mina': lambda: (*tierra('#33291f', '#4c3e30', '#665542', 27, 150, ('#6c655a', '#837b6e', '#544e46')), 1.),
     'forja': lambda: (*placas(4, ('#38343a', '#514a4c', '#6e6664'), 28), 1.),

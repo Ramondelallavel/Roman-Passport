@@ -14,6 +14,7 @@ var _cartas := {}
 var _bajo: PanelContainer
 var _vit: Vitrina
 var _nom: LineEdit
+var _auto := ""                    ## último nombre propuesto
 var _gala := false
 var _pide := false
 
@@ -157,7 +158,10 @@ func _aspecto() -> void:
 	f.add_child(pi)
 	var ra := Rasgos.new(_look)
 	ra.cambia.connect(func(l: Dictionary) -> void:
+		var otro := int(l.g) != int(_look.g)
 		_look = l
+		if otro and _nom.text == _auto:  # el nombre propuesto acompaña al cambio; el escrito a mano no se toca
+			_nom.text = _al_azar()
 		_viste())
 	ra.azar.connect(func() -> void: _nom.text = _al_azar())
 	izq.add_child(ra)
@@ -209,7 +213,8 @@ func _aspecto() -> void:
 
 func _al_azar() -> String:
 	var l: Array = N_F if int(_look.g) == 1 else N_M
-	return String(l[0].pick_random()) + String(l[1].pick_random())
+	_auto = String(l[0].pick_random()) + String(l[1].pick_random())
+	return _auto
 
 
 func _viste() -> void:

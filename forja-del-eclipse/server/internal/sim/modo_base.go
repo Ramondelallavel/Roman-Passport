@@ -325,6 +325,27 @@ func (w *World) libreEn(c V, r0, r1, rad float64, lejos float64) V {
 	return w.M.Cercano(c, rad, false)
 }
 
+// sueltos repite el sorteo de un punto de aparición hasta que nadie quede encima de otro.
+func (w *World) sueltos(p *Unit, sorteo func() V) V {
+	var mejor V
+	md := -1.0
+	for t := 0; t < 16; t++ {
+		q, d := sorteo(), 99.0
+		for _, o := range w.presentes() {
+			if o != p && o.Alive() {
+				d = math.Min(d, o.Pos.Dist(q))
+			}
+		}
+		if d >= 1.4 {
+			return q
+		}
+		if d > md {
+			mejor, md = q, d
+		}
+	}
+	return mejor
+}
+
 // trampaAct firma los golpes del escenario.
 var trampaAct = &content.Action{ID: "entorno", Name: "Entorno"}
 

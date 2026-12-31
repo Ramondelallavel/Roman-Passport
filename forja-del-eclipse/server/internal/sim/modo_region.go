@@ -156,7 +156,7 @@ func (m *ModoRegion) Spawn(w *World, p *Unit) V {
 	if p.P.Bonfire != (V{}) && p.HP >= 0 && p.Born < w.T {
 		b = p.P.Bonfire
 	}
-	return w.libreEn(b, 1.2, 3, 0.5, 0)
+	return w.sueltos(p, func() V { return w.libreEn(b, 1.4, 3.2, 0.5, 0) })
 }
 
 func (m *ModoRegion) Info(w *World) []any {

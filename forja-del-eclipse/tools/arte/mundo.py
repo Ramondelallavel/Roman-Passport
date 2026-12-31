@@ -104,25 +104,29 @@ def copa(m, celda, puntos, r=.8, n=12, semilla=1, aplasta=.72, tam=.66, recta=Fa
     return p
 
 
-def pino(m, mt, hoja, alto=5., r=1.3, pisos=5, nieve=None, semilla=1):
+def pino(m, mt, alto=5., r=1.3, pisos=5, nieve=None, semilla=1):
+    """Abeto: tronco y ramas de aguja en pisos (con nieve si `nieve`)."""
     al = np.random.default_rng(semilla)
-    m.parte(mt, k=.04).caps((0, -.05, 0), (0, alto * .9, 0), .17 * r / 1.3, .05).tubo((0, .25, 0), (.25, .1, .1), (.45, -.05, .2), .10, .03).tubo((0, .25, 0), (-.2, .1, .15), (-.4, -.05, .25), .10, .03).tubo((0, .25, 0), (0, .1, -.2), (.05, -.05, -.45), .10, .03)
-    h = m.parte(hoja, k=.02)
-    s = m.parte(nieve, k=.02) if nieve is not None else None
-    for i in range(pisos):
-        t = i / pisos
-        y = alto * (.20 + .72 * t)
-        q = r * (1 - t) ** .85 * .92 + .16
-        a = alto / pisos * 1.35
-        for j in range(7):
-            f = j * .8976 + i * .45
+    m.parte(mt, k=.04).caps((0, -.05, 0), (0, alto * .80, 0), .17 * r / 1.3, .03).tubo((0, .25, 0), (.25, .1, .1), (.45, -.05, .2), .10, .03).tubo((0, .25, 0), (-.2, .1, .15), (-.4, -.05, .25), .10, .03).tubo((0, .25, 0), (0, .1, -.2), (.05, -.05, -.45), .10, .03)
+    m.hojas = []
+    n = pisos + 2
+    u = np.linspace(0, 1, 4)[:, None]
+    for i in range(n):
+        t = i / (n - 1)
+        y = alto * (.24 + .72 * t)
+        q = r * (1 - t) ** .80 * 1.02 + .20
+        k = 8 if t < .45 else 7 if t < .8 else 5
+        for j in range(k):
+            f = (j + .5 * (i % 2) + al.uniform(-.14, .14)) * 2 * np.pi / k
             d = v3(np.cos(f), 0, np.sin(f))
-            l = q * (.86 + .28 * al.random())
-            h.tubo((0, y + a * .75, 0), v3(0, y + a * .55, 0) + d * l * .62, v3(0, y - a * .02, 0) + d * l, .20 * (1 - t * .5), .05)
-            if s is not None:
-                s.tubo(v3(0, y + a * .85, 0) + d * .05, v3(0, y + a * .66, 0) + d * l * .60, v3(0, y + a * .10, 0) + d * l * .92, .13 * (1 - t * .4), .03)
-        h.cil((0, y + a * .1, 0), (0, y + a * .9, 0), q * .55, .04, .05)
-    return h
+            l = q * al.uniform(.86, 1.14)
+            A = v3(0, y, 0) + d * .03
+            B = A + d * l * .55 + v3(0, l * (.02 + .30 * t), 0)
+            D = A + d * l * (1 - .25 * t) + v3(0, l * (-.52 + .75 * t) + al.uniform(-.05, .05), 0)
+            m.hojas.append(('tira', (1 - u) ** 2 * A + 2 * u * (1 - u) * B + u * u * D, l * .40 * np.array([.55, 1, .95, .62]), 'palma', 'nieve' if nieve is not None else 'pino'))
+    for f in (.3, 1.87):  # la guía
+        d = v3(np.cos(f), 0, np.sin(f)) * .02
+        m.hojas.append(('tira', [v3(0, alto * .86, 0) - d, v3(0, alto * .95, 0), v3(0, alto * 1.06, 0) + d], [.16, .15, .08], 'palma', 'nieve' if nieve is not None else 'pino'))
 
 
 def mata(m, mt, r=.45, alto=.6, n=9, semilla=1, gr=.05, cae=.3):
@@ -322,9 +326,9 @@ def montanas():
     m = K('roca_a', 'bajo', 180, 2, .9, r=.6, peso=3)
     roca(m, ro, .6, .75, 4, 9)
     m = K('pino_a', 'bloque', 640, 6, r=1., peso=3)
-    pino(m, co, ho, 5.6, 1.5, 6, None, 1)
+    pino(m, co, 5.6, 1.5, 6, None, 1)
     m = K('pino_b', 'bloque', 460, 4, r=.7, peso=2)
-    pino(m, co, ho, 3.6, 1.05, 5, None, 4)
+    pino(m, co, 3.6, 1.05, 5, None, 4)
     m = K('mena', 'bajo', 280, 1.8, r=.6, peso=.7)
     roca(m, r2, .6, .8, 4, 12)
     cristales(m, or_, (0, .55, .05), .55, 7, 'cuerpo', None, (.2, 1, .3), semilla=3)
@@ -380,17 +384,23 @@ def desierto():
     C = curva([v3(0, -.05, 0), v3(.25, 1.4, 0), v3(.35, 2.8, .1), v3(.20, 4.0, .15)], 3)
     for i in range(len(C) - 1):
         p.caps(C[i], C[i + 1], .22 - .009 * i, .19 - .009 * i)
-    h = m.parte(ho, k=.01)
-    for i in range(11):
-        f = i * .571
+    m.parte(ho, k=.05).elipse(C[-1] + v3(0, .02, 0), (.26, .20, .26))
+    c = m.parte(mat('madera', '#5a3a22', esc=2.), k=.01)
+    for i in range(4):
+        f = i * 1.7 + .4
+        c.elipse(C[-1] + v3(np.cos(f) * .24, -.17, np.sin(f) * .24), .115)
+    m.hojas = []
+    for i in range(19):  # tres coronas: abierta, media y cogollo
+        g = 0 if i < 9 else 1 if i < 15 else 2
+        f = (i % [9, 6, 4][g] if g == 0 else i) * [.698, 1.047, 1.571][g] + [0, .3, .8][g] + .13 * np.sin(i * 5.1)
         d = v3(np.cos(f), 0, np.sin(f))
-        l = 1.5 + .3 * (i % 2)
-        A, B, D = C[-1], C[-1] + d * l * .55 + v3(0, .55, 0), C[-1] + d * l - v3(0, .55 + .2 * (i % 3), 0)
-        for t in range(7):
-            u0, u1 = t / 7, (t + 1) / 7
-            q = lambda u: (1 - u) ** 2 * A + 2 * u * (1 - u) * B + u * u * D
-            w = .20 * np.sin(np.pi * min(1, (t + .8) / 7.4)) + .03
-            h.caps(q(u0), q(u1), w, w * .9, .22, (0, 1, 0))
+        l = [2.15, 1.75, 1.05][g] * (.92 + .16 * ((i * 7) % 5) / 4)
+        A = C[-1] + d * .08
+        B = A + d * l * [.55, .48, .35][g] + v3(0, [.62, 1.05, 1.15][g], 0)
+        D = A + d * l * [1.0, 1.05, .80][g] + v3(0, [-.95, -.05, 1.10][g] - .16 * (i % 3), 0)
+        u = np.linspace(0, 1, 7)[:, None]
+        P = (1 - u) ** 2 * A + 2 * u * (1 - u) * B + u * u * D
+        m.hojas.append(('tira', P, .50 * [1, .92, .7][g] * np.array([.55, .85, 1, 1, .95, .85, .7]), 'palma'))
     m = K('cactus', 'bajo', 340, 2.6, r=.5, peso=2)
     p = m.parte(ca, k=.06)
     p.caps((0, -.05, 0), (0, 1.9, 0), .24, .20).tubo((0, .8, 0), (.62, .72, 0), (.60, 1.45, 0), .14, .13).tubo((0, 1.1, 0), (-.58, 1.05, .1), (-.55, 1.70, .1), .13, .11)
@@ -519,9 +529,9 @@ def congelado():
     ic, ma = mat('hielo', '#8fd0f4', brillo=.7), mat('madera', '#6a5444')
     hi, te = mat('hierro', '#5a5e66'), mat('pelambre', '#8a7662', esc=.8)
     m = K('pino_a', 'bloque', 760, 6, r=1., peso=4)
-    pino(m, co, ho, 5.4, 1.45, 5, nv, 2)
+    pino(m, co, 5.4, 1.45, 5, nv, 2)
     m = K('pino_b', 'bloque', 560, 4, r=.7, peso=2.5)
-    pino(m, co, ho, 3.4, 1.0, 4, nv, 6)
+    pino(m, co, 3.4, 1.0, 4, nv, 6)
     m = K('risco_a', 'bloque', 420, 5, .8, r=1.5, peso=3)
     roca(m, ro, 1.4, 1.5, 7, 4, nv, afil=.35)
     m = K('roca_a', 'bajo', 200, 2, .9, r=.6, peso=2.5)
