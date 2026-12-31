@@ -366,6 +366,7 @@ func _mapa(m: Dictionary) -> void:
 	for x in l:
 		_tick(x[1], x[0], efx.reloj - x[0] > 1.0)
 	_pon_musica()
+	_pon_ambiente()
 	_abre_telon(g)
 
 
@@ -464,8 +465,10 @@ func _pon_musica() -> void:
 	match String(info[0]) if not info.is_empty() else "":
 		"region":
 			clave = info[1]
-		"mazmorra", "arena", "fosa":
+		"mazmorra":
 			clave = "mazmorra"
+		"arena", "fosa":
+			clave = info[0]
 		"jefe":
 			clave = "tension"
 		"jcj":
@@ -476,6 +479,37 @@ func _pon_musica() -> void:
 	if clave != _musica:
 		_musica = clave
 		Sonido.musica(clave, 1.6)
+
+
+## Lo que se oye de fondo en cada lugar.
+const AMBIENTES := {"volcan": "dragon", "forja": "dragon", "cielo": "eclipse", "observatorio": "eclipse", "cueva_pantano": "pantanos", "templo_agua": "pantanos", "palacio": "congelado", "cueva_hielo": "congelado", "cripta_hielo": "congelado"}
+## Suelo que pisa el héroe: [general, camino].
+const PASOS := {"bosque": ["hierba", "arena"], "montanas": ["piedra", "piedra"], "desierto": ["arena", "piedra"], "pantanos": ["hierba", "madera"], "congelado": ["nieve", "nieve"], "muertos": ["hierba", "piedra"],
+	"cueva_arena": ["arena", "arena"], "cueva_hielo": ["nieve", "piedra"], "cueva_bosque": ["hierba", "piedra"], "cueva_pantano": ["agua", "piedra"], "mansion": ["madera", "madera"], "casa_bruja": ["madera", "madera"], "biblioteca": ["madera", "piedra"]}
+var _paso_p := Vector2.ZERO
+var _paso_d := 0.0
+
+
+func _pon_ambiente() -> void:
+	var info: Array = mapa.info if mapa.get("info") is Array else []
+	var tipo := String(info[0]) if not info.is_empty() else ""
+	var tema := String(mapa.get("tema", ""))
+	Sonido.ambiente(tema if tipo == "region" else ("coliseo" if tipo in ["arena", "jcj"] else String(AMBIENTES.get(tema, "mazmorra"))))
+
+
+func _pasos() -> void:
+	var p: Vector2 = ctl.pos()
+	var d := p.distance_to(_paso_p)
+	_paso_p = p
+	if d > 1.5 or not ctl.mueve or u_yo._alza > .1 or caido or u_yo.muerto:
+		return
+	_paso_d += d
+	if _paso_d < 1.35:
+		return
+	_paso_d = 0.0
+	var s: Array = PASOS.get(String(mapa.get("tema", "")), ["piedra", "piedra"])
+	var c := plano.celda(int(p.x), int(p.y))
+	Sonido.toca("paso_" + ("agua" if _agua_v > -.2 else "madera" if c == Plano.PUENTE else String(s[1 if c == Plano.CAMINO else 0])), .75, randf_range(.95, 1.05), .16)
 
 
 func _musica_jefe(def: String) -> String:
@@ -605,6 +639,8 @@ func _process(d: float) -> void:
 			x.actualiza(d, ts - _retraso, null, h)
 	_pinta_sombras()
 	_camara(d, t)
+	if u_yo and not acabada:
+		_pasos()
 	vue.avanza(d)
 	_punto_de_mira()
 	if _agua_v != _agua_o or _agua_v > -.55:
@@ -1599,6 +1635,7 @@ func _ev_fin(a: Array, _v: bool) -> void:
 	hud.dones([], 0.0)
 	Sonido.toca("victoria" if ok else "derrota")
 	Sonido.musica("", 2.0)
+	Sonido.ambiente("", 3.0)
 	_musica = ""
 
 

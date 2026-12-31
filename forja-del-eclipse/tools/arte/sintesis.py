@@ -6,6 +6,7 @@ FluidR3 GM (licencia MIT) para las notas musicales.
 import subprocess
 import numpy as np
 from numba import njit
+from scipy.ndimage import uniform_filter1d
 from scipy.signal import butter, sosfilt, fftconvolve
 
 SR = 44100
@@ -283,10 +284,23 @@ def recorta(x, umbral=.004):
 
 def fuerza(x):
     """Sonoridad aproximada (dB) del tramo más fuerte, con el oído menos sensible a los graves."""
-    y = pasa(x, 90, None, 1)
-    w = n_(.05)
-    e = np.convolve(y ** 2, np.ones(w) / w, 'same')
+    y = _cadena_sos(np.ascontiguousarray(x)[None, :], butter(1, 90, 'high', fs=SR, output='sos'))[0]
+    e = uniform_filter1d(y ** 2, n_(.05), mode='constant')
+    if len(e) > 40000:
+        e = e[::16]
     return 10 * np.log10(np.sort(e)[-max(1, len(e) // 5):].mean() + 1e-12)
+
+
+def en_telefono(x):
+    """Cuántos dB pierde un sonido al salir por el altavoz de un teléfono, que apenas da graves."""
+    return fuerza(pasa(x, 420, None, 4)) - fuerza(x)
+
+
+def presencia(x, k):
+    """Añade armónicos de los graves: el oído reconstruye el golpe aunque el altavoz no llegue a él."""
+    g = pasa(x, 45, 260, 2)
+    h = np.tanh(4.5 * g / (np.abs(g).max() + 1e-9) + .5) - np.tanh(.5)
+    return x + k * np.abs(x).max() * pasa(h, 340, 2000, 2)
 
 
 def nivela(x, objetivo=-15., pico=.94):
@@ -296,9 +310,9 @@ def nivela(x, objetivo=-15., pico=.94):
     m = np.abs(y).max()
     if m > pico:
         w = n_(.003)
-        e = np.convolve(np.maximum(np.abs(y), 0), np.ones(w) / w, 'same')
+        e = uniform_filter1d(np.abs(y), w, mode='constant')
         g = np.minimum(1, pico * .62 / (e + 1e-9))
-        g = np.convolve(g, np.ones(w) / w, 'same')
+        g = uniform_filter1d(g, w, mode='constant')
         y = y * g
         y = np.tanh(y / pico) * pico if np.abs(y).max() > pico else y
     return y
@@ -336,7 +350,37 @@ def midi(pistas, ruta, negra=480, bpm=120.):
 
 def toca_midi(ruta_mid, ruta_wav, gan=.5):
     subprocess.run(['fluidsynth', '-ni', '-q', '-g', str(gan), '-r', str(SR), '-R', '0', '-C', '0', '-O', 'float', '-T', 'wav', '-F', ruta_wav, FUENTE, ruta_mid], check=True, capture_output=True)
-    return lee(ruta_wav)
+    with open(ruta_wav, 'rb') as f:
+        b = f.read()
+    i = 12
+    while b[i:i + 4] != b'data':
+        i += 8 + int.from_bytes(b[i + 4:i + 8], 'little')
+    n = min(int.from_bytes(b[i + 4:i + 8], 'little'), len(b) - i - 8) // 8 * 8
+    return np.frombuffer(b, np.float32, n // 4, i + 8).reshape(-1, 2).T.astype(np.float64)
+
+
+@njit(cache=True, fastmath=True)
+def _cadena_sos(x, s):
+    y = np.empty_like(x)
+    for c in range(x.shape[0]):
+        z = np.zeros((s.shape[0], 2))
+        for i in range(x.shape[1]):
+            v = x[c, i]
+            for k in range(s.shape[0]):
+                w = s[k, 0] * v + z[k, 0]
+                z[k, 0] = s[k, 1] * v - s[k, 4] * w + z[k, 1] + 1e-25
+                z[k, 1] = s[k, 2] * v - s[k, 5] * w
+                v = w
+            y[c, i] = v
+    return y
+
+
+def pasa2(x, bajo, alto, orden=2):
+    """Como pasa(), para dos canales a la vez y mucho más rápido."""
+    l = [butter(orden, bajo, 'high', fs=SR, output='sos')] if bajo else []
+    if alto:
+        l.append(butter(orden, min(alto, SR * .49), 'low', fs=SR, output='sos'))
+    return _cadena_sos(np.ascontiguousarray(x), np.vstack(l))
 
 
 def lee(ruta):

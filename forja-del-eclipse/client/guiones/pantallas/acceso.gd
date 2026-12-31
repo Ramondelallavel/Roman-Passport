@@ -55,6 +55,8 @@ func _firma() -> void:
 
 func abre(args: Dictionary) -> void:
 	_motivo = args.get("motivo", "")
+	Sonido.musica("portada", .8)
+	Sonido.ambiente("")
 	_arranca()
 
 

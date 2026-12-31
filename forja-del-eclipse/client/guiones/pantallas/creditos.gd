@@ -5,7 +5,7 @@ const TXT := """[center][font_size=30][color=#ffcf72]FORJA DEL ECLIPSE: REINOS D
 Versión %s[/center]
 
 [b][color=#ffcf72]El juego[/color][/b]
-Mundo, historia, personajes, jefes, reglas, interfaz, modelos, texturas y efectos hechos para este juego. Las ilustraciones de portada y del mapa se crearon con ayuda de herramientas de inteligencia artificial.
+Mundo, historia, personajes, jefes, reglas, interfaz, modelos, texturas, música y efectos hechos para este juego. Las ilustraciones de portada y del mapa se crearon con ayuda de herramientas de inteligencia artificial.
 
 [b][color=#ffcf72]Motor y servidor[/color][/b]
 [b]Godot Engine[/b] — © 2014-presente, colaboradores de Godot Engine; © 2007-2014 Juan Linietsky y Ariel Manzur. Licencia MIT. godotengine.org/license
@@ -18,6 +18,9 @@ Los glifos de la interfaz proceden de [b]Game-icons.net[/b], de Lorc, Delapouite
 
 [b][color=#ffcf72]Anatomía y movimiento[/color][/b]
 Proporciones del cuerpo humano a partir de [b]MakeHuman[/b] (CC0). Esqueletos y animaciones de base de [b]Mesh2Motion[/b] (CC0), con ajustes y animaciones propias.
+
+[b][color=#ffcf72]Música y sonido[/color][/b]
+Composición, mezcla, ambientes y efectos propios. Las notas musicales se tocan con el banco de instrumentos [b]FluidR3 GM[/b] — © 2000-2002, 2008 Frank Wen. Licencia MIT.
 
 [b][color=#ffcf72]Letra[/color][/b]
 [b]Alegreya Sans[/b] — © Juan Pablo del Peral, Huerta Tipográfica. SIL Open Font License 1.1.

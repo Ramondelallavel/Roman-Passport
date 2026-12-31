@@ -43,6 +43,10 @@ func _init() -> void:
 	for f in DirAccess.get_files_at(sal + "/ui"):
 		if _entra(a, "ui/" + f.get_basename()):
 			_ui(f)
+	for g in ["son", "mus"]:
+		for f in DirAccess.get_files_at(sal + "/" + g):
+			if f.get_extension() in ["wav", "ogg"] and _entra(a, g + "/" + f.get_basename()):
+				_audio(g, f)
 	print("%d convertidos, %d sin cambios · %.1f s" % [hechos, iguales, (Time.get_ticks_msec() - t) / 1000.0])
 	quit()
 
@@ -88,6 +92,24 @@ func _textura(png: String, destino: String, lado: int, alfa: bool, sharp := fals
 	im.generate_mipmaps()
 	im.compress_from_channels(Image.COMPRESS_ASTC, Image.USED_CHANNELS_RGBA if alfa else Image.USED_CHANNELS_RGB, Image.COMPRESS_PROFILE_MAX_QUALITY if sharp else Image.COMPRESS_PROFILE_MAX_COMPRESSION)
 	_guarda(im, destino)
+
+
+## Efectos cortos en QOA (barato de leer); ambientes, fanfarrias y música en Ogg Vorbis.
+func _audio(g: String, f: String) -> void:
+	var o := "%s/%s/%s" % [sal, g, f]
+	var d := "res://arte/%s/%s.res" % [g, f.get_basename()]
+	var b := o.get_basename() + ".bucle"
+	var bucle := f.begins_with("amb_") or FileAccess.file_exists(b) and FileAccess.get_file_as_string(b) == "1"
+	if not _cambia([o], d, str(bucle)):
+		return
+	var r: AudioStream
+	if f.ends_with(".wav"):
+		r = AudioStreamWAV.load_from_file(o, {"compress/mode": 2})
+	else:
+		r = AudioStreamOggVorbis.load_from_file(o)
+		(r as AudioStreamOggVorbis).loop = bucle
+	assert(r != null, o)
+	assert(ResourceSaver.save(r, d) == OK, d)
 
 
 ## Láminas de interfaz: marcos sin pérdida, iconos en ASTC 4×4 y pinturas en 6×6.

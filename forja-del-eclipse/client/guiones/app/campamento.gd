@@ -57,6 +57,7 @@ func _ready() -> void:
 	_mira(0.0)
 	_pila()
 	Sonido.musica("campamento", 1.8)
+	Sonido.ambiente("campamento")
 	_levanta()
 
 

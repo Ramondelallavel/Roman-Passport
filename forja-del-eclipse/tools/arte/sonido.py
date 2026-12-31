@@ -53,6 +53,8 @@ def orquesta(bpm, *voces, cola=1.2, rt=1.6, mezcla=.25, gan=.6):
         midi(p, t + '/a.mid', bpm=bpm)
         x = toca_midi(t + '/a.mid', t + '/a.wav', gan)
     x = x[:, :n_(fin * 60 / bpm + cola)]
+    k = min(n_(cola * .6 + .1), x.shape[1])
+    x[:, -k:] *= np.linspace(1, 0, k) ** 1.5
     y = np.stack([eco(c, mezcla, rt, 6500, semilla=3 + i) for i, c in enumerate(x)])
     return y
 
@@ -620,6 +622,11 @@ def secreto(i):
     return orquesta(76, (8, 'd5:.25 g#5:.25 a5:.25 c#6:.25 e6:.25 g#6:1.6', .7), (14, 'd4:2.6', .5), (49, 'd3+a3+e4+g#4:3', .55), (52, 'e4+a4:2.4', .45, .6), (11, 'a4:.5 d5:.5 g#4:1.5', .5, .5), cola=1.7, rt=2.8, mezcla=.45)
 
 
+@fx(-21)
+def lugar(i):
+    return orquesta(92, (46, 'a3:.14 d4:.14 a4:.14 d5:.14 f5:1.6', .7), (73, 'd5:.5 a5:1.7', .5, .28), (49, 'd3+a3+f4:2.4', .5), cola=1.2, rt=2.4, mezcla=.42)
+
+
 @fx(-19)
 def mision(i):
     return orquesta(112, (46, 'd4:.17 a4:.17 d5:.17 f5:.17 a5:1.1', .85), (9, 'd6:.34 a6:1', .5, .34), (60, 'd4+a4:1.7', .6), (45, 'd3+a3:.34 d3+a3:.34 d3:.6', .7), cola=.9, rt=1.5, mezcla=.28)
@@ -856,25 +863,27 @@ def a_muertos(d):
 
 @amb(-34)
 def a_dragon(d):
-    return par(lambda: movil(ruido(d, 1.6), 70 + 50 * lento(d, .9), .8, 'bajo') * (.6 + .4 * lento(d, .6))) + par(lambda: granos(d, 260, 900, 6000, .0016) * .16) + salpica(d, 10, lambda: tono_(burbuja(), .5), (.2, .5), 1., .3) + salpica(d, 1, lambda: pasa(bramido(1.8, 80), None, 900), (.05, .08), 3.4, 2.5)
+    hervor = lambda: movil(ruido(d, .8), 420 + 260 * lento(d, .8), .9) * (.3 + .7 * lento(d, .5)) * .8
+    return par(lambda: movil(ruido(d, 1.6), 90 + 60 * lento(d, .9), .8, 'bajo') * (.6 + .4 * lento(d, .6))) * .6 + par(hervor) + par(lambda: granos(d, 420, 900, 6000, .0018) * .5) + viento(d, 380, 900, .9, .5, 2.2) * .35 + salpica(d, 10, lambda: tono_(burbuja(), .5), (.2, .5), 1., .3) + salpica(d, 1, lambda: pasa(bramido(1.8, 80), None, 900), (.05, .08), 3.4, 2.5)
 
 
 @amb(-34)
 def a_eclipse(d):
     t = t_(d)
     g = lambda: sum(onda(np.full(n_(d), round(h * d) / d)) * (.5 + .5 * np.sin(2 * np.pi * (k + 1) / d * t + u(0, 6))) for k, h in enumerate((55, 55.4, 82.4, 77.8, 110.3, 116.5)))
-    return par(g) * .22 + viento(d, 180, 520, 2., .7, 2.8, .2) * .5 + salpica(d, 9, susurro, (.03, .10), 3.4, 2.) + salpica(d, 4, lambda: modal(2.4, u(500, 1300) * CUENCO, [.9, .4, .2, .1], sube=.6), (.02, .05), 3.4, 1.4)
+    a = lambda: sum(onda(np.full(n_(d), round(h * d) / d)) * lento(d, 2.6) ** 2 for h in (440, 466.2, 659.3, 698.5, 880.6))
+    return par(g) * .14 + par(a) * .05 + viento(d, 320, 900, 2., .5, 2.8, .4) * .8 + salpica(d, 9, susurro, (.03, .10), 3.4, 2.) + salpica(d, 4, lambda: modal(2.4, u(500, 1300) * CUENCO, [.9, .4, .2, .1], sube=.6), (.02, .05), 3.4, 1.4)
 
 
 @amb(-36)
 def a_mazmorra(d):
-    return par(lambda: movil(ruido(d, 1.4), 130 + 60 * lento(d, 2), .8, 'bajo') * (.6 + .4 * lento(d, 1.4))) * .7 + viento(d, 200, 380, 3., .7, 2.4) * .25 + salpica(d, 11, gota, (.08, .3), 2.6, 1.2) + salpica(d, 2, lambda: tono_(modal(.5, u(900, 1500) * PLACA, .05, desafina=.04), .8), (.02, .05), 2.8, 1.6)
+    return par(lambda: movil(ruido(d, 1.4), 130 + 60 * lento(d, 2), .8, 'bajo') * (.6 + .4 * lento(d, 1.4))) * .3 + viento(d, 340, 760, 2.2, .5, 2.4, .25) * .7 + salpica(d, 13, gota, (.12, .4), 2.6, 1.2) + salpica(d, 2, lambda: tono_(modal(.5, u(900, 1500) * PLACA, .05, desafina=.04), .8), (.02, .05), 2.8, 1.6)
 
 
 @amb(-34)
 def a_campamento(d):
     f = par(lambda: movil(ruido(d, 1.1), 260 + 180 * lento(d, .18), .7, 'bajo') * (.4 + .6 * lento(d, .22)) * .7 + granos(d, 150, 1200, 7000, .0016) * .4)
-    return f + viento(d, 220, 480, .7, .8) * .25 + np.stack([grillos(d, 4200), grillos(d, 4500)]) * .05 + salpica(d, 1, buho, (.08, .12), 2.8, 1.3)
+    return f + par(lambda: granos(d, 260, 1500, 8000, .0014)) * .5 + viento(d, 340, 900, .8, .5) * .45 + np.stack([grillos(d, 4200), grillos(d, 4500)]) * .05 + salpica(d, 1, buho, (.08, .12), 2.8, 1.3)
 
 
 @amb(-31)
@@ -900,6 +909,22 @@ def bucle(f, d, cruce=2.):
 
 
 # ───────────────────────── fábrica ─────────────────────────
+def guarda(x, n, largo):
+    """Los cortos quedan en WAV (el juego los pasa a QOA); ambientes y fanfarrias, en Ogg Vorbis."""
+    w, o = f'{SAL}/{n}.wav', f'{SAL}/{n}.ogg'
+    for r in (w, o):
+        if os.path.exists(r):
+            os.remove(r)
+    escribe(x, w)
+    if largo:
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', w, '-c:a', 'libvorbis', '-q:a', '2.5', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', o], check=True)
+        os.remove(w)
+
+
+def ruta(n):
+    return next(f'{SAL}/{n}.{e}' for e in ('wav', 'ogg') if os.path.exists(f'{SAL}/{n}.{e}'))
+
+
 def hazlo(n):
     s = sum(ord(c) * (k + 3) for k, c in enumerate(n))
     if n in AMB:
@@ -910,13 +935,18 @@ def hazlo(n):
         m = np.abs(x).max()
         if m > .9:
             x = np.tanh(x / .9) * .9
-        escribe(x, f'{SAL}/{n}.wav')
+        guarda(x, n, True)
         return [n]
     f, v, nv = FX[n]
     l = []
     for i in range(v):
         siembra(s * 31 + i)
         x = f(i)
+        o = x
+        for k in (.12, .25, .45, .7, 1., 1.5):    # hasta que se oiga bien en el altavoz de un teléfono
+            if en_telefono(mono(x)) > -4:
+                break
+            x = presencia(o, k) if o.ndim == 1 else np.stack([presencia(c, k) for c in o])
         if x.ndim == 2:
             g = nivela(mono(x), nv)
             k = np.abs(g).max() / (np.abs(mono(x)).max() + 1e-9)
@@ -929,7 +959,7 @@ def hazlo(n):
         else:
             y = nivela(recorta(x), nv)
         r = n if i == 0 else f'{n}_{i + 1}'
-        escribe(y, f'{SAL}/{r}.wav')
+        guarda(y, r, y.shape[-1] > 2.4 * SR)
         l.append(r)
     return l
 
@@ -950,6 +980,6 @@ if __name__ == '__main__':
     else:
         r = [hazlo(n) for n in l]
     r = sum(r, [])
-    print(f'{len(r)} sonidos · {time.time() - t0:.0f} s · {sum(os.path.getsize(f"{SAL}/{x}.wav") for x in r) / 1e6:.1f} MB')
+    print(f'{len(r)} sonidos · {time.time() - t0:.0f} s · {sum(os.path.getsize(ruta(x)) for x in r) / 1e6:.1f} MB')
     if hoja:
-        subprocess.run([sys.executable, os.path.join(AQUI, 'espectros.py'), hoja] + [f'{SAL}/{x}.wav' for x in r])
+        subprocess.run([sys.executable, os.path.join(AQUI, 'espectros.py'), hoja] + [ruta(x) for x in r])

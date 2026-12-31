@@ -449,7 +449,7 @@ func _equipa(it: Dictionary, eq := "") -> void:
 	else:
 		r = await Ui.opera("equipar", {"h": int(h.id), "it": int(it.id), "eq": eq if eq != "" else Ficha.ranura_de(it, Sesion.equipo())})
 	if r != null:
-		Sonido.toca("puerta" if Datos.objetos[it.d].slot in Aspecto.PIEZAS else "tajo", .7)
+		Sonido.toca("equipa", .9)
 
 
 func _det_cosa(k: String) -> void:
@@ -579,7 +579,7 @@ func _pinta_equipo() -> void:
 	_pie.add_child(Ui.hueco())
 	var b := _bp("Mejor equipo", "oro", func() -> void:
 		if await Ui.opera("mejor_equipo", {"h": int(h.id)}) != null:
-			Sonido.toca("puerta"), "g:subir")
+			Sonido.toca("equipa"), "g:subir")
 	b.disabled = mej.is_empty()
 	_pie.add_child(b)
 	# derecha: lo puesto y las alternativas
