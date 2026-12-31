@@ -155,8 +155,8 @@ func _llevas(i: Dictionary) -> int:
 		return 0
 	# el servidor numera días y semanas desde 1970 con el cambio a las 04:00 UTC
 	var t := Sesion.ahora() - 4 * 3600.0
-	var per := int(floorf(t / 86400.0)) if i.get("period", "") == "dia" else int(floorf((t / 86400.0 + 3) / 7.0))
-	return int(x.n) if absi(int(x.p) - per) <= 0 or i.get("period", "") == "" else (int(x.n) if int(x.p) > per else 0)
+	var per := int(floorf(t / 86400.0)) if i.get("period", "") == "dia" else int(floorf((t / 86400.0 - 4) / 7.0))
+	return int(x.n) if i.get("period", "") == "" or int(x.p) == per else 0
 
 
 ## Motivo por el que no se puede comprar (o vacío).
@@ -331,7 +331,7 @@ func _cofres(d: VBoxContainer) -> void:
 	f.add_child(c)
 	var k: Dictionary = Datos.cofres.eclipse
 	c.add_child(Ui.t(k.name, 26, Datos.rareza_c(5).lerp(Color.WHITE, .3), Ui.titular, 1))
-	for t in ["De %d a %d objetos de rareza %s o mejor" % [int(k.n[0]), int(k.n[1]), Datos.rareza_n(int(k.minrar)).to_lower()], "%d materiales, oro y gemas para engarzar" % int(k.mats), "Entre %d y %d Gemas del Eclipse" % [int(k.gemas[0]), int(k.gemas[1])]]:
+	for t in ["De %d a %d objetos de rareza %s o mejor; al menos uno, %s" % [int(k.n[0]), int(k.n[1]), Datos.rareza_n(int(k.minrar) - 1).to_lower(), Datos.rareza_n(int(k.minrar)).to_lower()], "%d materiales, oro y gemas para engarzar" % int(k.mats), "Entre %d y %d Gemas del Eclipse" % [int(k.gemas[0]), int(k.gemas[1])]]:
 		var l := Ui.fil(8)
 		l.add_child(Ui.ico("g:estrella", 18, Ui.LILA))
 		l.add_child(Ui.parrafo(t, 17))
@@ -355,27 +355,3 @@ func _cofres(d: VBoxContainer) -> void:
 		b.add_child(q)
 	c.add_child(b)
 	c.add_child(Ui.parrafo("Las llaves salen de jefes de alta dificultad, tareas semanales y la tienda de gemas, gremio o temporada.", 15, Ui.TENUE))
-
-
-## Cofre en 3D girando despacio.
-class Arca extends Control:
-	var _t := 0.0
-
-	func _init() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-
-	func _process(d: float) -> void:
-		if is_visible_in_tree():
-			_t += d
-			queue_redraw()
-
-	func _draw() -> void:
-		var c := size / 2
-		var r := minf(size.x, size.y) * .42
-		draw_set_transform(c, _t * .12)
-		Ui.dibuja(self, "rayos", Rect2(-Vector2(r, r) * 1.35, Vector2(r, r) * 2.7), Color(.68, .42, 1, .5))
-		draw_set_transform(Vector2.ZERO)
-		Ui.dibuja(self, "brillo", Rect2(c - Vector2(r, r) * 1.2, Vector2(r, r) * 2.4), Color(.6, .35, 1, .55))
-		var y := sin(_t * 1.3) * 6
-		Ui.dibuja(self, "me_cofres", Rect2(c - Vector2(r, r) * .72 + Vector2(0, y), Vector2(r, r) * 1.44), Color.WHITE)

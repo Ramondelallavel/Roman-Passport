@@ -259,6 +259,14 @@ func (r *Reparto) daXP(l *Libro, v float64) {
 	}
 }
 
+// hallazgoXP es la experiencia (en bajas) por descubrir un lugar; el campamento de llegada no cuenta como hallazgo.
+func hallazgoXP(id string) float64 {
+	if strings.HasSuffix(id, ":0") {
+		return 0
+	}
+	return 6
+}
+
 func (r *Reparto) kXP(l *Libro, lvl int, mul float64) { r.daXP(l, rpg.KillXP(r.J.C, lvl, l.Lvl, mul)) }
 
 // nivelBotin evita que el botín quede muy por encima de lo que el héroe puede usar.
@@ -506,13 +514,13 @@ func (r *Reparto) nota(n *sim.Note, suc map[string]int) {
 		if l.F.Mem["v:"+n.ID] == 0 {
 			l.recuerda("v:"+n.ID, 1)
 			l.hecho(Hecho{T: "visit", ID: n.ID, N: 1, Reg: r.P.Ref})
-			r.kXP(l, r.lvlRegion(l), 6)
+			r.kXP(l, r.lvlRegion(l), hallazgoXP(n.ID))
 		}
 	case "hoguera":
 		if l.F.Mem["h:"+n.ID] == 0 {
 			l.recuerda("h:"+n.ID, 1)
 			suma64(&l.L.St, "hogueras", 1)
-			r.kXP(l, r.lvlRegion(l), 6)
+			r.kXP(l, r.lvlRegion(l), hallazgoXP(n.ID))
 		}
 	case "reanimar":
 		l.hecho(Hecho{T: "stat", ID: "reanimar", N: 1})

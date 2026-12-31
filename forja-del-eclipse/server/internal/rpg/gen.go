@@ -651,12 +651,12 @@ func (g *Gen) Chest(rng *rand.Rand, kind string, lvl int, reg string, c *content
 	out.Gold = rnd(rng, KillGold(lvl)*ch.Gold*(0.8+0.4*rng.Float64())*(1+goldPct/100))
 	n := ch.N[0] + rng.Intn(ch.N[1]-ch.N[0]+1)
 	for i := 0; i < n; i++ {
-		mr := 0
+		mr := max(0, ch.MinRar-1) // el primero cumple la rareza prometida y los demás quedan, como poco, un grado por debajo
 		if i == 0 {
 			mr = ch.MinRar
-			if lvl < g.ct.Eco.Loot.MinLvl[min(6, mr)] {
-				mr = max(0, mr-1)
-			}
+		}
+		for mr > 0 && lvl < g.ct.Eco.Loot.MinLvl[min(6, mr)] {
+			mr--
 		}
 		rar := g.RollRarity(rng, lvl, ch.MF+mf, mr)
 		if pt != nil && ch.MF >= 200 {

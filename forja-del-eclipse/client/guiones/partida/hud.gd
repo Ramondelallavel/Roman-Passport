@@ -26,6 +26,7 @@ var _dones := Dones.new()
 var _suelo := Caido.new()
 var _hall := Trofeo.new()
 var _red := Corte.new()
+var lec := Lecciones.new()
 
 var _gp := {}                            ## compañeros según el servidor: cuenta → [apodo, clase, nivel, punto, vida, estado]
 var _dano := 0.0
@@ -56,6 +57,8 @@ func _init() -> void:
 	_menu.h = self
 	_raiz.add_child(_menu)
 	_raiz.add_child(mando)
+	lec.hud = self
+	_raiz.add_child(lec)
 	for p in [_cartel, _suelo, _dones, _hall, _red]:
 		p.h = self
 		_raiz.add_child(p)
@@ -1296,7 +1299,7 @@ class Trofeo extends Pieza:
 		var y := c.y + 76.0
 		var d: Dictionary = Datos.objetos.get(_it.d, {})
 		Ui.escribe(self, Ui.titular, Vector2(c.x, y), d.get("name", ""), 28, Color(col.lightened(.25), a), 1, 9)
-		Ui.escribe(self, Ui.gorda, Vector2(c.x, y + 24), "OBJETO " + Datos.rareza_n(r).to_upper(), 16, Color(1, .95, .85, a), 1, 5)
+		Ui.escribe(self, Ui.gorda, Vector2(c.x, y + 24), "RAREZA " + Datos.rareza_n(r).to_upper(), 16, Color(1, .95, .85, a), 1, 5)
 
 
 ## Se ha perdido la conexión.

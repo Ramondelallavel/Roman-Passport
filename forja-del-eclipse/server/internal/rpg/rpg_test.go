@@ -105,6 +105,17 @@ func TestBotin(t *testing.T) {
 		if d.Empty() {
 			t.Fatal("cofre vacío", k)
 		}
+		for j := 0; j < 400; j++ {
+			mej := 0
+			for _, it := range g.Chest(rng, k, 50, "congelado", c, 20, 0, pt).Items {
+				if mej = max(mej, it.Rar); it.Rar < ct.Eco.Chests[k].MinRar-1 {
+					t.Fatalf("cofre %s: objeto de rareza %d con mínimo %d", k, it.Rar, ct.Eco.Chests[k].MinRar)
+				}
+			}
+			if mej < ct.Eco.Chests[k].MinRar {
+				t.Fatalf("cofre %s: el mejor es de rareza %d y promete %d", k, mej, ct.Eco.Chests[k].MinRar)
+			}
+		}
 	}
 }
 

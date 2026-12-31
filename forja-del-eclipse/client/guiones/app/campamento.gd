@@ -71,11 +71,13 @@ func _pila() -> void:
 	if not is_inside_tree():
 		return
 	var tapa := false
+	var algo := false
 	for x in Ui.pantallas.get_children():
-		if x is Pantalla and x.opaca and x.visible and not x.is_queued_for_deletion():
-			tapa = true
+		if x is Pantalla and x.visible and not x.is_queued_for_deletion():
+			algo = true
+			tapa = tapa or x.opaca
 	get_viewport().disable_3d = tapa
-	plaza.visible = not tapa
+	plaza.visible = not algo
 
 
 # ───────────────────────── escenario ─────────────────────────

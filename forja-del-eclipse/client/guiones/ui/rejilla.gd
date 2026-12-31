@@ -126,7 +126,7 @@ func _draw() -> void:
 			var r: int = L[i].get("r", -1)
 			if r >= 0:
 				var c := Datos.rareza_c(r)
-				c.a = .55 if r > 0 else .28
+				c.a = (.55 if r > 0 else .28) * (.3 if L[i].get("off", false) else 1.0)
 				Ui.dibuja(self, "ranura_luz", q, c)
 	for i in range(ini, mini(fin, L.size())):
 		var x: Dictionary = L[i]

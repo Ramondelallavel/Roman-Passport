@@ -89,7 +89,7 @@ func _pinta() -> void:
 			e.w = false
 			e.k = false
 			e.e = false
-			return e), l.size())
+			return e), maxi(0, 12 - l.size()))
 		r.toca.connect(func(i: int) -> void: _objeto(l[i], h))
 		d.add_child(r)
 	d.add_child(Ui.t("Hazañas", 19, Ui.ORO, Ui.titular))

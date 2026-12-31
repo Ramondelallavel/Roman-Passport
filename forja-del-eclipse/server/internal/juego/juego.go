@@ -156,6 +156,7 @@ type Ganado struct {
 	It  []int64          `json:"it,omitempty"`
 	Otr []string         `json:"otr,omitempty"` // títulos, auras, ampliaciones
 	Cor int              `json:"cor,omitempty"` // objetos enviados al correo por falta de sitio
+	Cof string           `json:"cof,omitempty"` // el mejor cofre abierto, para enseñarlo
 }
 
 // Sinc es la respuesta de toda operación: solo lo que ha cambiado, con su valor nuevo. Los cambios pueden llegar

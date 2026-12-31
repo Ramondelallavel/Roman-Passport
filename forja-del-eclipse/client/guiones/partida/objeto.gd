@@ -45,8 +45,8 @@ static func material(m: Modelo) -> ShaderMaterial:
 	return _mats[m.color]
 
 
-static func pieza(nom: String) -> MeshInstance3D:
-	var m := Arte.modelo("mundo/comun")
+static func pieza(nom: String, grupo := "mundo/comun") -> MeshInstance3D:
+	var m := Arte.modelo(grupo)
 	var mi := MeshInstance3D.new()
 	if m == null or not m.mallas.has(nom):
 		return mi

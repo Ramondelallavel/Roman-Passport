@@ -5,8 +5,8 @@ from fabrica_base import guarda
 
 USA = ('piezas', 'bestias', 'follaje')
 AQUI = os.path.dirname(os.path.abspath(__file__))
-MODULOS = [m for m in ('mundo', 'mundo_b') if os.path.exists(f'{AQUI}/{m}.py')]
-TEX = {'comun': 2048}
+MODULOS = [m for m in ('mundo', 'mundo_b', 'arcas') if os.path.exists(f'{AQUI}/{m}.py')]
+TEX = {'comun': 2048, 'arcas': 2048}
 
 
 def _busca(n):

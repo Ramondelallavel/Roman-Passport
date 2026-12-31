@@ -61,11 +61,10 @@ func _ganado(g: Dictionary) -> void:
 	if int(g.get("cor", 0)) > 0:
 		Ui.aviso("Tu bolsa está llena: %d objetos te esperan en el correo" % int(g.cor), "aviso", "me_correo", 5.0)
 	if l.is_empty():
-		Hallazgo.cofre = ""
 		return
-	if Hallazgo.cofre != "" or not Sesion._l(g, "it").is_empty() or l.size() > 4:
-		var t: String = Datos.cofres.get(Hallazgo.cofre, {}).get("name", "¡Recompensa!") if Hallazgo.cofre != "" else "¡Recompensa!"
-		Hallazgo.premios(t, l)
+	var cofre: String = g.get("cof", "")
+	if cofre != "" or not Sesion._l(g, "it").is_empty() or l.size() > 4:
+		Hallazgo.premios(Datos.cofres.get(cofre, {}).get("name", "¡Recompensa!"), l, "", cofre)
 	else:
 		cosas(l)
 

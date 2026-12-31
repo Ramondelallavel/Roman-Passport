@@ -10,7 +10,6 @@ const SONIDO := ["cae", "cae", "cae_rara", "cae_epica", "cae_legen", "cae_mitica
 
 static var _cola: Array = []
 static var _act: Hallazgo = null
-static var cofre := ""             ## modelo del próximo cofre que se abra (lo fija la pantalla que lo pide)
 
 var q := {}
 var _t := 0.0
@@ -29,14 +28,14 @@ var _chispas: Array = []
 var _flash := 0.0
 var _pide := false
 var _suelta := false               ## no captura el dedo (en plena partida)
+var _carga := false                ## el cofre aún se está cargando: el tiempo no corre
 
 
 ## Ventana de recompensas. `l`: entradas de Rejilla con «txt».
-static func premios(titulo: String, l: Array, sub := "") -> void:
+static func premios(titulo: String, l: Array, sub := "", cofre := "") -> void:
 	if l.is_empty():
 		return
 	_pon({"k": "premios", "t": titulo, "sub": sub, "l": l, "cofre": cofre})
-	cofre = ""
 
 
 static func ancestral(def: String, serie: int, clase := "", nick := "", suelta := false) -> void:
@@ -76,8 +75,13 @@ func _ready() -> void:
 		_mejor = maxi(_mejor, int(x.get("r", 0)))
 	if q.cofre != "":
 		_t0 = 1.55
-		_pon_cofre(q.cofre)
-		Sonido.toca("pica", .5, .8)
+		_carga = true
+		var yo: WeakRef = weakref(self)
+		Arca.prepara(func() -> void:
+			if yo.get_ref() and is_inside_tree():
+				_carga = false
+				_pon_cofre(q.cofre)
+				Sonido.toca("pica", .5, .8))
 	else:
 		Sonido.toca("hallazgo", .8)
 	_boton = Ui.b("Recoger", "oro", _cierra, 21)
@@ -156,9 +160,9 @@ func _pon_cofre(k: String) -> void:
 	c.look_at_from_position(Vector3(0, 1.75, 3.7), Vector3(0, .42, 0))
 	_caja = Node3D.new()
 	_vp.add_child(_caja)
-	var nom := "cofre_" + (k if Objeto.COLOR_COFRE.has(k) else "madera")
-	_caja.add_child(Objeto.pieza(nom))
-	_tapa = Objeto.pieza(nom + "_tapa")
+	var nom := "arca_" + (k if Objeto.COLOR_COFRE.has(k) else "madera")
+	_caja.add_child(Objeto.pieza(nom, "mundo/arcas"))
+	_tapa = Objeto.pieza(nom + "_tapa", "mundo/arcas")
 	_caja.add_child(_tapa)
 	_caja.rotation.y = -.42
 
@@ -202,6 +206,8 @@ func _pon_arma() -> void:
 
 # ───────────────────────── tiempo ─────────────────────────
 func _process(d: float) -> void:
+	if _carga:
+		return
 	_t += d
 	_flash = maxf(0.0, _flash - d * 2.4)
 	for x in _chispas:
@@ -392,7 +398,7 @@ func _dibuja_foco(x: Dictionary, _clase: String) -> void:
 	var t: Color = x.get("t", Color.WHITE)
 	Ui.dibuja(self, x.ic, Rect2(c - Vector2(l, l) / 2, Vector2(l, l)), Color(t.r, t.g, t.b, a))
 	Ui.escribe(self, Ui.titular, Vector2(c.x, c.y + 140), x.get("nom", ""), Ui.tam(36), Color(col.lightened(.25), a), 1, 9)
-	Ui.escribe(self, Ui.gorda, Vector2(c.x, c.y + 170), "OBJETO " + Datos.rareza_n(r).to_upper(), Ui.tam(19), Color(1, .95, .85, a), 1, 5)
+	Ui.escribe(self, Ui.gorda, Vector2(c.x, c.y + 170), "RAREZA " + Datos.rareza_n(r).to_upper(), Ui.tam(19), Color(1, .95, .85, a), 1, 5)
 
 
 func _dibuja_ancestral() -> void:

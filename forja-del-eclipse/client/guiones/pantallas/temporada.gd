@@ -117,7 +117,7 @@ func _pinta(centra: bool) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	if is_instance_valid(_des):
-		_des.scroll_horizontal = pos if not centra else maxi(0, (niv - (1 if n == 0 else n)) * 138 - 300)
+		_des.scroll_horizontal = pos if not centra else maxi(0, (niv - (1 if n == 0 else n)) * 158 - 300)
 
 
 func _cobra(i: int) -> void:
@@ -137,7 +137,8 @@ class Peldano extends BaseButton:
 		i = k
 		e = 2 if ya else 1 if k < niv else 0
 		l = Premio.lista(r)
-		custom_minimum_size = Vector2(130, 232)
+		custom_minimum_size = Vector2(150, 240)
+		size_flags_vertical = Control.SIZE_EXPAND_FILL
 		focus_mode = Control.FOCUS_NONE
 		mouse_filter = Control.MOUSE_FILTER_PASS
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -168,17 +169,20 @@ class Peldano extends BaseButton:
 			Ui.dibuja(self, "brillo", Rect2(q.get_center() - Vector2(80, 90), Vector2(160, 160)), Color(1, .8, .4, .35))
 		var os := Color(.5, .5, .55) if e == 2 else Color.WHITE if e == 1 else Color(.82, .82, .86)
 		var n := mini(3, l.size())
-		var w := 74.0 if n == 1 else 50.0 if n == 2 else 40.0
-		var y := q.position.y + (22 if n == 1 else 14)
+		var w := 92.0 if n == 1 else 62.0 if n == 2 else 54.0
+		var alto := w if n < 3 else w * 2 + 6
+		var y := q.position.y + (q.size.y - 34 - alto) / 2
 		for j in n:
 			var x: Dictionary = l[j]
-			var p := Vector2(size.x / 2 - w / 2, y + j * (w + 4)) if n == 1 else Vector2(size.x / 2 - w / 2 + (0 if n == 1 else (-w / 2 - 2 if j == 0 else w / 2 + 2) if j < 2 else 0), y + (0 if j < 2 else w + 4))
+			var fila := j / 2
+			var cols := 1 if n == 1 or (n == 3 and fila == 1) else 2
+			var p := Vector2(size.x / 2 - (w / 2 if cols == 1 else w + 3 - (j % 2) * (w + 6)), y + fila * (w + 6))
 			var r := Rect2(p, Vector2(w, w))
 			if int(x.get("r", -1)) > 0:
 				Ui.dibuja(self, "brillo", r.grow(w * .25), Color(Datos.rareza_c(int(x.r)), .4))
 			Ui.dibuja(self, x.ic, r, (x.get("t", Color.WHITE) as Color) * os)
 			if str(x.get("n", "")) != "":
-				Ui.escribe(self, Ui.gorda, r.position + Vector2(w - 2, w), str(x.n), 17 if n == 1 else 14, Color.WHITE, 2, 4)
+				Ui.escribe(self, Ui.gorda, r.position + Vector2(w - 2, w), str(x.n), 19 if n == 1 else 15, Color.WHITE, 2, 4)
 		var s: String = ["", "¡Cobrar!", "Cobrado"][e]
 		if s != "":
 			Ui.escribe(self, Ui.gorda, Vector2(size.x / 2, size.y - 14), s, 16, Ui.BIEN if e == 1 else Ui.TENUE, 1, 4)

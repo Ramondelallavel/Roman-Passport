@@ -58,6 +58,7 @@ func _ready() -> void:
 	_raiz.resized.connect(_coloca)
 	Ui.cambia_pila.connect(_coloca)
 	Sesion.cambia.connect(func(_q: Dictionary) -> void: _sucio = true)
+	_consejos()
 	Grupo.cambia.connect(func() -> void: _sucio = true)
 	Charla.nueva.connect(func(_k: String, _l: Dictionary) -> void: _tira.pon())
 	Charla.cambia.connect(_tira.pon)
@@ -100,6 +101,31 @@ func _bajo_pon() -> void:
 	_bajo.custom_minimum_size.x = an
 	_bajo.reset_size()
 	_bajo.position = Vector2((x0 + x1) / 2 - an / 2, s.y - Ui.borde.w - 10 - _bajo.size.y)
+
+
+## La primera visita al campamento y, más adelante, un recordatorio para no perder la cuenta con el teléfono.
+func _consejos() -> void:
+	await get_tree().create_timer(1.6).timeout
+	if not is_inside_tree() or Ui.tapado() or Hallazgo.ocupado():
+		return
+	var nv := int(Sesion.heroe().get("lvl", 1))
+	if nv < Lecciones.VETERANO and not Lecciones.vista("campamento"):
+		Lecciones.apunta("campamento")
+		await Ui.pregunta("Tu campamento", "Aquí descansas entre viajes. Habla con quien tiene encargos, mejora tu equipo en la forja y toca a tu héroe para vestirlo.\n\nCuando quieras volver al mundo, pulsa [b]Aventura[/b].", ["Entendido"], ["oro"])
+		return
+	for x: Array in [[30, "cuenta3"], [15, "cuenta2"], [5, "cuenta"]]:
+		if nv < int(x[0]) or Lecciones.vista(x[1]):
+			continue
+		var r := await Red.llama("cuenta")
+		if not r.ok or not is_inside_tree() or Ui.tapado():
+			return
+		for k in ["cuenta", "cuenta2", "cuenta3"].slice(0, 3 if x[0] == 30 else 2 if x[0] == 15 else 1):
+			Lecciones.apunta(k)
+		if r.r.get("email", "") != "" or r.r.get("cod", false):
+			return
+		if await Ui.pregunta("Protege tu progreso", "Tu cuenta vive en este teléfono. Si lo pierdes o lo cambias, solo podrás recuperarla con un [b]correo vinculado[/b] o con tu [b]código de recuperación[/b].", ["Protegerla ahora", "Más tarde"], ["oro", "gris"]) == 0:
+			Ui.abre("ajustes", {"ver": "cuenta"})
+		return
 
 
 func _process(d: float) -> void:
@@ -189,7 +215,6 @@ func _carta_mision(h: Dictionary) -> void:
 	if lista:
 		c.add_child(Ui.t("¡Completada! Recoge tu recompensa", 16, Ui.BIEN))
 		f.add_child(_centrado(Ui.b("Cobrar", "verde", func() -> void:
-			Hallazgo.cofre = ""
 			var r: Variant = await Ui.opera("mision_cobra", {"h": h.id, "id": q.id})
 			if r != null:
 				Sonido.toca("mision"), 19)))

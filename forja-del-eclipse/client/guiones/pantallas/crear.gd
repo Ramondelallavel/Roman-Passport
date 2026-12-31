@@ -59,7 +59,8 @@ func _clases() -> void:
 	d.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	f.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	c.add_child(d)
-	for k: String in Datos.lista_clases:
+	for q: Dictionary in Datos.lista_clases:
+		var k: String = q.id
 		var x := Carta.new()
 		x.clase = k
 		x.cerrada = not abierta(k)

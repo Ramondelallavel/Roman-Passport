@@ -136,5 +136,8 @@ func (t *Tx) cofre(ch *rpg.Char, kind string, lvl int, reg string, mf float64, q
 	if ch != nil {
 		cl = t.J.C.Classes[ch.Class]
 	}
+	if g := t.gan(); g.Cof == "" || t.J.C.Chests[kind].MF > t.J.C.Chests[g.Cof].MF {
+		g.Cof = kind
+	}
 	return t.da(t.J.G.Chest(t.Rng, kind, min(lvl, rpg.MaxILvl), reg, cl, mf, 0, &t.D.Pie), que)
 }

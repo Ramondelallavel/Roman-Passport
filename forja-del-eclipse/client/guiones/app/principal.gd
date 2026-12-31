@@ -104,7 +104,6 @@ func juega(e: Dictionary) -> void:
 		if part.run == e.run:
 			return
 		_quita_partida()
-	Hallazgo.cofre = ""
 	Novedades.cola_modo = ""
 	Viaje.luego = null
 	_quita_camp()

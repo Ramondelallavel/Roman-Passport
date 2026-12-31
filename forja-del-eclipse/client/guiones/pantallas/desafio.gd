@@ -180,9 +180,9 @@ func _pinta() -> void:
 				var p := Ui.col(2)
 				p.add_child(Ui.t("Eclipse de esta semana", 16, Ui.LILA, Ui.titular))
 				for k in af:
-					for a: Dictionary in Datos.eclipse:
-						if a.id == k:
-							p.add_child(Ui.rico("[b][color=#%s]%s.[/color][/b] %s" % [Color(a.color).lerp(Color.WHITE, .3).to_html(false), a.name, a.desc], 15))
+					var a: Dictionary = Datos.eclipse.get(k, {})
+					if not a.is_empty():
+						p.add_child(Ui.rico("[b][color=#%s]%s.[/color][/b] %s" % [Color(a.color).lerp(Color.WHITE, .3).to_html(false), a.name, a.desc], 15))
 				l.add_child(Ui.panel("Hundido", p))
 	var fi := Ui.fil(8)
 	fi.add_child(_dato("Nivel del enemigo" if _t != "mazmorra" else "Nivel", str(suyo) if _t != "mundial" else str(nv), Ui.BIEN if mio >= suyo else Ui.ORO if mio >= suyo - 3 else Ui.MAL))

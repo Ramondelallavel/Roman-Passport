@@ -86,27 +86,41 @@ func criatura(ruta: String, alto_ := 2.0, tinte := Color(1, 1, 1, 0)) -> void:
 	_ancho = 0.0
 	var f := _figura()
 	f.lista.connect(func() -> void:
-		if f == fig:
+		await get_tree().process_frame   # con la animación ya aplicada
+		await get_tree().process_frame
+		if is_instance_valid(f) and f == fig:
 			_ancho = _envergadura(f), CONNECT_ONE_SHOT)
 	f.criatura(ruta, alto_, tinte)
 
 
-## Lo que mide en horizontal, sumando todas sus mallas.
+## Lo que mide en horizontal con la postura que tiene ahora: por los huesos si los hay; si no, por las mallas.
 func _envergadura(f: Figura) -> float:
 	var caja := AABB()
 	var hay := false
+	for e: Skeleton3D in f.find_children("*", "Skeleton3D", true, false):
+		var t := _hasta(e, f)
+		for i in e.get_bone_count():
+			var p := t * e.get_bone_global_pose(i).origin
+			caja = caja.expand(p) if hay else AABB(p, Vector3.ZERO)
+			hay = true
+	if hay:
+		return maxf(caja.size.x, caja.size.z) * 1.12 + .12
 	for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
 		if m.mesh == null:
 			continue
-		var t := m.transform
-		var n := m.get_parent()
-		while n != f and n is Node3D:
-			t = (n as Node3D).transform * t
-			n = n.get_parent()
-		var b := t * m.get_aabb()
+		var b := _hasta(m, f) * m.get_aabb()
 		caja = caja.merge(b) if hay else b
 		hay = true
 	return maxf(caja.size.x, caja.size.z) if hay else 0.0
+
+
+static func _hasta(n: Node3D, f: Node3D) -> Transform3D:
+	var t := n.transform
+	var p := n.get_parent()
+	while p != f and p is Node3D:
+		t = (p as Node3D).transform * t
+		p = p.get_parent()
+	return t
 
 
 func accion(n: String) -> void:

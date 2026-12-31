@@ -753,7 +753,7 @@ def botas(m, a, mt, borde, alto=1.35, estilo='cuero', malla='botas', vuelta=True
         q = m.parte(borde, malla=malla, piel='cuerpo', sim=True)
         q.cuerpo(.0145 * e, .008).plano((0, y + .011 * e, 0), (.1, 1, 0), op='&').plano((0, y - .011 * e, 0), (-.1, -1, 0), op='&')
     if pelo is not None:
-        mechones(m, a, pelo, [(c0 - v3(0, .01, 0) * e, v3(r0 + .022 * e, .035 * e, r0 + .022 * e))], 26, .075 * e, malla, 'calf_l', True, (0, -1, 0))
+        mechones(m, a, pelo, [(c0 - v3(0, .01, 0) * e, v3(r0 + .022 * e, .035 * e, r0 + .022 * e))], 26, .075 * e, malla, 'calf_l', True, (0, -1, 0)).plano((.006 * e, 0, 0), (-1, 0, 0), op='&')  # que no se funda con la otra pierna
     return p
 
 

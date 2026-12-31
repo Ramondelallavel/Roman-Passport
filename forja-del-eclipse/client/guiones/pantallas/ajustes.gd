@@ -163,7 +163,7 @@ func _juego() -> void:
 	f.add_child(h)
 	var r := _linea("Consejos de la guía", "Vuelve a enseñar las explicaciones de los primeros pasos.")
 	r.add_child(_a_la_derecha(Ui.b("Repetir", "gris", func() -> void:
-		Config.pon("tutorial", {})
+		await Lecciones.olvida()
 		Ui.aviso("La guía volverá a aparecer", "bueno"), 17)))
 
 

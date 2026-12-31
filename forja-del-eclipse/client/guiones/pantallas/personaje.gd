@@ -125,7 +125,7 @@ func _pinta() -> void:
 func _renglon(q: Dictionary, h: Dictionary) -> Control:
 	var e := Progreso.estado(q, h)
 	var f := Ui.fil(10)
-	f.add_child(Ui.ico({"lista": "g:ok", "libre": "aviso_n", "activa": "g:mision"}[e], 28, {"lista": Ui.BIEN, "libre": Color.WHITE, "activa": Ui.SUAVE}[e]))
+	f.add_child(Ui.ico({"lista": "g:ok", "libre": "marca_mision", "activa": "g:mision"}[e], 28, {"lista": Ui.BIEN, "libre": Color.WHITE, "activa": Ui.SUAVE}[e]))
 	var c := Ui.col(-3)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	c.add_child(Ui.t(q.name, 18, Ui.ORO if q.type == "principal" else Ui.TXT, Ui.gorda))

@@ -980,6 +980,8 @@ func _ev_c(a: Array, _v: bool) -> void:
 func _ev_t(a: Array, viejo: bool) -> void:
 	if not viejo or float(a[12]) > 1.2:
 		vue.aviso(a, viejo)
+	if not viejo and int(a[14]) != equipo and pos_heroe().distance_to(Vector2(a[2], a[3])) < maxf(float(a[5]), float(a[8])) + 1.0:
+		hud.lec.peligro()
 
 
 func _ev_Tq(a: Array, _v: bool) -> void:

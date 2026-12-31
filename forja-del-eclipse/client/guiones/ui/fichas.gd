@@ -35,7 +35,7 @@ static func _titulo(k: String) -> Array:   ## [nombre, bajo el nombre, color, te
 		return [Ui.nombre_de(k), "Gema", Color(g.color).lerp(Color.WHITE, .3), "[b]%s[/b] engastada en un hueco de tu equipo." % Ficha.linea(g.stat, float(g.v[q])), "Jefes, cofres y vetas. Tres iguales se funden en una mejor."]
 	if k.begins_with("cofre:"):
 		var c: Dictionary = Datos.cofres[k.get_slice(":", 1)]
-		var t := "%s objetos%s, oro y %d materiales." % ["%d" % int(c.n[0]) if int(c.n[0]) == int(c.n[1]) else "De %d a %d" % [int(c.n[0]), int(c.n[1])], " de rareza %s o mejor" % Datos.rareza_n(int(c.minrar)).to_lower() if c.has("minrar") else "", int(c.mats)]
+		var t := "%s objetos%s, oro y %d materiales." % ["%d" % int(c.n[0]) if int(c.n[0]) == int(c.n[1]) else "De %d a %d" % [int(c.n[0]), int(c.n[1])], " de rareza %s o mejor (uno, al menos, %s)" % [Datos.rareza_n(int(c.minrar) - 1).to_lower(), Datos.rareza_n(int(c.minrar)).to_lower()] if c.has("minrar") else "", int(c.mats)]
 		if c.has("gemas"):
 			t += " Entre %d y %d Gemas del Eclipse." % [int(c.gemas[0]), int(c.gemas[1])]
 		if c.has("uniq"):
