@@ -856,7 +856,7 @@ def farol(r):
     if r == 7:
         b.prisma(luna(.07), (0, .25, 0), .010, bisel=.5)
     c = q.cl
-    m.parte(mat('espectro' if r > 3 else 'cristal', c, emite=.85, cluz=c, frec=2)).prisma(EMBLEMAS['llama'](.085), (0, -.015, 0), .045, bisel=.9)
+    m.parte(mat('espectro', c, emite=.85, cluz=c, rel=.3)).prisma(EMBLEMAS['llama'](.085), (0, -.015, 0), .045, bisel=.9)
     return m
 
 
@@ -881,7 +881,7 @@ def anillo(r, b2=False):
     m = nuevo('anillo', .25, r)
     q = m.pal
     c = GEM[(r + 4 * b2) % 8]
-    g = mat('cristal', c, emite=.4, cluz=c, frec=3)
+    g = mat('liso', c, emite=.4, cluz=c, rug=.12, sucio=0)
     b = m.parte(q.bo, k=.006)
     b.toro((0, 0, 0), .060, .010, (0, 0, 1), fy=1.25)
     if b2:

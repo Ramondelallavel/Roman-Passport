@@ -176,6 +176,22 @@ class Parte:
         return self._f('plano', base_y(n), p, (0,), **o)
 
 
+def simplifica(V, T, q, u=1.):
+    """Dos pasadas: la primera recoloca los vértices en las aristas; la segunda reparte los triángulos por error."""
+    import fast_simplification as fs
+    import meshoptimizer as mo
+    n = max(6 * q, 9000)
+    if len(T) > n:  # el umbral de esta librería es absoluto: se trabaja a tamaño humano
+        V, T = fs.simplify((V * u).astype(np.float32), T.astype(np.int32), target_count=n, agg=5)
+        V = V / np.float32(u)
+    V, T = V.astype(np.float32), T.astype(np.uint32)
+    if len(T) > q:
+        d = np.zeros(T.size, np.uint32)
+        k = mo.simplify(d, T.ravel(), V, T.size, len(V), 12, q * 3, 1e9, 16)
+        T = d[:k].reshape(-1, 3)
+    return V, T
+
+
 class Modelo:
     def __init__(self, nombre, rig=None, cuerpo=None, L=1.8, semilla=1):
         self.nombre, self.L, self.c = nombre, L, cuerpo
@@ -317,7 +333,6 @@ class Modelo:
     # ───────── construcción ─────────
     def construye(self, tris=4000, tex=512, paso=None, mallas=None, detalle=1.0, densidad=None):
         """Genera las mallas, el atlas y las texturas."""
-        import fast_simplification as fs
         import xatlas
         from skimage.measure import marching_cubes
         E = self.campo()
@@ -329,7 +344,7 @@ class Modelo:
         for g in nombres:
             Eg = E if len(grupos) == 1 else self._sub(E, grupos[g])
             lo, hi = self._limites(Eg, grupos[g])
-            h = paso or max((hi - lo).max() / 210, .0036 * self.L * detalle ** -1 * .75)
+            h = paso or max((hi - lo).max() / getattr(self, 'fino', 210), .0036 * self.L * detalle ** -1 * .75)
             n = np.ceil((hi - lo) / h).astype(np.int64) + 1
             F = nu.llena(Eg, lo, h, n)
             V, T, _, _ = marching_cubes(F, 0, spacing=(h,) * 3)
@@ -343,7 +358,7 @@ class Modelo:
             q = tris if isinstance(tris, int) else tris.get(g, 1000)
             q = int(q * a / tot) if isinstance(tris, int) else q
             if len(T) > q:
-                V, T = fs.simplify(V, T.astype(np.int32), target_count=max(60, q), agg=5)
+                V, T = simplifica(V, T, max(60, q), 1.8 / self.L)
             V, T = self._limpia(V, T.astype(np.int64))
             if self.c is not None and self.oculta_en_cuerpo:
                 V, T = self._sin_interior(V, T)

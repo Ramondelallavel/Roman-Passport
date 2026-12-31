@@ -223,13 +223,14 @@ def alas(m, a, mt, borde, env=1.5, estilo='membrana', y=None, z=None, malla='cue
             w[q, idx['ala_2_' + l]] = (s2 * (1 - s3))[q]
             w[q, idx['ala_3_' + l]] = (s2 * s3)[q]
         return w
-    R = rot(y=-5)
+    R = rot(y=11)
+    m.fino = 400
     if estilo == 'membrana':
         F = np.array([(0, .03), (.36, .32), (1.0, .14), (.77, -.04), (.80, -.38 * caida), (.56, -.24), (.48, -.62 * caida), (.28, -.38), (.10, -.55 * caida), (0, -.28)])
         if roto:
             F = np.insert(F, 6, [(.60, -.42), (.575, -.30), (.52, -.44)], 0)
         p = m.parte(mt, piel=piel, sim=True, k=.004, malla=malla)
-        p.prisma(poli(*F) * E, o, .006 * e, R)
+        p.prisma(poli(*F) * E, o, .0085 * e, R)
         q = m.parte(borde, piel=piel, sim=True, k=.012 * e, malla=malla)
         W = lambda x, y_: o + R @ (v3(x, y_, 0) * E)
         q.caps(W(0, .02), W(.36, .32), .032 * e, .026 * e).tubo(W(.36, .32), W(.70, .36), W(1.0, .14), .022 * e, .005 * e)
@@ -241,7 +242,7 @@ def alas(m, a, mt, borde, env=1.5, estilo='membrana', y=None, z=None, malla='cue
         q = m.parte(borde, piel=piel, sim=True, k=.02 * e, malla=malla)
         W = lambda x, y_, zz=0.: o + R @ (v3(x, y_, zz) * E)
         q.caps(W(0, 0), W(.36, .32), .036 * e, .030 * e).tubo(W(.36, .32), W(.60, .37), W(.78, .27), .028 * e, .012 * e)
-        filas = [(11, .52, .100, 0.), (10, .33, .085, .020), (9, .20, .075, .036)]
+        filas = [(11, .52, .135, 0.), (10, .33, .115, .020), (9, .20, .100, .036)]
         for f, (n, l, an, dz) in enumerate(filas):
             for i in range(n):
                 t = i / (n - 1)
@@ -251,7 +252,7 @@ def alas(m, a, mt, borde, env=1.5, estilo='membrana', y=None, z=None, malla='cue
                 g = np.radians(-100 + 82 * t ** 1.4)
                 d = v3(np.cos(g), np.sin(g), 0)
                 L = l * E * (.72 + .42 * t) * caida
-                p.prisma(poli((.0, 0), (an * .5 * E, .18 * L), (an * .52 * E, .80 * L), (0, L), esp=True) * [.72, 1], b, .0035 * e, R @ base_y(d, (0, 0, 1)), bisel=.12, mat=None if f == 0 else borde if f == 2 else None)
+                p.prisma(poli((.0, 0), (an * .5 * E, .18 * L), (an * .52 * E, .80 * L), (0, L), esp=True) * [.78, 1], b + v3(0, 0, -.007 * (i % 2)) * e, .0075 * e, R @ base_y(d, (0, 0, 1)), bisel=.12, mat=None if f == 0 else borde if f == 2 else None)
     return P
 
 

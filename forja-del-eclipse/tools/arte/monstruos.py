@@ -106,14 +106,14 @@ def ahorcado():
     return _m(m, 'arquero')
 
 
-def arana(c='#2a2226', marca='#c8301e', ojo='#ff5a2a', pelos=True, corona=False, m=None, k=1.):
+def arana(c='#2a2226', marca='#c8301e', ojo='#ff5a2a', pelos=True, corona=False, m=None, k=1.25):
     m = m or bestia('arana', 'spider', 1.5)
     j = m.j
     q = mat('quitina', c, frec=1.4, rel=.6)
     ma = mat('quitina', marca, frec=1.4, rel=.5)
     p = m.parte(q, k=.05, s=.05)
-    p.elipse(j('spine_1') + v3(0, .06, .06), v3(.155, .10, .19), hueso='spine_1')
-    p.elipse(j('head') + v3(0, .05, .02), v3(.115, .09, .12), hueso='head')
+    p.elipse(j('spine_1') + v3(0, .07, .06), v3(.185, .13, .21), hueso='spine_1')
+    p.elipse(j('head') + v3(0, .06, .02), v3(.135, .11, .135), hueso='head')
     b = m.parte(q, k=.05, s=.06)
     o = j('tail_3') + v3(0, .20, -.10)
     b.elipse(o, v3(.27, .245, .36) * k, rot(x=14), hueso='tail_3').elipse(j('tail_2') + v3(0, .07, 0), v3(.09, .07, .10), hueso='tail_2').elipse(o + v3(0, .02, -.33 * k), v3(.07, .07, .09), hueso='tail_3')
@@ -138,10 +138,10 @@ def arana(c='#2a2226', marca='#c8301e', ojo='#ff5a2a', pelos=True, corona=False,
     f = m.parte(mat('quitina', '#5a1a14'), sim=True, s=.02, k=.01)
     f.elipse(j('teeth_l') + v3(-.02, .02, -.02), v3(.045, .045, .055), hueso='teeth_l').tubo(j('teeth_l') + v3(0, 0, .02), j('teeth_tip_l') + v3(.03, .02, .06), j('teeth_tip_l') + v3(-.03, -.06, .06), .028, .002, hueso='teeth_l')
     y = m.parte(luz(ojo, .95), hueso='head', sim=True, s=.01)
-    for x, yy, z, r in ((.032, .085, .118, .022), (.072, .085, .092, .017), (.040, .118, .092, .014), (.088, .060, .078, .012)):
+    for x, yy, z, r in ((.036, .100, .132, .026), (.082, .098, .104, .020), (.044, .138, .102, .016), (.100, .066, .088, .014)):
         y.elipse(j('head') + v3(x, yy, z), r)
     if pelos:
-        mechones(m, None, mat('pelo', c, luz='#5a4a4a'), [(o, v3(.27, .245, .36) * k)], 60, .10, 'cuerpo', 'tail_3', abajo=(0, .3, -1), r=.09)
+        mechones(m, None, mat('pelo', c, luz='#5a4a4a'), [(o, v3(.27, .245, .36) * k)], 80, .11, 'cuerpo', 'tail_3', abajo=(0, .3, -1), r=.09)
     return _m(m, 'arana', 1.05)
 
 
@@ -221,7 +221,7 @@ def fatuo(c='#7affd0', nucleo_='#eafff8'):
     r = rig_nuevo('fatuo', [('raiz', None, (0, 0, 0)), ('cuerpo', 'raiz', (0, 1.0, 0)), ('cola_1', 'cuerpo', (0, .80, -.05)), ('cola_2', 'cola_1', (0, .55, -.12)), ('mano_l', 'cuerpo', (.22, .95, .08))])
     m = Modelo('fatuo', rig=r, L=1.0)
     m.meta = {'rig': 'fatuo', 'marcha': 1}
-    p = m.parte(mat('espectro', c, emite=.75, cluz=c), k=.08, s=.08)
+    p = m.parte(mat('espectro', c, emite=.28, cluz=c, sombra='#0e5a58'), k=.08, s=.08)
     o = v3(0, 1.0, 0)
     p.elipse(o, v3(.20, .22, .19), hueso='cuerpo').caps(o + v3(0, -.05, -.02), (0, .72, -.07), .17, .10, hueso='cola_1').tubo((0, .74, -.06), (0, .55, -.16), (.03, .30, -.12), .10, .01, hueso='cola_2')
     for i in range(6):
@@ -231,7 +231,7 @@ def fatuo(c='#7affd0', nucleo_='#eafff8'):
     n.elipse(o + v3(0, .0, .10), v3(.12, .13, .10))
     k = m.parte(mat('liso', '#06302a', sucio=0), hueso='cuerpo', sim=True)
     k.elipse(o + v3(.055, .03, .185), v3(.026, .042, .02), rot(z=-10)).elipse(o + v3(0, -.065, .185), v3(.030, .020, .02))
-    q = m.parte(mat('espectro', c, emite=.7, cluz=c), k=.02, sim=True, hueso='mano_l')
+    q = m.parte(mat('espectro', c, emite=.3, cluz=c, sombra='#0e5a58'), k=.02, sim=True, hueso='mano_l')
     q.tubo(v3(.18, .93, .06), v3(.28, .92, .12), v3(.30, 1.02, .20), .035, .012)
     m.vuelo = True
     return _m(m, 'fatuo', 1.0, vuela=.2, brillo=c)
@@ -350,6 +350,7 @@ def golem_piedra(magma=False):
 
 def _ave(n, cuerpo_, alas_c, punta, pico, ojo, L=1.8, gordo=1., cuello=1., cresta=None, cola_=1., calvo=None, garra='#5a5040', bat=False):
     m = bestia(n, 'bird', L)
+    m.fino = 360
     j = m.j
     p = m.parte(cuerpo_, k=.06, s=.06)
     g = gordo
@@ -472,41 +473,42 @@ def capataz():
 def escarabajo(c='#3a4a52', br='#ffb03a', cuerno=True):
     m = bestia('escarabajo', 'spider', 1.6)
     j = m.j
-    q = mat('quitina', c, frec=1.1, metal=.55, rug=.25)
-    d = mat('quitina', '#1e1c20', frec=1.6)
-    bo = mat('oro', '#a8783c')
+    q = mat('quitina', c, frec=1.1, metal=.55, rug=.25, luz='#8aa8b4')
+    d = mat('quitina', '#221e24', frec=1.6, luz='#5a5058')
+    bo = mat('oro', '#c08a44')
     b = m.parte(q, k=.02, s=.06, hueso='tail_1')
-    o = v3(0, .22, -.30)
-    b.elipse(o, v3(.36, .26, .48))
-    b.plano((0, .13, 0), (0, -1, 0), op='&')
-    b.prisma(poli((.008, .6), (.008, -.6), esp=True), o, .5, rot(x=90), op='-', off=.004, mat=d)
-    for i in range(3):
-        b.elipse(o, v3(.36, .26, .48) * (.55 + .16 * i), op='p', modo=2, off=.006, rel=-.006, mat=d)
-    b.elipse(o + v3(.18, .16, -.05), v3(.07, .3, .11), rot(z=-30), op='p', sim=True, mat=bo, rel=.006)
+    o, r = v3(0, .26, -.36), v3(.47, .37, .60)
+    b.elipse(o, r)
+    b.plano((0, .14, 0), (0, -1, 0), op='&')
+    b.prisma(poli((.010, .8), (.010, -.8), esp=True), o, .6, rot(x=90), op='-', off=.004, mat=d)
+    for i in range(4):
+        b.elipse(o, r * (.46 + .14 * i), op='p', modo=2, off=.007, rel=-.008, mat=d)
+    b.elipse(o + v3(.24, .22, -.05), v3(.08, .4, .14), rot(z=-30), op='p', sim=True, mat=bo, rel=.008)
+    b.elipse(o + v3(.26, .10, -.34), v3(.07, .3, .09), rot(z=-40), op='p', sim=True, mat=bo, rel=.008)
     v = m.parte(d, k=.05, s=.06)
-    v.elipse(v3(0, .13, -.28), v3(.30, .10, .42), hueso='tail_1').elipse(j('spine_1') + v3(0, .06, .05), v3(.20, .10, .18), hueso='spine_1')
+    v.elipse(v3(0, .14, -.34), v3(.39, .12, .52), hueso='tail_1').elipse(j('spine_1') + v3(0, .06, .05), v3(.25, .12, .22), hueso='spine_1')
     t = m.parte(q, k=.03, s=.04)
-    t.elipse(v3(0, .24, .12), v3(.30, .18, .19), hueso='spine_2').plano((0, .13, 0), (0, -1, 0), op='&')
-    t.elipse(v3(0, .24, .12), v3(.30, .18, .19) * .72, op='p', modo=2, off=.007, rel=.006, mat=bo, hueso='spine_2')
+    t.elipse(v3(0, .29, .15), v3(.40, .25, .24), hueso='spine_2').plano((0, .14, 0), (0, -1, 0), op='&')
+    t.elipse(v3(0, .29, .15), v3(.40, .25, .24) * .72, op='p', modo=2, off=.008, rel=.007, mat=bo, hueso='spine_2')
     h = m.parte(d, k=.03, s=.03, hueso='head')
-    h.elipse(j('head') + v3(0, .07, .12), v3(.15, .10, .13))
+    h.elipse(j('head') + v3(0, .09, .18), v3(.20, .14, .17))
     if cuerno:
         k = m.parte(q, k=.02, hueso='head')
-        k.tubo(j('head') + v3(0, .12, .17), j('head') + v3(0, .16, .48), j('head') + v3(0, .46, .62), .065, .028)
+        k.tubo(j('head') + v3(0, .16, .24), j('head') + v3(0, .20, .64), j('head') + v3(0, .60, .80), .085, .036)
         for s in (-1, 1):
-            k.tubo(j('head') + v3(0, .43, .60), j('head') + v3(.07 * s, .50, .64), j('head') + v3(.15 * s, .50, .72), .028, .004)
-        t.tubo(v3(0, .36, .16), v3(0, .52, .28), v3(0, .50, .46), .05, .006, hueso='spine_2')
+            k.tubo(j('head') + v3(0, .56, .78), j('head') + v3(.09 * s, .66, .84), j('head') + v3(.20 * s, .66, .94), .036, .004)
+        t.tubo(v3(0, .48, .20), v3(0, .72, .34), v3(0, .68, .60), .065, .006, hueso='spine_2')
     f = m.parte(d, sim=True, k=.01, s=.02)
-    f.tubo(j('teeth_l') + v3(0, .02, .05), j('teeth_l') + v3(.10, .02, .16), j('teeth_l') + v3(-.02, .02, .24), .030, .003, hueso='teeth_l')
-    m.parte(luz(br, 1.), hueso='head', sim=True).elipse(j('head') + v3(.105, .085, .19), .028)
+    f.tubo(j('teeth_l') + v3(0, .02, .10), j('teeth_l') + v3(.14, .02, .25), j('teeth_l') + v3(-.02, .02, .36), .040, .003, hueso='teeth_l')
+    m.parte(luz(br, 1.), hueso='head', sim=True).elipse(j('head') + v3(.140, .115, .27), .036)
     l = m.parte(d, k=.02, s=.03, sim=True)
-    for g, r in (('a', 1.2), ('b', 1.15), ('d', 1.25)):
+    for g, z in (('a', 1.35), ('b', 1.3), ('d', 1.4)):
         P = [j(f'leg_{g}_1_l') + v3(-.04, .02, 0), j(f'leg_{g}_1_l'), j(f'leg_{g}_2_l'), j(f'leg_{g}_3_l'), j(f'leg_{g}_tip_l')]
-        cadena(l, P, [.06 * r, .055 * r, .045 * r, .034 * r, .010], [f'leg_{g}_1_l', f'leg_{g}_1_l', f'leg_{g}_2_l', f'leg_{g}_3_l'])
+        cadena(l, P, [.07 * z, .065 * z, .055 * z, .040 * z, .012], [f'leg_{g}_1_l', f'leg_{g}_1_l', f'leg_{g}_2_l', f'leg_{g}_3_l'])
         for i in range(3):
             c0 = P[2] + (P[3] - P[2]) * (.2 + .3 * i)
-            l.tubo(c0, c0 + v3(.03, -.04, 0), c0 + v3(.05, -.08, .01), .014, .001, hueso=f'leg_{g}_2_l')
-    return _m(m, 'arana', 1.15)
+            l.tubo(c0, c0 + v3(.03, -.05, 0), c0 + v3(.06, -.10, .01), .018, .001, hueso=f'leg_{g}_2_l')
+    return _m(m, 'arana', 1.0)
 
 
 # ───────────────────────── Desierto de las Cenizas ─────────────────────────
@@ -528,36 +530,36 @@ def escorpion(c='#6a2e1e', br='#ff7a2a', m=None, tam=1., torso_=False):
     d = mat('quitina', '#2a1814', frec=1.6)
     lv = mat('lava', '#4a1c10', frec=3, cluz=br, emite=.35)
     b = m.parte(q, k=.02, s=.05)
-    b.elipse(j('spine_1') + v3(0, .09, .10), v3(.21, .10, .22), hueso='spine_1')
+    b.elipse(j('spine_1') + v3(0, .11, .10), v3(.29, .15, .27), hueso='spine_1')
     for i in range(5):
         z = -.06 - .125 * i
-        b.elipse(v3(0, .19 + .01 * i, z), v3(.225 - .022 * i, .105 - .006 * i, .095), rot(x=-10), hueso=['hips', 'tail_1', 'tail_1', 'tail_2', 'tail_2'][i])
+        b.elipse(v3(0, .20 + .01 * i, z), v3(.315 - .034 * i, .155 - .012 * i, .100), rot(x=-10), hueso=['hips', 'tail_1', 'tail_1', 'tail_2', 'tail_2'][i])
     e = m.parte(lv, k=.03, s=.05)
-    e.caps(v3(0, .16, -.02), v3(0, .18, -.56), .12, .07, hueso='tail_1')
+    e.caps(v3(0, .17, -.02), v3(0, .19, -.56), .165, .095, hueso='tail_1')
     t = m.parte(q, k=.012, s=.04)
     for i in range(5):  # cola segmentada
         for f in (.25, .75):
             c0 = A[i] + (A[i + 1] - A[i]) * f
-            t.elipse(c0, v3(.092, .085, .092) * (1 - .06 * i), base_y(A[i + 1] - A[i]), hueso=f'aguijon_{i + 1}')
-        e.caps(A[i], A[i + 1], .055, .050, hueso=f'aguijon_{i + 1}')
-    t.elipse(A[5] + v3(0, .02, .04), v3(.085, .085, .11), hueso='aguijon_5')
-    m.parte(mat('lava', '#ff7a2a', emite=.8, cluz=br, frec=2), hueso='aguijon_5').tubo(A[5] + v3(0, .03, .10), A[5] + v3(0, .02, .26), A[5] + v3(0, -.20, .28), .045, .002)
+            t.elipse(c0, v3(.125, .112, .098) * (1 - .07 * i), base_y(A[i + 1] - A[i]), hueso=f'aguijon_{i + 1}')
+        e.caps(A[i], A[i + 1], .075, .066, hueso=f'aguijon_{i + 1}')
+    t.elipse(A[5] + v3(0, .02, .04), v3(.115, .115, .145), hueso='aguijon_5')
+    m.parte(mat('lava', '#ff7a2a', emite=.8, cluz=br, frec=2), hueso='aguijon_5').tubo(A[5] + v3(0, .03, .10), A[5] + v3(0, .02, .32), A[5] + v3(0, -.26, .33), .060, .002)
     p = m.parte(q, k=.02, s=.04, sim=True)  # pinzas
     P1, P2, P3 = j('pinza_1_l'), j('pinza_2_l'), j('pinza_3_l')
-    cadena(p, [P1, (P1 + P2) / 2 + v3(.02, .06, 0), P2], [.055, .060, .055], ['pinza_1_l', 'pinza_1_l'])
-    p.caps(P2, P3 - v3(0, 0, .22), .055, .075, hueso='pinza_2_l').elipse(P3 - v3(0, 0, .13), v3(.11, .085, .15), hueso='pinza_2_l')
-    p.tubo(P3 + v3(.05, 0, -.06), P3 + v3(.11, .0, .14), P3 + v3(.0, 0, .30), .055, .006, hueso='pinza_2_l').tubo(P3 + v3(-.06, 0, -.04), P3 + v3(-.11, .0, .12), P3 + v3(-.03, 0, .27), .042, .005, hueso='pinza_3_l')
+    cadena(p, [P1, (P1 + P2) / 2 + v3(.02, .06, 0), P2], [.080, .085, .078], ['pinza_1_l', 'pinza_1_l'])
+    p.caps(P2, P3 - v3(0, 0, .22), .080, .11, hueso='pinza_2_l').elipse(P3 - v3(0, 0, .13), v3(.17, .13, .20), hueso='pinza_2_l')
+    p.tubo(P3 + v3(.08, 0, -.06), P3 + v3(.17, .0, .18), P3 + v3(.0, 0, .40), .085, .006, hueso='pinza_2_l').tubo(P3 + v3(-.09, 0, -.04), P3 + v3(-.17, .0, .16), P3 + v3(-.04, 0, .36), .064, .005, hueso='pinza_3_l')
     l = m.parte(d, k=.02, s=.03, sim=True)
     for g in ('b', 'c', 'd', 'a'):
         P = [j(f'leg_{g}_1_l') + v3(-.03, .03, 0), j(f'leg_{g}_1_l'), j(f'leg_{g}_2_l'), j(f'leg_{g}_3_l'), j(f'leg_{g}_tip_l')]
-        cadena(l, P, [.05, .046, .038, .028, .007], [f'leg_{g}_1_l', f'leg_{g}_1_l', f'leg_{g}_2_l', f'leg_{g}_3_l'])
+        cadena(l, P, [.062, .058, .048, .035, .008], [f'leg_{g}_1_l', f'leg_{g}_1_l', f'leg_{g}_2_l', f'leg_{g}_3_l'])
         l.elipse(P[2], .046, hueso=f'leg_{g}_2_l')
     if not torso_:
         h = m.parte(d, k=.02, hueso='head')
-        h.elipse(j('head') + v3(0, .06, .06), v3(.12, .075, .09))
+        h.elipse(j('head') + v3(0, .08, .07), v3(.165, .11, .125))
         h.tubo(j('teeth_l') + v3(0, .02, -.03), j('teeth_l') + v3(.05, .0, .05), j('teeth_l') + v3(-.04, -.03, .10), .028, .004, sim=True, hueso='teeth_l')
         o = m.parte(luz(br, 1.), hueso='head', sim=True)
-        o.elipse(j('head') + v3(.04, .115, .105), .020).elipse(j('head') + v3(.085, .085, .10), .013)
+        o.elipse(j('head') + v3(.055, .155, .140), .028).elipse(j('head') + v3(.115, .115, .135), .019)
     return _m(m, 'escorpion', 1.0)
 
 
@@ -619,9 +621,9 @@ def elemental_fuego(hielo=False):
     m, a = sin_cuerpo('elemental', sexo=1, musculo=.8, peso=.4, talla=1.85, esc={'upperarm': (1.1, 1), 'lowerarm': (1.2, 1), 'hand': 1.4, 'neck_01': (.7, 1)})
     e, al = a.e, np.random.default_rng(6)
     if hielo:
-        ro, fu, ll = mat('hielo', '#5a9ed0', esc=.5), mat('hielo', '#a8e0ff', emite=.5, cluz='#c8f4ff', esc=.4), None
+        ro, fu, ll = mat('hielo', '#4a8ec4', esc=.5), mat('hielo', '#6ab4e0', emite=.12, cluz='#c8f4ff', esc=.4, sombra='#1e4a78'), None
     else:
-        ro, fu = mat('lava', '#4a2a20', esc=.45, cluz='#ff7a1a'), mat('lava', '#ff7a1a', emite=.85, cluz='#ff9a2a', esc=.4)
+        ro, fu = mat('lava', '#4a2a20', esc=.45, cluz='#ff7a1a'), mat('lava', '#c8400e', emite=.38, cluz='#ffb42a', esc=.45, sombra='#6a1606', luz='#ffd05a')
     n = m.parte(fu, k=.05 * e, s=.05)
     n.elipse(a.pecho + v3(0, .09, 0) * e, v3(.17, .16, .13) * e, hueso='spine_03').caps(a.pecho, a.pelvis, .12 * e, .085 * e, hueso='spine_01').elipse(a.cc, v3(.085, .115, .095) * e, hueso='head').caps(a.pecho + v3(0, .15, 0) * e, a.cc, .08 * e, .06 * e, hueso='neck_01')
     s = m.parte(fu, k=.03 * e, s=.04, sim=True)
@@ -725,7 +727,7 @@ def momia(rey=False):
     bo = mat('oro', '#b88a3a', sucio=.9)
     q = m.parte(bo, piel='cuerpo', malla='cuerpo')  # pectoral
     q.cuerpo(.022 * e, .012)
-    q.cil((0, a.cuello[1] - .20 * e, 0), (0, a.cuello[1] + .2 * e, 0), .19 * e, .19 * e, op='&').cil((0, a.cuello[1] - .4 * e, a.cuello[2]), (0, a.cuello[1] + .3 * e, a.cuello[2]), .105 * e, op='-').plano((0, a.cuello[1] - .13 * e, 0), (0, -1, 0), op='&')
+    q.cil((0, a.cuello[1] - .20 * e, 0), (0, a.cuello[1] + .015 * e, 0), .19 * e, .19 * e, op='&').cil((0, a.cuello[1] - .4 * e, a.cuello[2]), (0, a.cuello[1] + .3 * e, a.cuello[2]), .105 * e, op='-').plano((0, a.cuello[1] - .13 * e, 0), (0, -1, 0), op='&')
     for i in range(3):
         q.toro((0, a.cuello[1] - .08 * e, a.cuello[2]), (.12 + .025 * i) * e, .010 * e, fy=30, op='p', mat=luz('#4ae8d8', .3) if i % 2 else mat('tela', '#2a4a7a'), rel=.002)
     faldon(m, a, mat('tela', '#6a5a3a'), bo, .10, .42, atras=False, rag=.3, malla='cuerpo')
@@ -910,41 +912,69 @@ def sanguijuela():
 def cosa_pantano():
     m, a = sin_cuerpo('cosa', sexo=1, musculo=1, peso=.7, talla=1.75, esc={'upperarm': (1.2, 1), 'lowerarm': (1.4, 1), 'hand': 1.5, 'thigh': (.75, 1), 'calf': (.7, 1), 'clavicle': 1.3, 'neck_01': (.4, 1)})
     e, al, j = a.e, np.random.default_rng(9), m.rig.j
-    li, co = mat('limo', '#4a5a2c', frec=.8, rel=1.2, rug=.3, sombra='#1e2812'), mat('corteza', '#4a3a26', esc=.35)
-    p = m.parte(li, k=.09 * e, s=.07)
-    p.elipse(a.pecho + v3(0, .06, .02) * e, v3(.30, .24, .24) * e, hueso='spine_03').elipse(a.cintura, v3(.25, .18, .21) * e, hueso='spine_01').elipse(a.pelvis, v3(.22, .15, .19) * e, hueso='pelvis').elipse(a.cc + v3(0, -.02, .06) * e, v3(.14, .13, .14) * e, hueso='head').elipse(a.pecho + v3(0, .20, -.10) * e, v3(.22, .16, .16) * e, hueso='spine_03')
-    q = m.parte(li, k=.05 * e, s=.05, sim=True)
-    cadena(q, [a.hombro, a.codo, a.muneca], [.15 * e, .11 * e, .13 * e], ['upperarm_l', 'lowerarm_l'])
+    li = mat('limo', '#4e5230', frec=1.6, rel=2.6, rug=.5, sombra='#1a1e0e', luz='#8a9450', sucio=1., var=1.)
+    co, ra = mat('corteza', '#57432c', esc=.32, luz='#9a7a50'), mat('corteza', '#3c3a20', esc=.3, luz='#7a7a44')
+    p = m.parte(li, k=.06 * e, s=.07)
+    p.elipse(a.pecho + v3(0, .06, .02) * e, v3(.30, .24, .24) * e, hueso='spine_03').elipse(a.cintura, v3(.25, .18, .21) * e, hueso='spine_01').elipse(a.pelvis, v3(.22, .15, .19) * e, hueso='pelvis').elipse(a.pecho + v3(0, .20, -.10) * e, v3(.24, .17, .17) * e, hueso='spine_03')
+    # cabeza hundida: frente de barro, cuencas y boca de raíces
+    c = a.cc + v3(0, -.03, .07) * e
+    h = m.parte(li, k=.035 * e, s=.04, hueso='head')
+    h.elipse(c, v3(.135, .125, .13) * e).elipse(c + v3(0, -.075, .045) * e, v3(.105, .070, .095) * e)
+    h.tubo(c + v3(-.12, .035, .07) * e, c + v3(0, .065, .15) * e, c + v3(.12, .035, .07) * e, .034 * e, .034 * e)
+    for s in (-1, 1):
+        h.elipse(c + v3(.055 * s, .012, .125) * e, v3(.038, .028, .05) * e, rot(z=-14 * s), op='-', k=.01, mat=mat('liso', '#0c0c06'))
+    h.elipse(c + v3(0, -.085, .14) * e, v3(.080, .030, .06) * e, op='-', k=.01, mat=mat('liso', '#0c0c06'))
+    m.parte(luz('#d8ff4a', 1.), hueso='head', sim=True).elipse(c + v3(.055, .012, .100) * e, v3(.021, .018, .018) * e)
+    d = m.parte(co, hueso='head', k=.004)
+    for i in range(6):
+        x = (i - 2.5) * .026
+        d.tubo(c + v3(x, -.050, .135) * e, c + v3(x * 1.1, -.085, .15) * e, c + v3(x, -.120, .125) * e, .011 * e, .008 * e)
+    q = m.parte(li, k=.04 * e, s=.05, sim=True)
+    cadena(q, [a.hombro, a.codo, a.muneca], [.145 * e, .10 * e, .125 * e], ['upperarm_l', 'lowerarm_l'])
     q.elipse(a.muneca + v3(.09, 0, 0) * e, v3(.13, .10, .12) * e, hueso='hand_l')
-    cadena(q, [a.cadera, a.rodilla, a.tobillo - v3(0, .03, 0) * e], [.16 * e, .13 * e, .14 * e], ['thigh_l', 'calf_l'])
+    cadena(q, [a.cadera, a.rodilla, a.tobillo - v3(0, .03, 0) * e], [.15 * e, .12 * e, .135 * e], ['thigh_l', 'calf_l'])
     q.elipse(v3(a.tobillo[0], .05 * e, a.tobillo[2] + .05 * e), v3(.13, .06, .17) * e, hueso='foot_l')
     for i in range(4):
         o = a.muneca + v3(.14, .0, (i - 1.5) * .05) * e
-        q.tubo(o, o + v3(.08, .03, (i - 1.5) * .02) * e, o + v3(.15, -.06, (i - 1.5) * .025) * e, .036 * e, .010 * e, hueso='middle_01_l' if i else 'thumb_01_l')
-    g = m.parte(li, k=.02, s=.05)  # goterones
+        q.tubo(o, o + v3(.08, .03, (i - 1.5) * .02) * e, o + v3(.17, -.07, (i - 1.5) * .025) * e, .036 * e, .008 * e, hueso='middle_01_l' if i else 'thumb_01_l')
+    v = m.parte(ra, k=.012 * e, s=.03, sim=True)  # lianas alrededor de brazos y piernas
+    for A, B, rr, hh in ((a.hombro, a.codo, .135, 'upperarm_l'), (a.codo, a.muneca, .125, 'lowerarm_l'), (a.cadera, a.rodilla, .145, 'thigh_l'), (a.rodilla, a.tobillo, .135, 'calf_l')):
+        R = base_y(B - A)
+        for i in range(3):
+            f0 = i * 2.1 + rr * 30
+            u = lambda f, k: R @ v3(np.cos(f) * rr * k * e, 0, np.sin(f) * rr * k * e)
+            v.tubo(A + u(f0, .95), (A + B) / 2 + u(f0 + 1.5, 1.35), B + u(f0 + 3., .9), .024 * e, .016 * e, hueso=hh)
+    w = m.parte(ra, k=.012 * e, s=.04)
+    for i in range(5):  # raíces cruzadas en el pecho
+        y0, y1 = a.pecho[1] + (.20 - .09 * i) * e, a.pecho[1] + (.05 - .10 * i) * e
+        s = (-1) ** i
+        z = lambda y: (.235 if y > a.cintura[1] else .20) * e
+        w.tubo((-.24 * s * e, y0, .08 * e), (0, (y0 + y1) / 2, z((y0 + y1) / 2) * 1.32), (.24 * s * e, y1, .08 * e), .026 * e, .018 * e, hueso='spine_03' if i < 2 else 'spine_01')
+    g = m.parte(li, k=.02, s=.05)  # goterones de fango y musgo
     for i in range(26):
         x = al.random(3)
         s = 1 if i % 2 else -1
-        A, h = [(a.hombro + (a.codo - a.hombro) * x[0], 'upperarm'), (a.codo + (a.muneca - a.codo) * x[0], 'lowerarm'), (a.pecho + v3(.22 * x[0], -.05, .12) * e, 'spine_03')][i % 3]
+        A, hh = [(a.hombro + (a.codo - a.hombro) * x[0], 'upperarm'), (a.codo + (a.muneca - a.codo) * x[0], 'lowerarm'), (a.pecho + v3(.22 * x[0], -.05, .12) * e, 'spine_03')][i % 3]
         b = A * [s, 1, 1] - v3(0, .07, 0) * e
-        g.tubo(b, b - v3(0, .06, 0) * e, b - v3(0, .10 + .12 * x[1], 0) * e, .026 * e, .008 * e, hueso=h if h == 'spine_03' else f'{h}_{"l" if s > 0 else "r"}')
-    r = m.parte(co, k=.01, s=.04)
+        g.tubo(b, b - v3(0, .06, 0) * e, b - v3(0, .10 + .14 * x[1], 0) * e, .026 * e, .006 * e, hueso=hh if hh == 'spine_03' else f'{hh}_{"l" if s > 0 else "r"}')
+    r = m.parte(co, k=.01, s=.04)  # ramas del lomo
     for i in range(12):
         f = i * .55
         o = a.pecho + v3(.20 * np.cos(f), .18, -.05 + .14 * np.sin(f)) * e
-        d = v3(np.cos(f) * .6, .8, np.sin(f) * .5 - .3) * (.16 + .16 * al.random()) * e
-        r.tubo(o, o + d * .6 + v3(0, .04, 0) * e, o + d + v3(.05 * np.sin(f * 3), .05, 0) * e, .030 * e, .004 * e, hueso='spine_03')
-    ho = m.parte(mat('piel', '#a86a3a', luz='#e8b870'), s=.03, k=.004)
-    for i in range(7):
+        d = v3(np.cos(f) * .6, .8, np.sin(f) * .5 - .3) * (.20 + .20 * al.random()) * e
+        r.tubo(o, o + d * .6 + v3(0, .04, 0) * e, o + d + v3(.05 * np.sin(f * 3), .05, 0) * e, .032 * e, .004 * e, hueso='spine_03')
+    mu = mat('pluma', '#6a7a2e', esc=.7, luz='#b0c050')
+    hojas(m, a, mu, a.hombro + v3(.02, .04, 0) * e, v3(.17, .14, .17) * e, 22, 'cuerpo', 'hombro_l', .11, hacia=(.5, -.8, 0))
+    hojas(m, a, mu, a.pecho + v3(0, .18, -.08) * e, v3(.25, .20, .18) * e, 26, 'cuerpo', 'spine_03', .12, sim=False)
+    hojas(m, a, mat('pluma', '#4e5a26', esc=.7), c + v3(0, .05, -.03) * e, v3(.13, .10, .12) * e, 16, 'cuerpo', 'head', .09, sim=False)
+    ho = m.parte(mat('piel', '#c0683a', luz='#f4c880'), s=.03, k=.004)
+    for i in range(8):
         x = al.random(3)
-        o = a.pecho + v3((x[0] - .5) * .44, .20 + .06 * x[1], -.12 + .06 * x[2]) * e
-        s = .7 + .8 * x[1]
-        ho.caps(o, o + v3(0, .07 * s, 0) * e, .014 * s * e, .012 * s * e, hueso='spine_03').elipse(o + v3(0, .075 * s, 0) * e, v3(.055, .026, .055) * s * e, hueso='spine_03')
-    m.parte(luz('#d8ff4a', 1.), hueso='head', sim=True).elipse(a.cc + v3(.055, .015, .175) * e, v3(.026, .022, .02) * e)
-    b = m.parte(mat('liso', '#0e0e06'), hueso='head')
-    b.elipse(a.cc + v3(0, -.075, .175) * e, v3(.075, .030, .035) * e)
-    calavera(m, a.pecho + v3(-.12, .02, .22) * e, .055 * e, mat('hueso', '#a8a078'), 'cuerpo', 'spine_03', rot(z=30, y=-20))
-    calavera(m, a.cintura + v3(.12, .0, .19) * e, .045 * e, mat('hueso', '#a8a078'), 'cuerpo', 'spine_01', rot(z=-40, y=24))
+        o = a.pecho + v3((x[0] - .5) * .46, .20 + .06 * x[1], -.10 + .10 * x[2]) * e
+        s = .8 + .9 * x[1]
+        ho.caps(o, o + v3(0, .08 * s, 0) * e, .014 * s * e, .012 * s * e, hueso='spine_03').elipse(o + v3(0, .085 * s, 0) * e, v3(.058, .028, .058) * s * e, hueso='spine_03')
+    calavera(m, a.pecho + v3(-.12, .02, .24) * e, .060 * e, mat('hueso', '#b8b088'), 'cuerpo', 'spine_03', rot(z=30, y=-20))
+    calavera(m, a.cintura + v3(.12, .0, .20) * e, .050 * e, mat('hueso', '#b8b088'), 'cuerpo', 'spine_01', rot(z=-40, y=24))
     return _m(m, 'pesado', 1.65)
 
 
@@ -963,7 +993,7 @@ def mosquito():
     b.tubo((0, 1.02, .33), (0, .92, .52), (0, .68, .64), .020, .003, hueso='cabeza')
     b.tubo((.03, 1.10, .32), (.10, 1.24, .42), (.18, 1.22, .54), .010, .002, sim=True, hueso='cabeza')
     m.parte(luz('#ff5a3a', .85), hueso='cabeza', sim=True).elipse((.062, 1.08, .28), (.045, .055, .050))
-    w = m.parte(mat('cristal', '#c8d8c0', frec=1.5, rug=.1), hueso='ala_1_l', sim=True)
+    w = m.parte(mat('piel', '#8a9080', frec=1.5, rel=2, rug=.25, sombra='#3a4038'), hueso='ala_1_l', sim=True)
     w.prisma(poli((0, .0), (.25, .11), (.72, .14), (.82, .05), (.60, -.09), (.20, -.07)), (.05, 1.13, .0), .005, rot(y=22, x=70))
     w.prisma(poli((0, .0), (.22, .08), (.52, .06), (.50, -.03), (.18, -.07)), (.05, 1.11, -.08), .005, rot(y=44, x=70))
     l = m.parte(d, s=.02, sim=True, hueso='patas_l')
@@ -1174,14 +1204,14 @@ def espectro(c='#6fc4b4', jefe=False):
     m.c = m.c0
     m.oculta_en_cuerpo = False
     e, al = a.e, np.random.default_rng(4)
-    es = mat('espectro', c, emite=.25, cluz='#b8fff0', sombra='#143a3e')
+    es = mat('espectro', c, emite=.10, cluz='#b8fff0', sombra='#143a3e')
     os_ = mat('tela', '#1c3438', sombra='#081416', luz='#4a8a88')
     ve = luz('#c8fff4', 1.)
     tunica(m, a, os_, es, 1.7, .10, 1.95, .10, rag=.38, n=8, malla='cuerpo')
     esclavina(m, a, os_, es, 'cuerpo', .24, .4)
     capucha(m, a, os_, es, 'cuerpo', punta=.8, honda=1.1)
-    calavera(m, a.cc + v3(0, -.01, .03) * e, .098 * e, es.de(emite=.45), 'cuerpo', 'head', ojos_=ve)
-    h = m.parte(es.de(emite=.5), sim=True, s=.01, k=.004)
+    calavera(m, a.cc + v3(0, -.01, .03) * e, .098 * e, es.de(emite=.25), 'cuerpo', 'head', ojos_=ve)
+    h = m.parte(es.de(emite=.25), sim=True, s=.01, k=.004)
     for f in ('index', 'middle', 'ring', 'pinky', 'thumb'):
         J = [a.muneca] + [m.rig.j(f'{f}_0{i}_l') for i in (1, 2, 3)] + [m.rig.j(f'{f}_04_leaf_l')]
         g = f if f in ('index', 'middle', 'thumb') else 'middle'
@@ -1336,6 +1366,8 @@ def draconiano(tipo=0):
 def _dragon(n, c, vi, ojo, L=2.6, gordo=1., alas_=True, membrana='#8a3a2a', cab=1., cuernos='atras', cuerno=None, puas=1., m=None, brasa=None, patas=1., frec=1., rel=1.):
     """Dragón completo sobre el esqueleto cuadrúpedo alado."""
     m = m or bestia(n, 'dragon', L)
+    if alas_:
+        m.fino = 420
     j = m.j
     es, ve = mat('escama', c, frec=.7 * frec, rel=1.2 * rel), mat('escama', vi, frec=.5 * frec, rel=1.1 * rel)
     cu = cuerno or mat('hueso', '#5a4a40')
@@ -1480,7 +1512,7 @@ def sombra():
     m.c = m.c0
     m.oculta_en_cuerpo = False
     e, al = a.e, np.random.default_rng(8)
-    so = mat('espectro', '#1a1426', emite=.0, brillo=.35, cluz='#8a4aff', luz='#4a3470', sombra='#06040c')
+    so = mat('espectro', '#17121f', emite=.0, brillo=.16, cluz='#8a4aff', luz='#3a2c56', sombra='#050309')
     p = m.parte(so, piel='cuerpo', k=.02 * e)
     p.cuerpo(.004 * e, .012).cuerpo(.002 * e, 'manos').plano((0, a.pelvis[1] - .12 * e, 0), (0, -1, 0), op='&', k=.02 * e)
     q = m.parte(so, k=.03 * e, piel='falda')
@@ -1541,9 +1573,9 @@ def angel_caido(m=None, a=None):
 def centinela():
     m, a = sin_cuerpo('centinela', sexo=1, musculo=1, peso=.55, talla=1.85, esc={'upperarm': (1.1, 1), 'lowerarm': (1.15, 1), 'hand': 1.3, 'clavicle': 1.3, 'thigh': (.9, 1), 'neck_01': (.6, 1)})
     e = a.e
-    ob = mat('cristal', '#1c1a2c', frec=.8, rel=.5, luz='#5a5088', arista='#8a7ac8', rug=.10, metal=.3)
+    ob = mat('cristal', '#15131f', frec=.8, rel=.5, sombra='#05040a', luz='#2c2744', arista='#5d4f96', rug=.12, metal=.35)
     vi = luz('#b06aff', 1.)
-    golem(m, a, ob, mat('liso', '#3a1a6a', emite=.45, cluz='#8a3aff'), vi, 'cristal', 1.05, cabeza=False, puno=1.15)
+    golem(m, a, ob, mat('lava', '#1a1030', emite=.0, cluz='#a45aff', brillo=.9, esc=.5), vi, 'cristal', 1.18, cabeza=False, puno=1.25)
     c = a.cc
     h = m.parte(ob, hueso='head', k=.004)
     h.prisma(poli((.075, -.13), (.105, .0), (.075, .13), (0, .20), esp=True) * e, c, .095 * e, bisel=1.1)
@@ -1728,7 +1760,7 @@ def cristal():
     r = rig_nuevo('fijo', [('raiz', None, (0, 0, 0)), ('cuerpo', 'raiz', (0, .2, 0))])
     m = Modelo('cristal', rig=r, L=1.9)
     m.meta = {'rig': 'fijo', 'marcha': 1}
-    ne, vi = mat('cristal', '#2a1e4a', frec=.9, luz='#7a5ac8', arista='#c8a8ff', rug=.1), mat('cristal', '#b06aff', emite=.6, cluz='#c88aff', frec=1.2)
+    ne, vi = mat('cristal', '#241a40', frec=.9, luz='#4a3a84', arista='#9a7ae0', rug=.1), mat('cristal', '#7a3ad0', emite=.35, cluz='#b87aff', frec=1.2, sombra='#3a1470')
     cristales(m, vi, v3(0, .35, 0), 1.35, 1, 'cuerpo', 'cuerpo', (0, 1, 0), ab=.0)
     cristales(m, ne, v3(0, .10, 0), .95, 9, 'cuerpo', 'cuerpo', (0, 1, 0), semilla=4, ab=1.)
     cristales(m, vi, v3(0, .08, 0), .55, 8, 'cuerpo', 'cuerpo', (0, .8, .1), semilla=8, ab=1.4)
@@ -1830,7 +1862,7 @@ def huevo():
     m = Modelo('huevo', rig=r, L=1.1)
     m.meta = {'rig': 'fijo', 'marcha': 1}
     se = mat('venda', '#d8d2c4', frec=.8, sombra='#7a7468')
-    h = m.parte(mat('limo', '#a8b070', emite=.22, cluz='#d8ff8a', rug=.3, frec=1), hueso='cuerpo', k=.05)
+    h = m.parte(mat('limo', '#8a9458', emite=.10, cluz='#d8ff8a', rug=.3, frec=1, sombra='#3a4420'), hueso='cuerpo', k=.05)
     for x, z, s in ((0, 0, 1.), (.26, .16, .62), (-.24, .20, .55), (.05, -.30, .60)):
         h.elipse((x, .34 * s + .04, z), v3(.27, .36, .27) * s)
     d = m.parte(mat('quitina', '#2a2226'), hueso='cuerpo')
