@@ -15,6 +15,12 @@ var _desfase := 0.0                    ## hora del servidor − hora del teléfo
 var _items := {}
 
 
+func _ready() -> void:
+	Red.aviso.connect(func(c: int, d: Variant) -> void:
+		if c == 11:  # cambios de la cuenta que no vienen de una petición propia
+			aplica(d))
+
+
 func dentro() -> bool:
 	return not E.is_empty()
 

@@ -86,10 +86,9 @@ func _dibuja() -> void:
 		var k := maxf(s.x / ts.x, s.y / ts.y) * (1.02 + .02 * sin(_t * .12))
 		var r := s / k
 		_r.draw_texture_rect_region(_tx, Rect2(Vector2.ZERO, s), Rect2((ts - r) / 2, r), Color(.8, .8, .85))
-	for i in 14:  # penumbra arriba y abajo
-		var a := .85 * (1.0 - i / 14.0)
-		_r.draw_rect(Rect2(0, s.y - (i + 1) * 20.0, s.x, 20), Color(.015, .018, .035, a))
-		_r.draw_rect(Rect2(0, i * 9.0, s.x, 9), Color(.015, .018, .035, a * .7))
+	var no := Color(.015, .018, .035)
+	Ui.degradado(_r, Rect2(0, s.y - 290, s.x, 290), Color(no, 0), Color(no, .88))
+	Ui.degradado(_r, Rect2(0, 0, s.x, 130), Color(no, .6), Color(no, 0))
 	var c := s.x / 2
 	var y := s.y - 178.0
 	Ui.escribe(_r, Ui.titular, Vector2(c, y), _tit, 44, Color("#ffe3a8"), 1, 10)

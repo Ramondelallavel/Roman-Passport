@@ -44,14 +44,13 @@ func _draw() -> void:
 		draw_circle(c, b[3] * 2.6, Color(1, .35, .06, .16 * a))
 		draw_circle(c, b[3], Color(1, .72, .32, .9 * a))
 	# el pie se oscurece para que se lean los botones
-	var n := 26
-	for i in n:
-		var f := float(i) / n
-		draw_rect(Rect2(0, size.y * (.60 + .40 * f), size.x, size.y * .40 / n + 1), Color(.01, .005, .02, .74 * f * f))
+	var no := Color(.01, .005, .02, 0)
+	Ui.degradado(self, Rect2(0, size.y * .58, size.x, size.y * .22), no, Color(no, .26))
+	Ui.degradado(self, Rect2(0, size.y * .80, size.x, size.y * .20), Color(no, .26), Color(no, .80))
 	if sombra > 0:
-		for i in 32:
-			var f := float(i) / 32
-			draw_rect(Rect2(size.x * (.42 + .58 * f), 0, size.x * .58 / 32 + 1, size.y), Color(.015, .01, .03, sombra * smoothstep(0.0, .45, f)))
+		var so := Color(.015, .01, .03, 0)
+		Ui.degradado(self, Rect2(size.x * .42, 0, size.x * .26, size.y), so, Color(so, sombra), true)
+		draw_rect(Rect2(size.x * .68, 0, size.x * .32, size.y), Color(so, sombra))
 	if velo > 0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(.012, .010, .025, velo))
 	if titulo and _logo:

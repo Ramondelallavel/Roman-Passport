@@ -129,9 +129,7 @@ class Fondo extends Control:
 			var r := size / k
 			draw_texture_rect_region(tx, Rect2(Vector2.ZERO, size), Rect2((s - r) / 2, r))
 		# franja de la cabecera
-		var n := 12
-		for i in n:
-			draw_rect(Rect2(0, i * 6.0, size.x, 6), Color(0, 0, 0, .55 * (1.0 - float(i) / n)))
+		Ui.degradado(self, Rect2(0, 0, size.x, 74), Color(0, 0, 0, .55), Color(0, 0, 0, 0))
 
 
 ## Moneda con su cantidad.

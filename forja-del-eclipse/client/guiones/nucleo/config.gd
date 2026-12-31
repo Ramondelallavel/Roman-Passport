@@ -14,7 +14,8 @@ const DEFECTO := {
 	"servidor": "", "calidad": -1, "fps": 0, "ahorro": false, "escala": 0,
 	"musica": .7, "efectos": .9, "vibra": true, "numeros": true, "temblor": true, "apunta": true,
 	"palanca_fija": false, "zurdo": false, "tam_botones": 1.0, "nombres": true, "chat": true,
-	"heroe": 0, "avisos": true, "corre_auto": false, "tutorial": {}, "texto": 1.0,
+	"heroe": 0, "avisos": true, "tutorial": {}, "texto": 1.0,
+	"sigue": "", "noticia": 0, "orden": "nuevo", "filtro": "",
 }
 
 var _v := {}

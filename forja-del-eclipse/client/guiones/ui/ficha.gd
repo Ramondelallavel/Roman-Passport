@@ -3,6 +3,8 @@ extends VBoxContainer
 ## Descripción completa de un objeto: estadísticas, afijos, gemas, poder, conjunto y comparación.
 
 const NARANJA := Color("#ffb066")
+
+var grande := false            ## con el objeto en grande, como en el inventario
 const NOMBRE_RANURA := {"arma": "Arma", "secundaria": "Mano secundaria", "anillo": "Anillo", "anillo1": "Anillo I", "anillo2": "Anillo II"}
 
 
@@ -70,6 +72,30 @@ static func suma(it: Dictionary) -> Dictionary:
 	return o
 
 
+static func _curva(s: String, l: float) -> float:
+	match s:
+		"atk":
+			return 3.4 + 1.15 * l + .0195 * l * l
+		"def":
+			return 2.2 + .75 * l
+		"hp", "regen":
+			return 14 + 1.6 * l + .032 * l * l
+	return l
+
+
+## Estadística y valor de un atributo a un nivel de objeto, calidad (0–1000) y mejora: la misma cuenta que hace el servidor.
+static func afijo(i: String, ilvl: float, q: float, plus := 0) -> Array:
+	var a: Dictionary = Datos.afijos.get(i, {})
+	if a.is_empty():
+		return ["", 0.0]
+	var v := float(a.lo) + (float(a.hi) - float(a.lo)) * q / 1000.0
+	if a.get("flat", false):
+		v = maxf(1.0, roundf(v * _curva(a.stat, ilvl) / _curva(a.stat, 100.0)))
+	else:
+		v = maxf(.1, roundf(v * (.4 + .6 * minf(1.1, ilvl / 100.0)) * 10.0) / 10.0)
+	return [a.stat, v * (1.35 if plus >= 20 else 1.2 if plus >= 15 else 1.1 if plus >= 10 else 1.0)]
+
+
 # ───────────────────────── montaje ─────────────────────────
 ## `puesto`: equipo del héroe para comparar; `corta`: sin historia ni precio.
 func pon(it: Dictionary, clase := "", puesto := {}, corta := false) -> Ficha:
@@ -81,29 +107,32 @@ func pon(it: Dictionary, clase := "", puesto := {}, corta := false) -> Ficha:
 	var rar := int(it.r)
 	var c := Datos.rareza_c(rar)
 	var cla := c.lerp(Color.WHITE, .30)
-	# cabecera
+	var plus := int(it.get("p", 0))
+	var riv := rival(it, puesto) if it.get("eq", "") == "" else {}
 	var f := Ui.fil(12)
-	var r := Rejilla.new(86, 1)
-	r.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var x := Rejilla.de_item(it, clase)
-	x.w = false
-	r.pon([x])
-	f.add_child(r)
 	var h := Ui.col(1)
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	var plus := int(it.get("p", 0))
-	h.add_child(Ui.parrafo(String(d.name) + (" +%d" % plus if plus else ""), 20, cla, Ui.titular))
+	h.add_child(Ui.parrafo(String(d.name) + (" +%d" % plus if plus else ""), 23 if grande else 20, cla, Ui.titular))
 	h.add_child(Ui.parrafo("%s · %s" % [Datos.rareza_n(rar), clase_de(it.d)], 16, Ui.SUAVE))
-	var riv := rival(it, puesto) if it.get("eq", "") == "" else {}
 	var pw := Ui.fil(6)
 	pw.add_child(Ui.t("Poder %s" % Datos.miles(it.pw), 19, Ui.ORO, Ui.gorda))
 	if not riv.is_empty():
 		_dif(pw, float(it.pw) - float(riv.pw), 17)
 	pw.add_child(Ui.t("· Nivel %d" % int(it.l), 16, Ui.SUAVE))
 	h.add_child(pw)
-	f.add_child(h)
+	if grande:
+		f.add_child(h)
+		f.add_child(Joya.new(Aspecto.icono(it.d, rar, clase), rar, plus))
+	else:
+		var r := Rejilla.new(86, 1)
+		r.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var x := Rejilla.de_item(it, clase)
+		x.w = false
+		r.pon([x])
+		f.add_child(r)
+		f.add_child(h)
 	add_child(f)
 	var avisos := []
 	if clase != "" and not Aspecto.puede(clase, it.d):
@@ -234,3 +263,31 @@ class Calidad extends Control:
 		var c := Color("#5a7bd8").lerp(Color("#7dffd0"), q)
 		draw_arc(size / 2, 6.5, 0, TAU, 20, Color(1, 1, 1, .14), 2.5, true)
 		draw_arc(size / 2, 6.5, -PI / 2, -PI / 2 + TAU * maxf(.04, q), 20, c, 2.5, true)
+
+
+## El objeto en grande sobre un halo de su rareza.
+class Joya extends Control:
+	var _ic: Array
+	var _r := 0
+	var _p := 0
+
+	func _init(ic: Array, r: int, p := 0, lado := 156.0) -> void:
+		_ic = ic
+		_r = r
+		_p = p
+		custom_minimum_size = Vector2(lado, lado)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+	func _draw() -> void:
+		var c := Datos.rareza_c(_r)
+		var l := size.x
+		Ui.dibuja(self, "brillo", Rect2(-l * .14, -l * .14, l * 1.28, l * 1.28), Color(c, .62))
+		if _r >= 3:
+			Ui.dibuja(self, "rayos", Rect2(-l * .10, -l * .10, l * 1.2, l * 1.2), Color(c.lerp(Color.WHITE, .25), .42))
+		var t: Color = _ic[1]
+		Ui.dibuja(self, _ic[0], Rect2(l * .03, l * .05, l * .94, l * .94), Color(0, 0, 0, .45))
+		Ui.dibuja(self, _ic[0], Rect2(l * .03, l * .02, l * .94, l * .94), t)
+		if _p > 0:
+			Ui.escribe(self, Ui.gorda, Vector2(l - 6, 26), "+%d" % _p, 25, Color("#ffe9a8"), 2, 7)

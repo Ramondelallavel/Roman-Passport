@@ -337,6 +337,9 @@ func _recibe(b: PackedByteArray) -> void:
 					_motivo = "Tu cuenta se ha abierto en otro dispositivo"
 				-8:
 					_motivo = "Esta cuenta está suspendida"
+				-1:  # un amigo abre conversación
+					aviso.emit(-1, {"u": n.get("sender_id", ""), "n": c.get("username", "") if c is Dictionary else ""})
+					continue
 			aviso.emit(int(n.get("code", 0)), c.get("d") if c is Dictionary else null)
 	elif e.has("channel_message"):
 		charla.emit(e.channel_message)
@@ -441,6 +444,24 @@ func canal(destino: String, tipo: int) -> Dictionary:
 
 func historial(id: String, n := 40) -> Dictionary:
 	return await _http(HTTPClient.METHOD_GET, "/v2/channel/%s?limit=%d&forward=false" % [id.uri_encode(), n], "Bearer " + _token, null)
+
+
+## Amigos que escribieron mientras no había conexión: [[uid, nombre]]. Se borran al leerlos.
+func pendientes() -> Array:
+	var x := await _http(HTTPClient.METHOD_GET, "/v2/notification?limit=60", "Bearer " + _token, null)
+	var o := []
+	var ids := []
+	if x.ok and x.r is Dictionary and x.r.get("notifications") is Array:
+		for n in x.r.notifications:
+			ids.append("ids=" + String(n.get("id", "")).uri_encode())
+			if int(n.get("code", 0)) == -1:
+				var c: Variant = JSON.parse_string(n.get("content", "null"))
+				var par := [n.get("sender_id", ""), c.get("username", "") if c is Dictionary else ""]
+				if not o.has(par):
+					o.append(par)
+	if not ids.is_empty():
+		_http(HTTPClient.METHOD_DELETE, "/v2/notification?" + "&".join(ids), "Bearer " + _token, null)
+	return o
 
 
 func escribe(id: String, txt: String) -> Dictionary:

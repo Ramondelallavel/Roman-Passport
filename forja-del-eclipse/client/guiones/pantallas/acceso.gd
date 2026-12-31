@@ -14,6 +14,7 @@ var _atras := Callable()               ## qué hace «atrás» en el paso actual
 
 
 func monta() -> void:
+	cuerpo.free()  # esta pantalla no usa el armazón común
 	add_child(_port)
 	_zona.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_zona.alignment = BoxContainer.ALIGNMENT_END
@@ -61,10 +62,13 @@ func vuelve() -> bool:
 	if _atras.is_valid():
 		_atras.call()
 	else:
-		var i := await Ui.pregunta("Salir", "¿Quieres cerrar el juego?", ["Salir", "Seguir aquí"], ["rojo", "gris"])
-		if i == 0:
-			get_tree().quit()
+		_sale()
 	return true
+
+
+func _sale() -> void:
+	if await Ui.pregunta("Salir", "¿Quieres cerrar el juego?", ["Salir", "Seguir aquí"], ["rojo", "gris"]) == 0:
+		get_tree().quit()
 
 
 # ───────────────────────── piezas ─────────────────────────

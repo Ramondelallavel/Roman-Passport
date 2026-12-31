@@ -7,9 +7,11 @@ package main
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"log"
+	"math/rand"
 	"os"
 	"strings"
 
@@ -18,6 +20,7 @@ import (
 	"forja/internal/content"
 	"forja/internal/juego"
 	"forja/internal/prueba"
+	"forja/internal/rpg"
 )
 
 func main() {
@@ -26,6 +29,7 @@ func main() {
 	lvl := flag.Int("lvl", 60, "nivel del héroe")
 	rico := flag.Bool("rico", true, "dar monedas y materiales")
 	sem := flag.Int64("sem", 7, "semilla del equipo")
+	bolsa := flag.Int("bolsa", 0, "objetos variados para la bolsa y gemas")
 	flag.Parse()
 	if !strings.Contains(*bd, "127.0.0.1") && !strings.Contains(*bd, "localhost") {
 		log.Fatal("solo se admite una base de datos local")
@@ -78,6 +82,34 @@ func main() {
 			pon("fe_material", "mat", m.ID, 160)
 		}
 		fmt.Println("monedas y materiales entregados")
+	}
+	if *bolsa > 0 && len(l) > 0 {
+		rng := rand.New(rand.NewSource(*sem))
+		for i := 0; i < *bolsa; i++ {
+			rar := []int{0, 1, 1, 2, 2, 2, 3, 3, 4, 5}[rng.Intn(10)]
+			it := j.G.Item(rng, rar, min(100, max(1, *lvl-rng.Intn(8))), "", ct.Classes[l[0].c], "")
+			if it == nil {
+				continue
+			}
+			if rar >= 2 {
+				rpg.AddSocket(it)
+			}
+			if rar == 5 {
+				it.Plus = 12
+			}
+			b, _ := json.Marshal(it)
+			if _, err := db.ExecContext(ctx, `INSERT INTO fe_item (uid, nuevo, def, rar, data) VALUES ($1, true, $2, $3, $4)`, uid, it.Def, it.Rar, string(b)); err != nil {
+				log.Fatal(err)
+			}
+		}
+		for _, g := range ct.Items.Gems {
+			for q := 0; q < 4; q++ {
+				if _, err := db.ExecContext(ctx, `INSERT INTO fe_material (uid, mat, n) VALUES ($1, $2, $3) ON CONFLICT (uid, mat) DO UPDATE SET n = fe_material.n + $3`, uid, fmt.Sprintf("%s:%d", g.ID, q), rng.Intn(7)); err != nil {
+					log.Fatal(err)
+				}
+			}
+		}
+		fmt.Println("objetos en la bolsa:", *bolsa)
 	}
 	if len(l) == 0 {
 		fmt.Println("la cuenta no tiene héroes")

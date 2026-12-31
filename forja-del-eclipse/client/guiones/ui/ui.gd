@@ -141,6 +141,12 @@ func nueve(ci: RID, n: String, q: Rect2, tinte := Color.WHITE, k := .5) -> void:
 			RenderingServer.canvas_item_add_texture_rect_region(ci, Rect2(dx[j], dy[i], dx[j + 1] - dx[j], dy[i + 1] - dy[i]), t, Rect2(sx[j], sy[i], sx[j + 1] - sx[j], sy[i + 1] - sy[i]), tinte, false, false)
 
 
+## Rectángulo con degradado continuo entre dos colores.
+func degradado(c: CanvasItem, q: Rect2, a: Color, b_: Color, horizontal := false) -> void:
+	var e := q.end
+	c.draw_polygon(PackedVector2Array([q.position, Vector2(e.x, q.position.y), e, Vector2(q.position.x, e.y)]), PackedColorArray([a, b_, b_, a] if horizontal else [a, a, b_, b_]))
+
+
 ## Texto con contorno dentro de un _draw. `al`: 0 izquierda, 1 centro, 2 derecha respecto a `p` (línea base).
 func escribe(c: CanvasItem, f: Font, p: Vector2, s: String, tam: int, color: Color, al := 0, borde_ := 4, sombra := .85) -> void:
 	if al != 0:
@@ -538,7 +544,7 @@ func nombre_de(k: String) -> String:
 	if k.begins_with("g_"):
 		var q := k.get_slice(":", 1)
 		var g: Dictionary = Datos.gemas.get(k.get_slice(":", 0), {})
-		return "%s %s" % [g.get("name", k), Datos.calidad_gema(int(q)) if k.contains(":") else ""]
+		return "%s %s" % [g.get("name", k), Datos.calidad_gema(int(q), k.get_slice(":", 0))] if k.contains(":") else String(g.get("name", k))
 	return Datos.materiales.get(k, {}).get("name", k)
 
 

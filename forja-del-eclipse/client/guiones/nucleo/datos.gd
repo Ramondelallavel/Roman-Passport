@@ -202,9 +202,13 @@ func lugar(modo: String, ref: String) -> String:
 	return ref
 
 
-func calidad_gema(q: int) -> String:
+## Calidad de una gema, concordando con su nombre: «Rubí Perfecto», «Esmeralda Perfecta».
+func calidad_gema(q: int, gema := "") -> String:
 	var l: Array = bruto.objetos.gem_q
-	return l[clampi(q, 0, l.size() - 1)]
+	var n: String = l[clampi(q, 0, l.size() - 1)]
+	if gema != "" and not gema in ["g_esmeralda", "g_amatista"] and n.ends_with("a"):
+		n = n.left(-1) + "o"
+	return n
 
 
 func moneda_n(k: String) -> String:

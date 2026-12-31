@@ -19,12 +19,12 @@ var _grupo := Companeros.new()
 var _jefes := Jefes.new()
 var _der := Derecha.new()
 var _menu := Menu.new()
-var _charla := Charla.new()
+var _charla := Tira.new()
 var _botin := Botin.new()
 var _cartel := Cartel.new()
 var _dones := Dones.new()
 var _suelo := Caido.new()
-var _hall := Hallazgo.new()
+var _hall := Trofeo.new()
 var _red := Corte.new()
 
 var _gp := {}                            ## compañeros según el servidor: cuenta → [apodo, clase, nivel, punto, vida, estado]
@@ -645,7 +645,7 @@ class Derecha extends Pieza:
 			return
 		var he := Sesion.heroe()
 		var l := Progreso.activas(he)
-		var sig: String = Sesion.doc("sigue", "") if Sesion.doc("sigue", "") is String else ""
+		var sig: String = Config.v("sigue") if Config.v("sigue") is String else ""
 		for q in l:
 			if q.id == sig:
 				_q = q
@@ -809,7 +809,7 @@ class Menu extends Pieza:
 
 
 ## Últimas líneas de conversación y barra de experiencia.
-class Charla extends Pieza:
+class Tira extends Pieza:
 	var nivel := 0
 	var xp := 0.0
 	var _l: Array = []
@@ -1231,18 +1231,24 @@ class Caido extends Pieza:
 			Ui.escribe(self, Ui.letra, Vector2(c, size.y - 120), "Observas a " + h.partida.observado().nombre, 17, Color("#cfe8ff"), 1, 5)
 
 
-## Hallazgo de un objeto legendario o mejor: se celebra como merece.
-class Hallazgo extends Pieza:
+## Hallazgo de un objeto legendario o mítico (los ancestrales tienen su propia escena: véase Hallazgo).
+class Trofeo extends Pieza:
 	var _cola: Array = []
 	var _it := {}
 	var _t := 0.0
-	var _dura := 3.4
+	const _dura := 3.2
 
 	func _ready() -> void:
 		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		visible = false
 
 	func pon(it: Dictionary, clase: String) -> void:
+		if int(it.r) >= 6:
+			Novedades.anc[it.d] = Time.get_ticks_msec()
+			Hallazgo.ancestral(it.d, 0, clase, "", true)
+			h.partida.cam.sacude(1.0)
+			h.partida.vibra(400)
+			return
 		_cola.append([it, clase])
 
 	func _process(d: float) -> void:
@@ -1253,12 +1259,8 @@ class Hallazgo extends Pieza:
 			_it = x[0]
 			_it.ic = Aspecto.icono(_it.d, int(_it.r), x[1])
 			_t = 0.0
-			_dura = 3.2 if int(_it.r) < 6 else 6.5
 			visible = true
-			Sonido.toca("hallazgo" if int(_it.r) < 6 else "ancestral")
-			if int(_it.r) >= 6:
-				h.partida.cam.sacude(1.0)
-				h.partida.vibra(400)
+			Sonido.toca("hallazgo")
 		_t += d
 		if _t > _dura:
 			_it = {}
@@ -1272,31 +1274,22 @@ class Hallazgo extends Pieza:
 		var r := int(_it.r)
 		var col: Color = Datos.rareza_c(r)
 		var a := clampf(_t / .18, 0, 1) * clampf((_dura - _t) / .5, 0, 1)
-		var anc := r >= 6
-		var c := Vector2(size.x / 2, size.y * (.30 if not anc else .40))
-		if anc:
-			draw_rect(Rect2(Vector2.ZERO, size), Color(.02, .0, .03, .74 * a))
-			var q := clampf(_t / .5, 0, 1)
-			draw_rect(Rect2(Vector2.ZERO, size), Color(1, .95, .85, maxf(0.0, .9 - q * .9)))
+		var c := Vector2(size.x / 2, size.y * .30)
 		var e := 1.0 + .5 * pow(1.0 - clampf(_t / .32, 0, 1), 3)
-		var R := (128.0 if not anc else 250.0) * (.9 + .1 * sin(_t * 3.0))
+		var R := 128.0 * (.9 + .1 * sin(_t * 3.0))
 		draw_set_transform(c, _t * .5)
 		Ui.dibuja(self, "rayos", Rect2(-R, -R, R * 2, R * 2), Color(col, .75 * a))
 		draw_set_transform(c, -_t * .33)
 		Ui.dibuja(self, "rayos", Rect2(-R * .8, -R * .8, R * 1.6, R * 1.6), Color(col.lightened(.4), .5 * a))
 		draw_set_transform(Vector2.ZERO)
 		Ui.dibuja(self, "brillo", Rect2(c - Vector2(R, R) * .8, Vector2(R, R) * 1.6), Color(col, .8 * a))
-		var l := (92.0 if not anc else 168.0) * e
+		var l := 92.0 * e
 		var ti: Color = _it.ic[1]
 		Ui.dibuja(self, _it.ic[0], Rect2(c - Vector2(l, l) / 2, Vector2(l, l)), Color(1, 1, 1, a).lerp(Color(ti.r, ti.g, ti.b, a), ti.a * .5))
-		var y := c.y + (76.0 if not anc else 138.0)
+		var y := c.y + 76.0
 		var d: Dictionary = Datos.objetos.get(_it.d, {})
-		Ui.escribe(self, Ui.titular, Vector2(c.x, y), d.get("name", ""), 28 if not anc else 44, Color(col.lightened(.25), a), 1, 9)
-		Ui.escribe(self, Ui.gorda, Vector2(c.x, y + (24 if not anc else 32)), "OBJETO " + Datos.rareza_n(r).to_upper(), 16 if not anc else 21, Color(1, .95, .85, a), 1, 5)
-		if anc and d.get("lore", "") != "" and _t > 1.0:
-			var an := minf(700.0, size.x - 200)
-			draw_multiline_string_outline(Ui.cursiva, Vector2(c.x - an / 2, y + 66), d.lore, HORIZONTAL_ALIGNMENT_CENTER, an, 19, 3, 5, Color(0, 0, 0, .8 * a))
-			draw_multiline_string(Ui.cursiva, Vector2(c.x - an / 2, y + 66), d.lore, HORIZONTAL_ALIGNMENT_CENTER, an, 19, 3, Color(.95, .9, 1, a * clampf(_t - 1.0, 0, 1)))
+		Ui.escribe(self, Ui.titular, Vector2(c.x, y), d.get("name", ""), 28, Color(col.lightened(.25), a), 1, 9)
+		Ui.escribe(self, Ui.gorda, Vector2(c.x, y + 24), "OBJETO " + Datos.rareza_n(r).to_upper(), 16, Color(1, .95, .85, a), 1, 5)
 
 
 ## Se ha perdido la conexión.

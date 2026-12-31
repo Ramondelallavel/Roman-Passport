@@ -8,6 +8,7 @@ const ICONO := {"region": "me_mapa", "mazmorra": "me_mazmorra", "altar": "me_jef
 	"mundial": "me_mundial", "gremio": "me_gremio", "arena": "me_arena", "fosa": "me_fosa", "jcj": "me_pvp"}
 
 static var _pide := false
+static var luego: Variant = null       ## destino elegido al terminar una partida: lo recoge la raíz
 
 
 ## ¿Se decide entre todos en la sala? Explorar una región es siempre cosa de cada uno.
@@ -80,3 +81,63 @@ static func cara(d: Variant) -> String:
 		"altar", "secreto", "evento", "mundial", "gremio":
 			j = d.ref
 	return "r_" + j if j != "" and Ui.hay("r_" + j) else String(ICONO.get(d.modo, "me_mapa"))
+
+
+## Lleva a donde se cumple un objetivo de misión: viaja a la región o abre la pantalla que toca.
+static func hacia(o: Dictionary, reg := "") -> void:
+	var id: String = o.get("id", "")
+	match String(o.get("t", "")):
+		"dungeon":
+			if Datos.mazmorras.has(id):
+				Ui.abre("desafio", {"tipo": "mazmorra", "id": id})
+			else:
+				Ui.abre("mapa", {"ver": "mazmorras"})
+		"boss":
+			for r: Dictionary in Datos.regiones:
+				if r.boss == id:
+					Ui.abre("desafio", {"tipo": "altar", "id": id})
+					return
+				for m: Dictionary in r.dungeons:
+					if m.boss == id:
+						Ui.abre("desafio", {"tipo": "mazmorra", "id": m.id})
+						return
+			Ui.abre("jefes")
+		"arena", "wave":
+			if Datos.arenas.has(id):
+				Ui.abre("desafio", {"tipo": "arena", "id": id})
+			else:
+				Ui.abre("mapa", {"ver": "arenas"})
+		"world":
+			Ui.abre("jefes", {"ver": "mundial"})
+		"forge", "plus":
+			Ui.abre("inventario", {"ver": "forja"})
+		"equip":
+			Ui.abre("inventario")
+		"abyss":
+			Ui.abre("fosa")
+		"coop":
+			Ui.abre("multijugador")
+		"pvp":
+			Ui.abre("coliseo")
+		"guild", "guildboss":
+			Ui.abre("gremio")
+		"daily":
+			Ui.abre("misiones", {"ver": "dia"})
+		_:
+			var r := reg
+			if o.get("t", "") == "visit":
+				r = id.get_slice(":", 0)
+			elif o.get("t", "") == "event" and Datos.reg.has(id):
+				r = id
+			if not Datos.reg.has(r):
+				r = Sesion.heroe().get("reg", "bosque")
+			a({"modo": "region", "ref": r, "dif": 0})
+
+
+## Primer objetivo que le falta a una misión en curso (o vacío).
+static func falta(q: Dictionary, h: Dictionary) -> Dictionary:
+	var l := Progreso.lineas(q, h)
+	for i in l.size():
+		if int(l[i][1]) < int(l[i][2]):
+			return q.obj[i]
+	return {}
