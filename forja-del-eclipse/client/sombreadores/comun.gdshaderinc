@@ -70,6 +70,16 @@ float despeja(vec3 p, vec3 cam, mat4 proy) {
 	return smoothstep(0.9, 2.3, d + smoothstep(L - 2.4, L - 0.9, t) * 1.5);
 }
 
+// Para la copa entera de un árbol: 0 = el jugador queda detrás, 1 = no estorba. «base»: pie del tronco.
+float copa(vec3 base, vec3 cam, mat4 proy) {
+	if (proy[3][3] > 0.5) {
+		return 1.0;
+	}
+	vec2 c = normalize(cam.xz - heroe.xz);
+	vec2 q = base.xz - heroe.xz;
+	return smoothstep(2.6, 4.6, length(q - c * clamp(dot(q, c), 0.8, 6.5)));
+}
+
 // Reflejo de un cielo: horizonte claro, franja cálida del sol y suelo oscuro.
 vec3 reflejo_de(vec3 r, float rug, vec3 cie, vec3 sue, vec3 so) {
 	float f = mix(9.0, 2.0, rug);

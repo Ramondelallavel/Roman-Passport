@@ -7,6 +7,7 @@ uniform sampler2D hojas : source_color, filter_linear_mipmap, repeat_disable;
 varying vec3 mundo;
 varying vec3 nor;
 varying vec4 vc;
+varying float tapa;
 
 void vertex() {
 	vec3 o = MODEL_MATRIX[3].xyz;
@@ -20,6 +21,7 @@ void vertex() {
 	mundo = c;
 	nor = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	vc = COLOR;
+	tapa = copa(o, CAMERA_POSITION_WORLD, PROJECTION_MATRIX);
 	float t = azar(floor(o.xz * 3.0));
 	vc.g = mix(vc.g, t, 0.5);
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(c, 1.0)).xyz;
@@ -35,7 +37,7 @@ void fragment() {
 	ALBEDO = c;
 	EMISSION = c * (ambiente(nor) + l.rgb * 0.8);
 	ROUGHNESS = 1.0;
-	float v = despeja(mundo, CAMERA_POSITION_WORLD, PROJECTION_MATRIX);
+	float v = min(despeja(mundo, CAMERA_POSITION_WORLD, PROJECTION_MATRIX), mix(0.14, 1.0, tapa));
 	if (v < 1.0 && trama(FRAGCOORD.xy) > v * 0.92 + 0.06) {
 		discard;
 	}

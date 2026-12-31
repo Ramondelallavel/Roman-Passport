@@ -136,6 +136,7 @@ func aplica(x: Variant) -> void:
 	if not que.is_empty():
 		cambia.emit(que)
 	if x.get("gan") is Dictionary:
+		x.gan.av = x.get("av")  # quien enseña el botín sabe así qué piezas tendrán su propia escena
 		ganado.emit(x.gan)
 	if x.get("av") is Array and not x.av.is_empty():
 		hecho.emit(x.av)

@@ -55,6 +55,9 @@ func _ganado(g: Dictionary) -> void:
 	if _en_juego():
 		return
 	var l := lista(g)
+	for a: Dictionary in Sesion._l(g, "av"):
+		if a.k == "ancestral":  # sale aparte, en su cinemática: aquí le quitaría la sorpresa
+			l = l.filter(func(e: Dictionary) -> bool: return not (e.get("it") is Dictionary and int(e.it.r) == 6 and e.it.d == a.id))
 	if g.get("otr") is Array:
 		for s in g.otr:
 			Ui.aviso(str(s), "tesoro")
@@ -202,7 +205,7 @@ func _aviso(cod: int, d: Variant) -> void:
 			rotulo("Anuncio", x.get("t", ""), "me_noticias", Ui.AZUL)
 			Ui.aviso(x.get("t", ""), "aviso", "me_noticias", 9.0)
 		7 when Config.v("avisos"):
-			Ui.aviso("%s ha conseguido %s, ancestral n.º %d del mundo" % [x.get("nick", ""), x.get("nom", ""), int(x.get("n", 0))], "tesoro", "", 7.0)
+			_pregona("%s ha conseguido %s, ancestral n.º %d del mundo" % [x.get("nick", ""), x.get("nom", ""), int(x.get("n", 0))], x.get("nick", "") == Sesion.E.get("nick", ""))
 		8:
 			var m: Variant = Sesion.E.get("mundo", {}).get("mun")
 			if m is Dictionary:
@@ -218,6 +221,15 @@ func _aviso(cod: int, d: Variant) -> void:
 				cola_modo = ""
 				if x.get("t", "") != "":
 					Ui.aviso(x.t, "aviso")
+
+
+## El hallazgo propio se anuncia cuando termina su cinemática.
+func _pregona(s: String, mio: bool) -> void:
+	if mio:
+		await get_tree().create_timer(2.5).timeout
+		while Hallazgo.ocupado():
+			await get_tree().create_timer(.4).timeout
+	Ui.aviso(s, "tesoro", "", 7.0)
 
 
 func _gremio(x: Dictionary) -> void:

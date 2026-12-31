@@ -924,7 +924,9 @@ func _b_ritual() -> void:
 	elif it.get("k", false):
 		falta = "La pieza está bloqueada con candado"
 	var co := {"c": {"oro": R.gold, "fragmentos": R.fragmentos}, "m": R.mat}
-	_der.add_child(Ui.parrafo("La pieza mítica se consume y renace como ancestral: numerada, con poder propio y anunciada a todo el servidor. Conserva su mejora, su encantamiento y sus gemas.", 16, Ui.SUAVE))
+	var def: Dictionary = Datos.objetos.get(it.get("d", ""), {})
+	var leyenda: bool = def.get("slot", "") in ["amuleto", "reliquia"] or def.get("slot", "") == "arma" and Aspecto.puede(Sesion.heroe().get("cls", ""), it.d)
+	_der.add_child(Ui.parrafo(("La pieza mítica se consume y renace como una ancestral de leyenda, con nombre y poder propios." if leyenda else "La pieza mítica se consume y renace como ancestral: sus atributos mejoran y despierta uno más.") + " Queda numerada y se anuncia a todo el servidor. Conserva su mejora, su encantamiento y sus gemas.", 16, Ui.SUAVE))
 	_der.add_child(_pago(co))
 	if falta != "":
 		_der.add_child(Ui.t(falta, 18, Ui.MAL, Ui.gorda, 1))

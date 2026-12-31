@@ -3,6 +3,8 @@ extends Node
 ##   godot … res://pruebas/robot.tscn -- servidor=… perfil=… sal=<carpeta> "guion=e,2;f,uno;T,Jugar;fin"
 ## Órdenes: e,<seg> espera · f,<nombre> foto · t,x,y toca · T,<texto>[,n] toca el botón con ese texto · w,<texto>[,seg] espera un texto
 ##   c,<n>,<texto> escribe en el campo n · a,<pantalla>[,json] abre · z cierra · Z cierra todo · b atrás · arr,x0,y0,x1,y1 arrastra
+##   v,{"modo":…,"ref":…,"dif":0} viaja a una partida
+##   g,<nombre> graba el sonido hasta la siguiente «g» · son dice qué suena
 ##   k,<tecla>,<seg> mantiene una tecla · p lista lo que se ve · op,<operación>[,json] · x,<expresión> · fin
 
 var arg := {}
@@ -18,7 +20,9 @@ func _ready() -> void:
 	_sal = arg.get("sal", OS.get_user_data_dir())
 	if arg.has("calidad"):
 		Config.pon("calidad", int(arg.calidad))
-	Config.pon("musica", 0.0)
+	Config.pon("musica", float(arg.get("musica", 0.0)))
+	if arg.has("musica"):
+		Config.pon("efectos", .9)
 	_dib = DisplayServer.get_name() != "headless"
 	_dibuja(false)
 	add_child((load("res://principal.tscn") as PackedScene).instantiate())
@@ -63,6 +67,14 @@ func _sigue() -> void:
 			"arr":
 				var v := r.split_floats(",")
 				await _arrastra(Vector2(v[0], v[1]), Vector2(v[2], v[3]), v[4] if v.size() > 4 else .4)
+			"g":
+				_graba(r)
+			"son":
+				print("ROBOT sonido: ", Sonido.estado())
+			"v":   # v,{"modo":"region","ref":"bosque","dif":0} entra en una partida
+				print("ROBOT viaja: ", await Viaje.a(JSON.parse_string(r)))
+			"orf":
+				Node.print_orphan_nodes()
 			"p":
 				print("ROBOT ve: ", _ve())
 			"op":
@@ -103,9 +115,29 @@ func _sigue() -> void:
 				print("ROBOT estado: pila=", Ui.pila.map(func(p: Pantalla) -> String: return p.nombre), " dlg=", Ui._dialogos.size(), " red=", Red.estado, " heroe=", Sesion.heroe().get("name", "-"), " nodos=", Performance.get_monitor(Performance.OBJECT_NODE_COUNT), " huérfanos=", Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 			"fin":
 				break
+	_graba("") if _rec else null
 	print("ROBOT fin")
 	_dibuja(true)
 	get_tree().quit()
+
+
+var _rec: AudioEffectRecord
+var _rec_n := ""
+
+
+## Graba lo que saldría por los altavoces, ya mezclado y limitado.
+func _graba(n: String) -> void:
+	if _rec == null:
+		_rec = AudioEffectRecord.new()
+		AudioServer.add_bus_effect(0, _rec)
+	if _rec.is_recording_active():
+		var w := _rec.get_recording()
+		_rec.set_recording_active(false)
+		if w:
+			w.save_to_wav("%s/%s.wav" % [_sal, _rec_n])
+	if n != "":
+		_rec_n = n
+		_rec.set_recording_active(true)
 
 
 func _foto(n: String) -> void:

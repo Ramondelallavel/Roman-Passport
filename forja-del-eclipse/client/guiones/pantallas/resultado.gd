@@ -49,11 +49,17 @@ func abre(a: Dictionary) -> void:
 		p.add_child(Ui.parrafo("El servidor aún no ha podido confirmar el guardado de esta partida y lo está reintentando. Si al volver al campamento falta algo, espera un momento y entra de nuevo.", 15, Ui.ORO))
 		_col.add_child(Ui.panel("Hundido", p))
 	_col.add_child(_botones())
-	Sonido.toca("victoria" if gana else "derrota")
+	get_tree().create_timer(3.4).timeout.connect(_calma)
 	# entra con un suave fundido
 	modulate.a = 0
 	var tw := create_tween()
 	tw.tween_property(self, "modulate:a", 1.0, .35)
+
+
+## Tras la fanfarria, la música tranquila del campamento.
+func _calma() -> void:
+	if is_inside_tree() and not is_queued_for_deletion():
+		Sonido.musica("campamento", 3.0)
 
 
 func _titulo() -> String:

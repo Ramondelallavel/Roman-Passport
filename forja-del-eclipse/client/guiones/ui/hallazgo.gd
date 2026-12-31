@@ -338,7 +338,7 @@ func _draw() -> void:
 		_dibuja_ancestral()
 		return
 	var a := clampf(_t / .2, 0, 1)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(.012, .010, .025, .84 * a))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(.012, .010, .025, .92 * a))
 	var col: Color = Datos.rareza_c(_mejor)
 	var ab := clampf((_t - _t0 + .45) / .5, 0, 1) if q.cofre != "" else a
 	var cc := _centro_cofre() if q.cofre != "" else Vector2(size.x / 2, size.y * .40)
