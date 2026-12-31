@@ -67,6 +67,10 @@ mapa_dim={
 "type": "vec2",
 "value": Vector2(64, 64)
 }
+claridad={
+"type": "float",
+"value": 0.15
+}
 heroe={
 "type": "vec3",
 "value": Vector3(0, -100, 0)

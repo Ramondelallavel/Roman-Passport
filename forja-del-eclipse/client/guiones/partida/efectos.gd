@@ -32,6 +32,7 @@ var _moviles: Array = []      ## objetos en vuelo
 var _focos := [[0.0, 0.0, Vector3.ZERO, Color.BLACK, 0.0, 0.0], [0.0, 0.0, Vector3.ZERO, Color.BLACK, 0.0, 0.0]]
 var _foco_on := [true, true]
 var _rastros: Array = []      ## manchas recientes del suelo: [posición, radio, hasta cuándo]
+var _ondas: Array = []        ## ondas recientes, para que muchas a la vez no lo quemen todo: [posición, radio, hasta cuándo]
 
 
 func _init() -> void:
@@ -85,6 +86,7 @@ func _process(d: float) -> void:
 ## Borra todo lo que esté en pantalla (cambio de mapa o de ronda).
 func limpia() -> void:
 	_rastros.clear()
+	_ondas.clear()
 	_luego.clear()
 	for v in _vivos:
 		if is_instance_valid(v[1]):
@@ -161,12 +163,27 @@ func zona(forma: int, p: Vector3, dir: float, r: float, r2: float, medio: float,
 	var ez := (r2 if forma == LINEA else r) + .25
 	var y := ALTO_SUELO + (.015 if modo == AVISO else (.0 if modo != MANCHA else -.015)) + fmod(p.x * .37 + p.z * .53, 1.0) * .008
 	n.transform = Transform3D(Basis(Vector3.UP, -dir) * Basis.from_scale(Vector3(ex, 1, ez)), Vector3(p.x, y + (0.0 if padre else _y(p)), p.z))
+	if modo == ONDA:
+		color.a *= _hueco(p, r)
 	n.set_instance_shader_parameter("color", color)
 	n.set_instance_shader_parameter("forma", Vector4(forma, r, r2, medio))
 	n.set_instance_shader_parameter("marcha", Vector4(reloj, dur, modo, fmod(p.x * 3.1 + p.z * 1.7, 50.0)))
 	if not permanente:
 		_caduca(n, dur + .05)
 	return n
+
+
+## Fuerza con que se dibuja una onda según las que ya hay encima: en los combates multitudinarios cada una pesa menos.
+func _hueco(p: Vector3, r: float) -> float:
+	var n := 0
+	for i in range(_ondas.size() - 1, -1, -1):
+		var o: Array = _ondas[i]
+		if o[2] < reloj:
+			_ondas.remove_at(i)
+		elif (o[0] as Vector3).distance_to(p) < (float(o[1]) + r) * .6:
+			n += 1
+	_ondas.append([p, r, reloj + .3])
+	return 1.0 / (1.0 + .4 * n)
 
 
 func retalla(n: MeshInstance3D, forma: int, r: float, r2 := 0.0, medio := 0.0) -> void:

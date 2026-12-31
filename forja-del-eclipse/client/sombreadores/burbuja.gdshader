@@ -16,5 +16,5 @@ void fragment() {
 	float n = ruido(lp.xy * 7.0 + vec2(reloj * 0.6, marcha.w)) * ruido(lp.zy * 9.0 - vec2(0.0, reloj * 0.9)) ;
 	float k = f * 1.15 + n * 0.55 + marcha.z;
 	k *= marcha.y > 0.0 ? smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.88, t) : 1.0;
-	ALBEDO = color.rgb * k * color.a;
+	ALBEDO = color.rgb * k * color.a * mix(1.0, 0.7, claridad);
 }

@@ -28,6 +28,8 @@ func _ready() -> void:
 	var info: Array = mapa.info if mapa.get("info") is Array else []
 	pa = Partida.new()
 	add_child(pa)
+	pa.hud.lec.process_mode = Node.PROCESS_MODE_DISABLED  # nadie maneja: los consejos solo taparían la vista
+	pa.hud.lec.hide()
 	pa.destino = {"run": "x", "modo": {"region": "region", "mazmorra": "mazmorra", "arena": "arena", "fosa": "fosa", "jcj": "jcj"}.get(String(info[0]) if not info.is_empty() else "", "altar"), "ref": info[1] if info.size() > 1 else "", "dif": 0}
 	pa.run = "x"
 	pa.set_process(true)

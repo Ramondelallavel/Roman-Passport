@@ -69,9 +69,11 @@ void fragment() {
 		float e = 1.0 - pow(1.0 - t, 3.0);
 		float frente = f == 2 ? smoothstep(0.35, 0.0, abs(p.y) / max(forma.z, 0.01) - 0.55) : smoothstep(0.24, 0.0, abs(av - e * 0.98));
 		float n = ruido(p * 2.2 + marcha.w) * 0.6 + 0.4;
-		a = dentro * (frente * 0.95 + (1.0 - t) * 0.42 * n) * pow(1.0 - t, 1.3);
-		c = mix(c, vec3(1.0), 0.35 * (1.0 - t));
-		op = 0.15;
+		a = dentro * (frente * 0.90 + (1.0 - t) * 0.36 * n) * pow(1.0 - t, 1.3);
+		float g = dot(c, vec3(0.3, 0.59, 0.11));
+		c = max(vec3(0.0), mix(vec3(g), c, 1.35)) * (1.12 - 0.34 * g);   // los colores casi blancos se tiñen más y brillan menos
+		c = mix(c, vec3(1.0), 0.16 * (1.0 - t));
+		op = 0.55;
 	} else if (m == 3) {
 		float borde = smoothstep(0.14, 0.0, abs(d + 0.07));
 		float on = smoothstep(0.25, 0.0, abs(fract(av * 1.5 - reloj * 0.6) - 0.5) - 0.1);
@@ -89,7 +91,10 @@ void fragment() {
 		op = 0.2;
 	}
 	a = clamp(a * color.a, 0.0, 1.0);
-	ALBEDO = c * a * (m == 4 ? 1.0 : 1.35);
+	if (m != 4) {
+		op = mix(op, max(op, 0.80), claridad);
+	}
+	ALBEDO = c * a * (m == 4 ? 1.0 : mix(1.30, 0.98, claridad));
 	ALPHA = a * op;
 	FOG = vec4(0.0);
 }

@@ -831,6 +831,10 @@ class Tira extends Pieza:
 		h.mando.botones["chat"] = {"q": Rect2(), "on": true, "cb": func() -> void: Ui.abre("chat")}
 
 	func linea(n: String, t: String, c: Color) -> void:
+		if n == "" and not _l.is_empty() and _l[-1][0] == "" and _l[-1][1] == t:
+			_l[-1][3] = Time.get_ticks_msec() / 1000.0
+			queue_redraw()
+			return
 		_l.append([n, t, c, Time.get_ticks_msec() / 1000.0])
 		if _l.size() > 4:
 			_l.pop_front()

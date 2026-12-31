@@ -7,6 +7,7 @@ static func aplica(tm: Dictionary) -> void:
 	RenderingServer.global_shader_parameter_set("amb_cielo", Color(tm.amb[0]))
 	RenderingServer.global_shader_parameter_set("amb_suelo", Color(tm.amb[1]))
 	RenderingServer.global_shader_parameter_set("sol_color", Color(tm.sol) * float(tm.sole))
+	RenderingServer.global_shader_parameter_set("claridad", float(tm.get("claro", .15)))
 
 
 static func entorno(tm: Dictionary, dist: float) -> Environment:

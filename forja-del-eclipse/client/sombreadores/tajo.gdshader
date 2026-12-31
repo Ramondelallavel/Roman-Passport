@@ -25,5 +25,5 @@ void fragment() {
 	float hilo = smoothstep(0.80, 0.95, UV.y) * smoothstep(1.0, 0.96, UV.y);
 	float n = ruido(vec2(UV.x * 9.0 + extra.z, UV.y * 4.0 - reloj * 3.0));
 	float k = cola * (filo * (0.45 + 0.5 * n) + hilo * 1.3) * (1.0 - smoothstep(0.55, 1.0, t));
-	ALBEDO = mix(color.rgb, vec3(1.0), hilo * 0.5) * k * color.a * 1.5;
+	ALBEDO = mix(color.rgb, vec3(1.0), hilo * 0.5) * k * color.a * mix(1.5, 0.95, claridad);
 }

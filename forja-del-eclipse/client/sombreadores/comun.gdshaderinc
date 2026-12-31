@@ -9,6 +9,7 @@ global uniform vec4 foco_a;             // luces de efectos: xyz posición · w 
 global uniform vec4 foco_a_color : source_color;
 global uniform vec4 foco_b;
 global uniform vec4 foco_b_color : source_color;
+global uniform float claridad;          // 0 suelo oscuro · 1 nieve: sobre lo claro los efectos cubren en vez de sumar luz
 
 float azar(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -36,7 +37,7 @@ float _haz(vec3 p, vec4 f) {
 vec4 lamparas(vec3 p) {
 	vec4 l = texture(mapa_luz, p.xz / mapa_dim);
 	l.rgb *= 1.7;
-	l.rgb += foco_a_color.rgb * (foco_a_color.a * 4.0) * _haz(p, foco_a) + foco_b_color.rgb * (foco_b_color.a * 4.0) * _haz(p, foco_b);
+	l.rgb += (foco_a_color.rgb * foco_a_color.a * _haz(p, foco_a) + foco_b_color.rgb * foco_b_color.a * _haz(p, foco_b)) * (4.0 - 2.8 * claridad);
 	l.rgb /= 1.0 + max(0.0, max(l.r, max(l.g, l.b)) - 0.9) * 0.75;   // varias luces juntas no queman la imagen
 	float d = length(p.xz - heroe.xz) / 7.0;
 	l.rgb += vec3(1.0, 0.86, 0.66) * 0.16 * max(0.0, 1.0 - d * d);

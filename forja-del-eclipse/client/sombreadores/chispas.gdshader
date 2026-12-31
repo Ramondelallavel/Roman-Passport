@@ -129,7 +129,7 @@ void fragment() {
 	vec3 c = mix(color.rgb, color_b.rgb, smoothstep(0.15, 0.9, edad));
 	c = mix(c, vec3(1.0), centro * 0.45 * (1.0 - color_b.a));
 	k = clamp(k * color.a, 0.0, 1.0);
-	ALBEDO = c * k * mix(1.5, 1.0, color_b.a);
-	ALPHA = k * color_b.a;
+	ALBEDO = c * k * mix(mix(1.5, 1.05, claridad), 1.0, color_b.a);
+	ALPHA = k * max(color_b.a, claridad * 0.75);
 	FOG = vec4(0.0);
 }

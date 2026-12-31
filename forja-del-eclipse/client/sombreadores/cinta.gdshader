@@ -69,5 +69,5 @@ void fragment() {
 		k = smoothstep(1.0, 0.0, v) * pow(UV.x, 1.5);
 		vida = 1.0 - t;
 	}
-	ALBEDO = mix(color.rgb, vec3(1.0), nucleo * 0.6) * k * vida * color.a * 1.4;
+	ALBEDO = mix(color.rgb, vec3(1.0), nucleo * 0.6) * k * vida * color.a * mix(1.4, 0.95, claridad);
 }

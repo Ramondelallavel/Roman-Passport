@@ -164,6 +164,8 @@ const GRUPO := [0, 1, 2, 0, 0, 3, 0, 4, 5]
 
 
 ## Redondea los contornos escalonados de la rejilla sin apartarse más de 0,42 m de la colisión real.
+var _contorno := PackedInt32Array()  ## ternas: esquina del contorno y sus dos vecinas en él
+
 func _suaviza() -> void:
 	var n := (W + 1) * (H + 1)
 	_px.resize(n)
@@ -215,6 +217,7 @@ func _suaviza() -> void:
 			var y := i / (W + 1)
 			_px[i] = clampf(nx[q], x - .42, x + .42)
 			_pz[i] = clampf(nz[q], y - .42, y + .42)
+	_contorno = lista
 
 
 func _fbm(n: FastNoiseLite, x: float, y: float) -> float:
@@ -292,6 +295,11 @@ func _alturas() -> void:
 						d = mini(d, _dist[q[1] * W + q[0]])
 				h = minf(cor * (.7 + .6 * r) + mini(d, 5) * sube * (.4 + 1.2 * r), .45 + t * .85)
 			_alt[i] = h
+	if inte:
+		# en los muros en diagonal las esquinas alternan alta y baja: manda la baja, y el borde queda seguido
+		var antes := _alt.duplicate()
+		for q in range(0, _contorno.size(), 3):
+			_alt[_contorno[q]] = minf(antes[_contorno[q]], minf(antes[_contorno[q + 1]], antes[_contorno[q + 2]]))
 	if nat:
 		_lima(.45 if inte else .38)
 

@@ -342,7 +342,7 @@ func _mapa(m: Dictionary) -> void:
 	ctl.plano = plano
 	ctl.coloca(Vector2(m.ini[0], m.ini[1]))
 	var ack := int(m.get("ack", 0))
-	if ControlHeroe._menor_igual(ctl.seq, ack):
+	if ctl.seq == 0 or ControlHeroe._menor_igual(ctl.seq, ack):
 		ctl.seq = ack
 	sin_pociones = m.get("pvp", false)
 	if not igual:
