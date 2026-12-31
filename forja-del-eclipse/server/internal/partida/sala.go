@@ -328,7 +328,7 @@ func (s *Sala) Entra(uid string) {
 			return
 		}
 		delete(s.res, uid)
-		m = &Miembro{Tarjeta: x.t, cubo: 8, at: s.reloj}
+		m = &Miembro{Tarjeta: x.t, cubo: 8, at: s.reloj, chat: -9}
 		m.Eq = s.equipoLibre()
 		s.ms = append(s.ms, m)
 		s.manda(map[string]any{"k": "entra", "u": uid, "n": m.Nick}, uid)

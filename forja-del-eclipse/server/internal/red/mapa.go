@@ -27,6 +27,7 @@ type MsgMapa struct {
 	Info   []any       `json:"info"`
 	Yo     int         `json:"yo"`
 	Tick   int         `json:"tick"`
+	Ack    uint16      `json:"ack"` // último control procesado: quien se reconecta numera a partir de aquí
 	PvP    bool        `json:"pvp"`
 	Dif    int         `json:"dif"`
 	Afijos []string    `json:"afijos,omitempty"`
@@ -68,6 +69,9 @@ func Mapa(w *sim.World, u *sim.Unit) *MsgMapa {
 	o := &MsgMapa{Ver: w.MapVer, W: m.W, H: m.H, C: m.Codifica(), Tema: m.Theme, Sem: m.Seed, Tipo: m.Kind, Ini: [2]float64{m.Start.X, m.Start.Y}, Radio: m.Radius, Cen: [2]float64{m.Center.X, m.Center.Y}, Tick: w.Tick, PvP: w.PvP, Dif: w.Diff.ID}
 	if u != nil {
 		o.Yo = int(u.ID)
+		if u.P != nil {
+			o.Ack = u.P.Ack
+		}
 	}
 	if w.Mode != nil {
 		o.Info = w.Mode.Info(w)

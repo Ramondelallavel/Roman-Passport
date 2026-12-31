@@ -250,7 +250,8 @@ var migraciones = []string{
 		uid UUID,
 		data JSONB
 	);
-	CREATE TABLE fe_ajuste (k TEXT PRIMARY KEY, v JSONB NOT NULL);`,
+	CREATE TABLE fe_ajuste (k TEXT PRIMARY KEY, v JSONB NOT NULL);
+	CREATE SEQUENCE fe_cambio CACHE 1;`,
 }
 
 const candado = 0x46453031 // identifica el bloqueo de migración y de tareas periódicas

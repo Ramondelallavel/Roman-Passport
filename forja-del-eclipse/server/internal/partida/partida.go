@@ -54,7 +54,7 @@ type hueco struct {
 	e       *red.Enlace // nil mientras está desconectado
 	con     bool
 	ver     int
-	vuelo   bool    // guardado sin confirmar
+	vuelo   int     // guardados sin confirmar
 	ult     float64 // último guardado
 	act     float64 // última acción real
 	aviso   bool    // ya se le ha avisado de su inactividad
@@ -84,6 +84,7 @@ type Partida struct {
 	todos   map[string]*juego.Rival
 	mq      sync.Mutex
 	vueltos []func()
+	muerta  bool    // no habrá más pasos
 	cerrada bool    // el desenlace ya se ha repartido
 	finT    float64 // reloj tras el desenlace
 	reloj   float64
@@ -140,10 +141,41 @@ func (p *Partida) Admite(uid string) bool {
 	return p.hs[uid] != nil || p.res[uid] != nil && !p.cerrada
 }
 
+// encola deja un trabajo para el próximo paso de la partida; si ya no habrá más pasos, se hace en el acto.
 func (p *Partida) encola(f func()) {
 	p.mq.Lock()
-	p.vueltos = append(p.vueltos, f)
+	if !p.muerta {
+		p.vueltos = append(p.vueltos, f)
+		p.mq.Unlock()
+		return
+	}
 	p.mq.Unlock()
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	f()
+}
+
+// muere atiende lo que quedara en la cola cuando la partida no va a dar más pasos (con p.mu tomado).
+func (p *Partida) muere() {
+	p.mq.Lock()
+	l := p.vueltos
+	p.vueltos, p.muerta = nil, true
+	p.mq.Unlock()
+	for _, f := range l {
+		f()
+	}
+}
+
+// entrega hace llegar unos cambios de la cuenta a su dueño: por la partida si sigue en ella o como aviso si no.
+func (p *Partida) entrega(h *hueco, s *juego.Sinc) {
+	if s == nil {
+		return
+	}
+	if p.hs[h.uid] != h {
+		p.A.J.Ext.Avisa(h.uid, juego.AvDatos, "datos", s)
+	} else if h.con { // quien está desconectado pedirá el estado completo al volver
+		p.Red.Manda(h.uid, red.OpDatos, red.JSON(s))
+	}
 }
 
 func (p *Partida) recogeVueltos() {
@@ -193,7 +225,7 @@ func (p *Partida) Entra(uid string) {
 			return
 		}
 		f := x.f
-		h = &hueco{uid: uid, f: f, ult: p.reloj, act: p.W.T, cubo: 10}
+		h = &hueco{uid: uid, f: f, ult: p.reloj, act: p.W.T, cubo: 10, chat: -9}
 		h.u = p.W.AddPlayer(f.S)
 		if p.P.Modo != juego.MJcj {
 			h.l = p.R.Entra(h.u, f)
@@ -296,12 +328,12 @@ func (p *Partida) olvida(uid string) {
 
 // guarda envía a la base de datos lo pendiente de un jugador (uno en vuelo como mucho).
 func (p *Partida) guarda(h *hueco) {
-	if h.l == nil || h.vuelo || p.cerrada {
+	if h.l == nil || h.vuelo > 0 || p.cerrada {
 		return
 	}
 	x, seq := p.R.Toma(h.l)
 	h.ult = p.reloj
-	h.vuelo = true
+	h.vuelo++
 	p.A.G.Manda(&juego.Guardado{UID: h.uid, Run: p.Run, H: h.f.H, P: p.P, Seq: seq, Lote: x, Fin: func(v *juego.Vuelto) {
 		p.encola(func() { p.vuelve(h, v) })
 	}})
@@ -309,16 +341,14 @@ func (p *Partida) guarda(h *hueco) {
 
 // vuelve aplica el resultado de un guardado.
 func (p *Partida) vuelve(h *hueco, v *juego.Vuelto) {
-	h.vuelo = false
+	h.vuelo--
+	p.entrega(h, v.S)
 	if p.hs[h.uid] != h {
 		return
 	}
 	if v.Err != nil {
 		p.avisa(h, "guardado", "No se ha podido guardar parte de tu progreso")
 		return
-	}
-	if v.S != nil && h.con {
-		p.Red.Manda(h.uid, red.OpDatos, red.JSON(v.S))
 	}
 	if h.l == nil || v.Lvl == 0 {
 		return
@@ -370,15 +400,16 @@ func (p *Partida) Paso() bool {
 			if !h.con {
 				h.res += sim.DT
 			}
-			if !h.con && !h.vuelo && h.res > 40 { // margen para volver y ver el resumen
+			if !h.con && h.vuelo == 0 && h.res > 40 { // margen para volver y ver el resumen
 				p.quita(h, false)
 			}
 		}
-		if len(p.orden) == 0 && p.finT > 2 || p.finT > despedida {
+		if len(p.orden) == 0 && p.finT > 2 || p.finT > despedida && (!p.guardando() || p.finT > despedida+600) {
 			for _, h := range append([]*hueco{}, p.orden...) {
 				p.Red.Echa(h.uid)
 				p.quita(h, false)
 			}
+			p.muere()
 			return false
 		}
 		return true
@@ -390,6 +421,7 @@ func (p *Partida) Paso() bool {
 		}
 		if p.vacia += sim.DT; p.vacia > 30 {
 			p.cerrada = true
+			p.muere()
 			return false
 		}
 		return true // nadie dentro: no se gasta cálculo
@@ -442,6 +474,16 @@ func (p *Partida) Paso() bool {
 		p.cuida(h)
 	}
 	return true
+}
+
+// guardando indica si a alguien que sigue conectado le falta la confirmación de lo ganado.
+func (p *Partida) guardando() bool {
+	for _, h := range p.orden {
+		if h.con && h.vuelo > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // caducan anula las reservas de quien no ha llegado a entrar.
@@ -500,12 +542,12 @@ func (p *Partida) cuida(h *hueco) {
 			p.avisa(h, "inactivo", "¿Sigues ahí? Saldrás en 20 segundos")
 		}
 	}
-	if h.l == nil || h.vuelo {
+	if h.l == nil || h.vuelo > 0 {
 		return
 	}
 	if h.recarga && w.T-h.u.LastHit > 3 && w.T-h.u.LastHurt > 3 {
 		h.recarga = false
-		h.vuelo = true
+		h.vuelo++
 		p.A.G.Manda(&juego.Guardado{UID: h.uid, Run: p.Run, H: h.f.H, P: p.P, Fin: func(v *juego.Vuelto) {
 			p.encola(func() { p.vuelve(h, v) })
 		}})
@@ -531,6 +573,10 @@ func (p *Partida) ofrendas() {
 			continue
 		}
 		uid := b.F.UID
+		h := p.hs[uid]
+		if h == nil {
+			continue
+		}
 		go func() {
 			ctx, c := context.WithTimeout(context.Background(), 20*time.Second)
 			defer c()
@@ -539,9 +585,7 @@ func (p *Partida) ofrendas() {
 				p.A.J.Log("ofrenda de %s: %v", uid, err)
 			}
 			p.encola(func() {
-				if s != nil && p.hs[uid] != nil && p.hs[uid].con {
-					p.Red.Manda(uid, red.OpDatos, red.JSON(s))
-				}
+				p.entrega(h, s)
 				m.Ofrenda(p.W, x.U, x.Sec, err == nil)
 			})
 		}()
@@ -595,7 +639,7 @@ func (p *Partida) final(h *hueco) *Final {
 
 func (p *Partida) despide(h *hueco, f *Final) {
 	h.final = red.JSON(f)
-	if h.con {
+	if h.con && p.hs[h.uid] == h {
 		p.Red.Manda(h.uid, red.OpFin, h.final)
 	}
 	if s := p.A.SalaDe(h.uid); s != nil {
@@ -619,13 +663,11 @@ func (p *Partida) termina() {
 		x, seq := p.R.Toma(h.l)
 		x.Vac = false
 		fin := p.final(h)
-		h.vuelo = true
+		h.vuelo++
 		p.A.G.Manda(&juego.Guardado{UID: h.uid, Run: p.Run, H: h.f.H, P: p.P, Seq: seq, Lote: x, Fin: func(v *juego.Vuelto) {
 			p.encola(func() {
-				h.vuelo = false
-				if v.S != nil && h.con {
-					p.Red.Manda(h.uid, red.OpDatos, red.JSON(v.S))
-				}
+				h.vuelo--
+				p.entrega(h, v.S)
 				if v.Lvl > 0 {
 					fin.Lvl = v.Lvl
 				}
@@ -670,7 +712,7 @@ func (p *Partida) terminaJcj() {
 	p.rivales = l
 	p.cerrada = true
 	for _, h := range p.orden {
-		h.vuelo = true
+		h.vuelo++
 	}
 	go func() {
 		p.insiste("jcj", func(ctx context.Context) error { return p.A.J.TerminaJcj(ctx, p.Run, p.P, l) })
@@ -679,7 +721,7 @@ func (p *Partida) terminaJcj() {
 		}
 		p.encola(func() {
 			for _, h := range p.orden {
-				h.vuelo = false
+				h.vuelo--
 				f := p.final(h)
 				f.Riv, f.Eq = l, p.P.Eq[h.uid]
 				f.Ok = f.Eq == p.W.End.Team
@@ -795,7 +837,7 @@ func (p *Partida) Mensaje(uid string, op int64, b []byte) {
 			return
 		}
 		h.chat = p.reloj
-		w.Todos("ch", h.u.ID, h.f.Nick, juego.Censura(t))
+		w.Todos("tx", h.u.ID, h.f.Nick, juego.Censura(t))
 	}
 }
 
@@ -812,6 +854,7 @@ func (p *Partida) Vuelca() {
 	}
 	p.res = map[string]*reserva{}
 	p.cerrada = true
+	p.muere()
 }
 
 // Coste es el tiempo medio de cálculo por tic.

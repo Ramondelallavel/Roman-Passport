@@ -136,7 +136,7 @@ func (t *Tx) cierraGremio() error {
 		var lvl, mi int
 		var xp int64
 		var b []byte
-		if err := t.fila(`SELECT lvl, xp, miembros, tareas FROM fe_guild WHERE id = $1 FOR UPDATE`, g.ID).Scan(&lvl, &xp, &mi, &b); err != nil {
+		if err := t.fila(`SELECT lvl, xp, miembros, tareas FROM fe_guild WHERE id = $1 FOR NO KEY UPDATE`, g.ID).Scan(&lvl, &xp, &mi, &b); err != nil {
 			return err
 		}
 		tg := TareasG{}
@@ -573,7 +573,7 @@ var uuidOK = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4
 // ingresa añade una cuenta a un gremio respetando el aforo.
 func (t *Tx) ingresa(gid, uid, nick string) error {
 	var n, lvl int
-	if err := t.fila(`SELECT miembros, lvl FROM fe_guild WHERE id = $1 FOR UPDATE`, gid).Scan(&n, &lvl); err != nil {
+	if err := t.fila(`SELECT miembros, lvl FROM fe_guild WHERE id = $1 FOR NO KEY UPDATE`, gid).Scan(&n, &lvl); err != nil {
 		return falta(err, "Ese gremio ya no existe")
 	}
 	if n >= t.J.maxMiembros(lvl) {
@@ -717,7 +717,7 @@ func opGremioSale(t *Tx, p *struct {
 		return err
 	}
 	var n int
-	if err = t.fila(`SELECT miembros FROM fe_guild WHERE id = $1 FOR UPDATE`, g.ID).Scan(&n); err != nil {
+	if err = t.fila(`SELECT miembros FROM fe_guild WHERE id = $1 FOR NO KEY UPDATE`, g.ID).Scan(&n); err != nil {
 		return err
 	}
 	if n <= 1 || p.Dis {
@@ -899,7 +899,7 @@ func opGremioInvoca(t *Tx, p *struct {
 	}
 	sem := Semana(t.Now)
 	var n, mi int
-	if err = t.fila(`SELECT miembros FROM fe_guild WHERE id = $1 FOR UPDATE`, g.ID).Scan(&mi); err != nil {
+	if err = t.fila(`SELECT miembros FROM fe_guild WHERE id = $1 FOR NO KEY UPDATE`, g.ID).Scan(&mi); err != nil {
 		return err
 	}
 	if err = t.fila(`SELECT count(*) FROM fe_guild_boss WHERE guild = $1 AND semana = $2 AND (vida > 0 OR boss = $3)`, g.ID, sem, p.B).Scan(&n); err != nil {
@@ -953,7 +953,7 @@ func (j *Juego) DanoJefeGremio(ctx context.Context, gid, boss string, sem int64,
 	defer tx.Rollback()
 	var vida float64
 	var hito int
-	if err = tx.QueryRowContext(ctx, `SELECT vida, hito FROM fe_guild_boss WHERE guild = $1 AND semana = $2 AND boss = $3 FOR UPDATE`, gid, sem, boss).Scan(&vida, &hito); err != nil {
+	if err = tx.QueryRowContext(ctx, `SELECT vida, hito FROM fe_guild_boss WHERE guild = $1 AND semana = $2 AND boss = $3 FOR NO KEY UPDATE`, gid, sem, boss).Scan(&vida, &hito); err != nil {
 		return err
 	}
 	vida = math.Max(0, vida-frac)

@@ -284,7 +284,7 @@ func (a *Anfitrion) convoca(ctx context.Context, uids []string, p *juego.Plan, x
 	}
 	var err error
 	if x == nil {
-		if x, err = a.crea(p); err != nil {
+		if x, err = a.crea(p, false); err != nil {
 			return mal, nil, err
 		}
 	}

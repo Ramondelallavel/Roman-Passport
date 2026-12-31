@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"math/rand"
+	"sync/atomic"
 	"time"
 
 	"forja/internal/content"
@@ -70,6 +71,8 @@ type Juego struct {
 	Ext   Exterior
 	Ahora func() time.Time
 	Log   func(string, ...any)
+
+	Repetidas atomic.Int64 // transacciones repetidas por choque con otra (deberían ser casi ninguna)
 }
 
 // Nuevo prepara la lógica sobre una base de datos ya migrada.
@@ -107,7 +110,7 @@ func (j *Juego) Vista(it *rpg.Item) *ItemVista {
 // HeroeVista es un héroe con su hoja calculada.
 type HeroeVista struct {
 	*rpg.Char
-	Pod int                `json:"pw"`
+	Pod int                `json:"pw,omitempty"` // sin valor = no ha cambiado (igual que «est»)
 	Est map[string]float64 `json:"est,omitempty"`
 	XPS int64              `json:"xps"` // experiencia necesaria para el siguiente nivel
 	Pts int                `json:"pts"` // puntos de talento libres
@@ -131,8 +134,11 @@ type Ganado struct {
 	Cor int              `json:"cor,omitempty"` // objetos enviados al correo por falta de sitio
 }
 
-// Sinc es la respuesta de toda operación: solo lo que ha cambiado.
+// Sinc es la respuesta de toda operación: solo lo que ha cambiado, con su valor nuevo. Los cambios pueden llegar
+// al cliente por varios caminos (respuesta, partida, aviso) y en desorden: V crece con cada operación de una cuenta
+// y un valor solo se aplica si su número es mayor que el del último aplicado a esa misma moneda, objeto o sección.
 type Sinc struct {
+	V   int64                      `json:"v"`
 	Cur map[string]int64           `json:"cur,omitempty"`
 	Mat map[string]int64           `json:"mat,omitempty"`
 	It  []*ItemVista               `json:"it,omitempty"`
@@ -208,6 +214,7 @@ func (j *Juego) Op(ctx context.Context, uid, motivo, clave string, f func(*Tx) e
 	for n := 0; ; n++ {
 		s, err := j.op(ctx, uid, motivo, clave, f)
 		if err != nil && n < 4 && reintentable(err) && ctx.Err() == nil {
+			j.Repetidas.Add(1)
 			time.Sleep(time.Duration(5+rand.Intn(20*(n+1))) * time.Millisecond)
 			continue
 		}
@@ -235,7 +242,7 @@ func (j *Juego) op(ctx context.Context, uid, motivo, clave string, f func(*Tx) e
 	var doc []byte
 	var ban, muda sql.NullTime
 	var mot string
-	err = tx.QueryRowContext(ctx, `SELECT nick, doc, baneada, motivo, muda FROM fe_account WHERE uid = $1 FOR UPDATE`, uid).Scan(&t.Nick, &doc, &ban, &mot, &muda)
+	err = tx.QueryRowContext(ctx, `SELECT nick, doc, baneada, motivo, muda FROM fe_account WHERE uid = $1 FOR NO KEY UPDATE`, uid).Scan(&t.Nick, &doc, &ban, &mot, &muda)
 	if err == sql.ErrNoRows {
 		return nil, no("La cuenta no existe")
 	}
@@ -274,6 +281,10 @@ func (j *Juego) op(ctx context.Context, uid, motivo, clave string, f func(*Tx) e
 		return nil, err
 	}
 	if err = t.cierra(); err != nil {
+		return nil, err
+	}
+	// con la cuenta bloqueada los números salen en el mismo orden en que se confirman los cambios
+	if err = t.fila(`SELECT nextval('fe_cambio')`).Scan(&t.S.V); err != nil {
 		return nil, err
 	}
 	if clave != "" {

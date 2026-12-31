@@ -197,6 +197,7 @@ func (j *Juego) Renombra(ctx context.Context, uid, nick string) error {
 
 // Estado es todo lo que el cliente necesita al conectarse.
 type Estado struct {
+	V      int64                      `json:"v"` // número del último cambio incluido (véase Sinc)
 	UID    string                     `json:"uid"`
 	Nick   string                     `json:"nick"`
 	Cur    map[string]int64           `json:"cur"`
@@ -275,7 +276,7 @@ func (j *Juego) Entra(ctx context.Context, uid string) (*Estado, error) {
 			return err
 		}
 		t.Tras(func() { // después de cerrar, con todo ya guardado
-			e.Cur, e.Mat = t.cur, t.mat
+			e.V, e.Cur, e.Mat = t.S.V, t.cur, t.mat
 			for _, it := range t.its {
 				e.It = append(e.It, j.Vista(it))
 			}

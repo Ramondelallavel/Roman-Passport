@@ -359,3 +359,76 @@ func TestAdministracion(t *testing.T) {
 	b.cuadra(u)
 	b.cuadra(v)
 }
+
+// TestGremioSimultaneo: todo un gremio guardando a la vez no se estorba (los choques entre transacciones cuestan
+// un segundo cada uno) y ni los puntos ni el botín se pierden.
+func TestGremioSimultaneo(t *testing.T) {
+	b := abre(t)
+	ctx := context.Background()
+	const n, veces = 14, 12
+	jefe, _ := b.alta(1, "mago", 30)
+	b.da(jefe, map[string]int64{"oro": 50_000}, nil)
+	b.llama(jefe, "gremio_funda", map[string]any{"n": "Todos a una", "s": "TAU", "a": true})
+	gid := b.entra(jefe).Gremio.ID
+	us, hs := []string{jefe}, []int64{b.entra(jefe).Ch[0].ID}
+	for i := 2; i <= n; i++ {
+		u, h := b.alta(i, "caballero", 30)
+		b.llama(u, "gremio_entra", map[string]any{"g": gid})
+		us, hs = append(us, u), append(hs, h)
+	}
+	p := &Plan{Modo: MRegion, Ref: "bosque"}
+	for i, u := range us {
+		if _, _, err := b.Incorpora(ctx, u, "r", p, false); err != nil {
+			t.Fatal(i, err)
+		}
+	}
+	antes := b.entra(jefe).Gremio
+	oro := map[string]int64{}
+	for _, u := range us {
+		oro[u] = b.entra(u).Cur["oro"]
+	}
+	b.Repetidas.Store(0)
+	t0 := time.Now()
+	var wg sync.WaitGroup
+	for i, u := range us {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for k := 1; k <= veces; k++ {
+				x := &Lote{XP: 10, Seg: 8, Hs: []Hecho{
+					{T: "kill", ID: "m_lobo", N: 20, Reg: "bosque"},
+					{T: "boss", ID: "b_morvath", N: 1, Reg: "bosque", Kind: "region"},
+					{T: "dungeon", ID: "d_tejedora", N: 1, Reg: "bosque"},
+				}}
+				x.D.Gold = 5
+				if _, _, err := b.Vuelca(ctx, u, "r", hs[i], p, k, x); err != nil {
+					t.Error(err)
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	d := time.Since(t0)
+	g := b.entra(jefe).Gremio
+	t.Logf("%d guardados de %d miembros en %v · repetidos %d · nivel %d→%d", n*veces, n, d.Round(time.Millisecond), b.Repetidas.Load(), antes.Lvl, g.Lvl)
+	if r := b.Repetidas.Load(); r > 2 {
+		t.Errorf("%d transacciones han chocado", r)
+	}
+	for _, u := range us {
+		if x := b.entra(u).Cur["oro"] - oro[u]; x < veces*5 {
+			t.Errorf("faltan ganancias: %d", x)
+		}
+		b.cuadra(u)
+	}
+	quiere := float64(veces) * b.puntosGremio(&Hecho{T: "kill", ID: "m_lobo", N: 20, Reg: "bosque"})
+	quiere += float64(veces) * b.puntosGremio(&Hecho{T: "boss", ID: "b_morvath", N: 1, Reg: "bosque", Kind: "region"})
+	quiere += float64(veces) * b.puntosGremio(&Hecho{T: "dungeon", ID: "d_tejedora", N: 1, Reg: "bosque"})
+	for _, m := range g.Mi {
+		if m.Pts < quiere-1e-6 {
+			t.Errorf("%s ha sumado %.2f puntos de %.2f", m.Nick, m.Pts, quiere)
+		}
+	}
+	if g.Lvl == antes.Lvl && g.XP <= antes.XP {
+		t.Error("el gremio no ha ganado experiencia")
+	}
+}

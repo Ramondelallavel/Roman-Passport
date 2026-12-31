@@ -96,7 +96,7 @@ func (t *Tx) correoBotin(l []*rpg.Item) error {
 	for len(l) > 0 {
 		var id int64
 		var b []byte
-		err := t.fila(`SELECT id, rec FROM fe_mail WHERE uid = $1 AND asunto = $2 AND NOT cobrado AND caduca > now() + interval '20 days' AND jsonb_array_length(rec->'d'->'i') < $3 ORDER BY id DESC LIMIT 1 FOR UPDATE`, t.UID, asunto, porCarta).Scan(&id, &b)
+		err := t.fila(`SELECT id, rec FROM fe_mail WHERE uid = $1 AND asunto = $2 AND NOT cobrado AND caduca > now() + interval '20 days' AND jsonb_array_length(rec->'d'->'i') < $3 ORDER BY id DESC LIMIT 1 FOR NO KEY UPDATE`, t.UID, asunto, porCarta).Scan(&id, &b)
 		if err != nil && err != sql.ErrNoRows {
 			return err
 		}
@@ -180,7 +180,7 @@ func opCorreoCobra(t *Tx, p *struct {
 		e  *Envio
 	}
 	var l []carta
-	err = t.filas(`SELECT id, rec FROM fe_mail WHERE uid = $1 AND ($2::bigint = 0 OR id = $2::bigint) AND NOT cobrado AND rec IS NOT NULL AND caduca > now() ORDER BY id FOR UPDATE`, func(r *sql.Rows) error {
+	err = t.filas(`SELECT id, rec FROM fe_mail WHERE uid = $1 AND ($2::bigint = 0 OR id = $2::bigint) AND NOT cobrado AND rec IS NOT NULL AND caduca > now() ORDER BY id FOR NO KEY UPDATE`, func(r *sql.Rows) error {
 		c := carta{e: &Envio{}}
 		var b []byte
 		if err := r.Scan(&c.id, &b); err != nil {

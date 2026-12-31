@@ -143,11 +143,12 @@ func (a *Anfitrion) deja(ctx context.Context, uid string, fuerza bool) error {
 	return nil
 }
 
-func (a *Anfitrion) crea(p *juego.Plan) (*Partida, error) {
+func (a *Anfitrion) crea(p *juego.Plan, priv bool) (*Partida, error) {
 	x, err := nueva(a, p)
 	if err != nil {
 		return nil, err
 	}
+	x.Priv = priv
 	run, err := a.Fab.Aloja(x)
 	if err != nil {
 		return nil, err
@@ -214,11 +215,7 @@ func (a *Anfitrion) instancia(p *juego.Plan, n int, con string, priv bool) (*Par
 			return mejor, nil
 		}
 	}
-	x, err := a.crea(p)
-	if x != nil {
-		x.Priv = priv
-	}
-	return x, err
+	return a.crea(p, priv)
 }
 
 // viva indica si aún merece la pena unirse (un jefe mundial casi vencido ya no).
@@ -277,7 +274,7 @@ func (a *Anfitrion) Juega(ctx context.Context, uid string, d Destino) (*Entrada,
 		if compartida(p.Modo) {
 			x, err = a.instancia(p, 1, d.Con, d.Priv)
 		} else {
-			x, err = a.crea(p)
+			x, err = a.crea(p, false)
 		}
 		if err != nil {
 			return nil, err

@@ -131,6 +131,7 @@ type Vista struct {
 	Info  []any
 	Prop0 red.Propio
 	Hecho map[string]int // rótulos y mensajes vistos
+	Ack   uint16
 }
 
 // Nueva crea una vista vacía.
@@ -374,7 +375,7 @@ func (v *Vista) Mapa(b []byte) error {
 	if err != nil {
 		return err
 	}
-	v.M, v.Me, v.Info = m, o.Yo, o.Info
+	v.M, v.Me, v.Info, v.Ack = m, o.Yo, o.Info, o.Ack
 	v.Us, v.Props, v.Salas = map[int]*U{}, map[int]*Prop{}, map[int]int{}
 	v.limpia()
 	return nil
