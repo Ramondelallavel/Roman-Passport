@@ -37,6 +37,7 @@ vec4 lamparas(vec3 p) {
 	vec4 l = texture(mapa_luz, p.xz / mapa_dim);
 	l.rgb *= 1.7;
 	l.rgb += foco_a_color.rgb * (foco_a_color.a * 4.0) * _haz(p, foco_a) + foco_b_color.rgb * (foco_b_color.a * 4.0) * _haz(p, foco_b);
+	l.rgb /= 1.0 + max(0.0, max(l.r, max(l.g, l.b)) - 0.9) * 0.75;   // varias luces juntas no queman la imagen
 	float d = length(p.xz - heroe.xz) / 7.0;
 	l.rgb += vec3(1.0, 0.86, 0.66) * 0.16 * max(0.0, 1.0 - d * d);
 	return l;

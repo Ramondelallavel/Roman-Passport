@@ -56,12 +56,15 @@ void fragment() {
 		so = vec3(1.0, 0.78, 0.52);
 	} else {
 		l = lamparas(mundo + nm * 0.35);
+		// los cuerpos conservan sus colores aunque la luz del lugar sea muy azul, verde o roja
+		cie = mix(cie, vec3(dot(cie, vec3(0.3, 0.55, 0.15))), 0.45) * 1.08;
+		sue = mix(sue, vec3(dot(sue, vec3(0.3, 0.55, 0.15))), 0.35) * 1.15;
 	}
 	vec3 amb = mix(sue, cie, nm.y * 0.5 + 0.5);
 	amb = amb * mix(l.a, 1.0, 0.6) + l.rgb * (0.7 + 0.3 * nm.y);
 	vec3 e = c * amb * (1.12 - 0.45 * metal);
 	e += c * reflejo_de(rm, r, cie, sue, so) * metal * 1.15;
-	e += c * luz * 2.2 * vivo.y;
+	e += c * luz * 1.4 * vivo.y;
 	e += (amb * 0.55 + so * 0.10) * borde * (0.35 + 0.65 * (1.0 - r));
 	e += aura.rgb * (borde * 1.8 + 0.10) * aura.a;
 	e = mix(e, vec3(1.0, 0.93, 0.85) * (0.55 + 0.45 * borde), vivo.x);

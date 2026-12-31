@@ -89,6 +89,5 @@ void fragment() {
 	a = clamp(a * color.a, 0.0, 1.0);
 	ALBEDO = c * a * (m == 4 ? 1.0 : 1.35);
 	ALPHA = a * op;
-	PREMUL_ALPHA_FACTOR = 1.0;
 	FOG = vec4(0.0);
 }

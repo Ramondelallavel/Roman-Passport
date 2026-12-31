@@ -131,6 +131,5 @@ void fragment() {
 	k = clamp(k * color.a, 0.0, 1.0);
 	ALBEDO = c * k * mix(1.5, 1.0, color_b.a);
 	ALPHA = k * color_b.a;
-	PREMUL_ALPHA_FACTOR = 1.0;
 	FOG = vec4(0.0);
 }

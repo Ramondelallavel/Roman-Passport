@@ -40,8 +40,9 @@ void fragment() {
 	float vida = 1.0;
 	if (m == 0) {
 		float n = ruido(vec2(UV.x * talla.x * 1.4 - reloj * 9.0, UV.y * 3.0 + talla.w));
-		nucleo = smoothstep(0.42, 0.05, v);
-		k = nucleo * 1.1 + smoothstep(1.0, 0.15, v) * (0.35 + 0.6 * n);
+		float n2 = ruido(vec2(UV.x * talla.x * 3.1 - reloj * 15.0, UV.y * 7.0 - talla.w));
+		nucleo = smoothstep(0.30 + 0.12 * n2, 0.0, v);
+		k = nucleo * 0.50 + smoothstep(1.0, 0.20, v + (n2 - 0.5) * 0.25) * (0.16 + 0.55 * n);
 		k *= smoothstep(0.0, 0.03, UV.x) * smoothstep(1.0, 0.93, UV.x);
 		vida = marcha.y > 0.0 ? smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.90, t) : 1.0;
 	} else if (m == 1) {

@@ -53,6 +53,8 @@ type Extras struct {
 	Guild    string
 	Events   []*content.LiveEvent
 	Tag      string
+	UID      string // identidad pública, para señalar a los compañeros
+	Nick     string
 }
 
 // Errores de validación de talentos.
@@ -326,6 +328,10 @@ func Build(ct *content.Content, ch *Char, items []*Item, ex *Extras) *sim.Sheet 
 	}
 	s.Power = pw + ch.Lvl*8
 	s.Look = LookJSON(ct, ch, items)
+	if ex.UID != "" {
+		id, _ := json.Marshal(map[string]string{"u": ex.UID, "n": ex.Nick, "g": ex.Tag})
+		s.Look = append(append(s.Look[:len(s.Look)-1], ','), id[1:]...)
+	}
 	return s
 }
 

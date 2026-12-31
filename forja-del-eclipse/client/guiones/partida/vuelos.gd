@@ -250,7 +250,7 @@ func _adorna(z: Dictionary, ac: String, el: int, r: float, dur: float, a: Array)
 				var d := Vector3(cos(l[1]), 0, sin(l[1]))
 				var n := 5
 				for i in n:
-					var q := d * l[2] * ((i + .5) / n * 2.0 - 1.0)
+					var q: Vector3 = d * l[2] * ((i + .5) / n * 2.0 - 1.0)
 					z.nodos.append(p.efx.chispas(q + Vector3(0, .1, 0), 16, c, .75, {"dib": 0, "modo": 1, "v": 3.4, "g": 0, "t": .75, "r": .7, "bucle": true, "c2": c2}, z.raiz))
 		"mag_ventisca", "caz_lluvia":
 			var hielo := ac == "mag_ventisca"
@@ -387,7 +387,7 @@ func _pinta_rayo(b: Dictionary, d: float) -> void:
 	var ini := Vector3(o.x, u.position.y + h, o.y) + Vector3(v.x, 0, v.y) * minf(u.radio, 1.6) * .8
 	var fin := Vector3(o.x + v.x * b.l, p.altura(o.x, o.y) + minf(h, 1.2), o.y + v.y * b.l)
 	p.efx.estira(b.n[0], ini, fin)
-	var m := o + v * b.l / 2
+	var m: Vector2 = o + v * b.l / 2
 	b.n[1].transform = Transform3D(Basis(Vector3.UP, -b.a), Vector3(m.x, .06 + p.altura(m.x, m.y), m.y))
 	p.efx.retalla(b.n[1], Efectos.LINEA, b.l / 2, b.w / 2)
 	b.n[2].position = fin

@@ -94,7 +94,7 @@ func (t *Tx) extras() (*rpg.Extras, error) {
 	if err != nil {
 		return nil, err
 	}
-	ex := &rpg.Extras{Stars: t.D.Est}
+	ex := &rpg.Extras{Stars: t.D.Est, UID: t.UID, Nick: t.Nick}
 	ex.Events, _ = t.J.Eventos(t.Now)
 	if g != nil {
 		ex.GuildLvl, ex.Guild, ex.Tag = g.Lvl, g.ID, g.Sigla

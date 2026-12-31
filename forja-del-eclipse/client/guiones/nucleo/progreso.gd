@@ -31,7 +31,7 @@ static func objetivo(o: Dictionary) -> String:
 			return "Llega a: " + (String(l[i]) if i < l.size() else r.get("name", id))
 		"dungeon":
 			var d := int(o.get("diff", 0))
-			var s := "Completa mazmorras" if id in ["any", ""] else "Completa: " + Datos.mazmorras.get(id, {}).get("name", id)
+			var s: String = "Completa mazmorras" if id in ["any", ""] else "Completa: " + Datos.mazmorras.get(id, {}).get("name", id)
 			if d > 0:
 				s += " (%s o más)" % Datos.difs[mini(d, 4)].name
 			return s
@@ -170,3 +170,12 @@ static func por_cobrar() -> int:
 			if x[2] == 1:
 				n += 1
 	return n
+
+
+## Experiencia que pide el nivel `l` para pasar al siguiente (la misma cuenta que hace el servidor).
+static func xp_para(l: int) -> float:
+	var p: Dictionary = Datos.econ.progress
+	var v: float = p.xp_a + p.xp_b * pow(l, p.xp_pow)
+	if p.xp_k > 0:
+		v *= 1.0 + pow(l / float(p.xp_k), p.xp_q)
+	return maxf(1.0, round(v / 5.0) * 5.0)

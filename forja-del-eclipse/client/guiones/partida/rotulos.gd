@@ -189,6 +189,8 @@ func _unidad(u: Unidad) -> void:
 			_barra(p - Vector2(0, 6), 84, 7, partida.canal, Color(1, .82, .35))
 		_estados(u, p - Vector2(0, 10 if partida.canal > 0.0 else 0), 20)
 		return
+	if partida.hud.tapa(p):
+		return
 	var enemigo := u.enemigo_de(partida.equipo)
 	if u.tipo == Unidad.JUGADOR:
 		var c := VIDA_E if enemigo else VIDA_A
@@ -233,7 +235,7 @@ func _objeto(o: Objeto) -> void:
 	var p := _px(o.position + Vector3(0, o.sube, 0))
 	if not _dentro(p):
 		return
-	if mk > 0:
+	if mk > 0 and not partida.hud.tapa(p - Vector2(0, 30)):
 		var y := absf(sin(_t * 2.6)) * 5.0
 		var c: Color = [Color.WHITE, Color("#ffd24a"), Color("#ffd24a"), Color("#8fb8ff")][mk]
 		var s: String = ["", "!", "?", "?"][mk]
@@ -243,6 +245,8 @@ func _objeto(o: Objeto) -> void:
 		return
 	var n := o.nombre
 	if n == "" or d > (12.0 if o.k in ["npc", "mazmorra", "arena", "altar", "mundial", "hoguera", "portal"] else 5.0):
+		return
+	if partida.hud.tapa(p):
 		return
 	var a := clampf((12.5 - d) / 2.0, 0.0, 1.0)
 	Ui.escribe(self, Ui.gorda, p + Vector2(0, 2), n, 16, Color(1, .90, .66, a), 1, 5)
@@ -278,9 +282,10 @@ func _numeros() -> void:
 
 
 func _bocadillo(u: Unidad, b: Dictionary) -> void:
-	var p := _px(u.position + Vector3(0, u.alto() + .4, 0))
 	if u.jefe:
-		p.y = maxf(p.y, 190.0)
+		_subtitulo(u, b)
+		return
+	var p := _px(u.position + Vector3(0, u.alto() + .4, 0))
 	if not _dentro(p, 220):
 		return
 	var f := Ui.letra
@@ -292,3 +297,14 @@ func _bocadillo(u: Unidad, b: Dictionary) -> void:
 	var a := clampf((b.fin - _t) * 3.0, 0.0, 1.0)
 	Ui.nueve(get_canvas_item(), "negro", q, Color(1, 1, 1, .92 * a))
 	draw_multiline_string(f, q.position + Vector2(12, 7 + f.get_ascent(17)), b.s, HORIZONTAL_ALIGNMENT_CENTER, t.x, 17, -1, Color(1, .96, .88, a))
+
+
+## Lo que dicen los jefes va abajo, donde siempre se puede leer.
+func _subtitulo(u: Unidad, b: Dictionary) -> void:
+	var a := clampf((b.fin - _t) * 3.0, 0.0, 1.0)
+	var c := Vector2(size.x / 2 - 40, size.y - 142)
+	var t := Ui.cursiva.get_multiline_string_size(b.s, HORIZONTAL_ALIGNMENT_CENTER, 460, 21)
+	var q := Rect2(c.x - 230, c.y - t.y + 14, 460, t.y + 6)
+	Ui.escribe(self, Ui.gorda, Vector2(c.x, q.position.y - 4), u.nombre, 14, Color(1, .72, .5, a), 1, 4)
+	draw_multiline_string_outline(Ui.cursiva, q.position + Vector2(0, Ui.cursiva.get_ascent(21)), b.s, HORIZONTAL_ALIGNMENT_CENTER, 460, 21, -1, 6, Color(0, 0, 0, .85 * a))
+	draw_multiline_string(Ui.cursiva, q.position + Vector2(0, Ui.cursiva.get_ascent(21)), b.s, HORIZONTAL_ALIGNMENT_CENTER, 460, 21, -1, Color(1, .95, .86, a))

@@ -65,16 +65,18 @@ type hueco struct {
 	cuboAt  float64
 	chat    float64
 	res     float64
+	grupo   bool // se le han enviado posiciones de compañeros
 }
 
 // Partida es una partida en curso.
 type Partida struct {
-	A   *Anfitrion
-	Run string // identificador de la partida (el de Nakama)
-	P   *juego.Plan
-	W   *sim.World
-	R   *juego.Reparto
-	Red Red
+	A        *Anfitrion
+	Run      string // identificador de la partida (el de Nakama)
+	hayGrupo bool
+	P        *juego.Plan
+	W        *sim.World
+	R        *juego.Reparto
+	Red      Red
 
 	mu      sync.Mutex
 	hs      map[string]*hueco
@@ -446,6 +448,9 @@ func (p *Partida) Paso() bool {
 		}
 	}
 	w.Step()
+	if w.Tick%20 == 10 {
+		p.companeros()
+	}
 	p.R.Lee()
 	w.Notes = w.Notes[:0]
 	p.ofrendas()
@@ -475,6 +480,42 @@ func (p *Partida) Paso() bool {
 		p.cuida(h)
 	}
 	return true
+}
+
+// companeros cuenta a cada jugador dónde están los suyos, aunque no los tenga a la vista:
+// [cuenta, apodo, clase, nivel, x, y, vida %, estado (0 bien, 1 caído, 2 muerto, 3 sin conexión)].
+func (p *Partida) companeros() {
+	if len(p.orden) < 2 && !p.hayGrupo || p.P.Modo == juego.MJcj {
+		return
+	}
+	p.hayGrupo = false
+	abierta := compartida(p.P.Modo)
+	for _, h := range p.orden {
+		if !h.con {
+			continue
+		}
+		l := []any{}
+		for _, o := range p.orden {
+			if o == h || abierta && !p.A.Juntos(h.uid, o.uid) {
+				continue
+			}
+			st := 0
+			switch {
+			case !o.con:
+				st = 3
+			case o.u.Dead:
+				st = 2
+			case o.u.Down:
+				st = 1
+			}
+			l = append(l, []any{o.uid, o.f.Nick, o.u.P.S.Class.ID, o.u.Lvl, math.Round(o.u.Pos.X), math.Round(o.u.Pos.Y), int(100 * o.u.HP / math.Max(1, o.u.MaxHP)), st})
+		}
+		if len(l) > 0 || h.grupo {
+			p.W.Para(h.u, "gp", l)
+		}
+		h.grupo = len(l) > 0
+		p.hayGrupo = p.hayGrupo || h.grupo
+	}
 }
 
 // guardando indica si a alguien que sigue conectado le falta la confirmación de lo ganado.

@@ -39,7 +39,7 @@ const INT := {
 }
 
 ## Exposición: los suelos claros (arena, nieve) piden menos luz.
-const EXPO := {"bosque": 1.05, "montanas": .9, "desierto": .62, "pantanos": 1.2, "congelado": .66, "muertos": 1.15, "dragon": 1.05, "eclipse": 1.0}
+const EXPO := {"bosque": 1.05, "montanas": .9, "desierto": .62, "pantanos": 1.2, "congelado": .55, "muertos": 1.15, "dragon": 1.05, "eclipse": 1.0}
 const PARED_ARENA := {"bosque": "p_tierra", "montanas": "p_roca", "desierto": "p_arenisca", "pantanos": "p_tierra", "congelado": "p_hielo", "muertos": "p_sillar", "dragon": "p_basalto", "eclipse": "p_estrellas"}
 
 

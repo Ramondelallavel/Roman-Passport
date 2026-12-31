@@ -478,7 +478,7 @@ func (t *Tx) fichaJcj(ch *rpg.Char) (*Ficha, error) {
 			s.A = x.A
 		}
 	}
-	s := rpg.Build(ct, k, its, nil)
+	s := rpg.Build(ct, k, its, &rpg.Extras{UID: t.UID, Nick: t.Nick, Tag: f.S.Guild})
 	s.UID, s.CID, s.Guild, s.Mem = f.S.UID, f.S.CID, f.S.Guild, f.Mem
 	f.S = s
 	return f, nil

@@ -261,6 +261,7 @@ func solido(malla: String, tr: Transform3D, color := Color.WHITE, dur := 0.0, pa
 func brota(malla: String, l: Array, color: Color, dur: float, inclina := .25) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true  # sin color por ejemplar el motor lo lee negro cuando sí hay datos propios
 	mm.use_custom_data = true
 	mm.mesh = Formas.una(malla)
 	mm.instance_count = l.size()
@@ -271,6 +272,7 @@ func brota(malla: String, l: Array, color: Color, dur: float, inclina := .25) ->
 		var e: float = l[i][1]
 		var b := Basis.from_euler(Vector3(randf_range(-inclina, inclina), randf() * TAU, randf_range(-inclina, inclina))) * Basis.from_scale(Vector3(e, e * randf_range(.8, 1.2), e))
 		mm.set_instance_transform(i, Transform3D(b, Vector3(p.x, _y(p) - .05, p.z)))
+		mm.set_instance_color(i, Color.WHITE)
 		mm.set_instance_custom_data(i, Color(l[i][2], dur, 0, 0))
 		mx = maxf(mx, l[i][2])
 		hm = maxf(hm, e)

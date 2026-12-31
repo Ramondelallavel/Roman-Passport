@@ -59,6 +59,7 @@ var _agua: MeshInstance3D
 var _agua_v := -.6
 var _agua_o := -.6
 var _anillo: MeshInstance3D
+var _sombras := MultiMeshInstance3D.new()
 var _ev := {}
 var _gen := 0
 var _monta := true                      ## el mapa se está preparando: los instantáneos esperan en la cola
@@ -82,7 +83,6 @@ var _peligro_t := -9.0
 var _observa: Unidad
 var _musica := ""
 var _saliendo := false
-var _pun := {}
 
 
 func _ready() -> void:
@@ -95,6 +95,21 @@ func _ready() -> void:
 	efx.altura = altura
 	efx.tiembla.connect(func(k: float) -> void: cam.sacude(k))
 	add_child(efx)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = PlaneMesh.new()
+	mm.mesh.size = Vector2.ONE
+	mm.instance_count = 80
+	mm.visible_instance_count = 0
+	_sombras.multimesh = mm
+	_sombras.material_override = ShaderMaterial.new()
+	_sombras.material_override.shader = preload("res://sombreadores/sombra.gdshader")
+	_sombras.material_override.render_priority = -2
+	_sombras.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_sombras.custom_aabb = AABB(Vector3(-500, -50, -500), Vector3(1000, 100, 1000))
+	add_child(_sombras)
 	mec = Mecanicas.new()
 	mec.efx = efx
 	mec.unidades = unidades
@@ -117,7 +132,7 @@ func _ready() -> void:
 	mando.pide.connect(func(s: int, dir: Variant, dist: float) -> void: ac.pide(s, dir, dist))
 	carga = Carga.new()
 	add_child(carga)
-	for k in ["s", "x", "a", "c", "t", "T", "f", "m", "d", "h", "+", "-", "Q", "k", "rv", "LT", "P!", "PD", "S", "W", "hv", "ht", "tw", "B", "p", "P", "PR", "z", "Z", "tr", "TR", "b", "bd", "B-", "C", "R", "D", "sh", "hab", "gn", "cd", "no", "ch", "po", "o", "ob", "ob-", "ban", "am", "dr", "tp", "fin", "don", "sala", "clr", "mar", "pt", "cof", "ui", "msg", "M", "Mu", "Mx", "bt", "xp", "nv", "em", "mk", "tx", "ci"]:
+	for k in ["s", "x", "a", "c", "t", "T", "f", "m", "d", "h", "+", "-", "Q", "k", "rv", "LT", "P!", "PD", "S", "W", "hv", "ht", "tw", "B", "p", "P", "PR", "z", "Z", "tr", "TR", "b", "bd", "B-", "C", "R", "D", "sh", "hab", "gn", "cd", "no", "ch", "po", "o", "ob", "ob-", "ban", "am", "dr", "tp", "fin", "don", "sala", "clr", "mar", "pt", "cof", "ui", "msg", "M", "Mu", "Mx", "bt", "xp", "nv", "em", "mk", "tx", "ci", "gp"]:
 		_ev[k] = Callable(self, "_ev_" + {"+": "mas", "-": "menos", "P!": "para", "B-": "bfin", "ob-": "obq", "T": "Tq", "P": "Pq", "Z": "Zq", "M": "Mp", "Mu": "Mc", "Mx": "Mq", "R": "Rv", "D": "Dw", "C": "Cd", "Q": "Qg", "S": "Sp", "W": "Wa", "B": "Bo", "TR": "TRq", "PR": "PRv", "LT": "LTe", "PD": "PDo"}.get(k, k))
 	Config.cambio.connect(_ajusta)
 	Ui.cambia_pila.connect(_pila)
@@ -580,6 +595,7 @@ func _process(d: float) -> void:
 			x.actualiza(d, ts, [ctl.pos(), ctl.dir, ctl.mueve], h)
 		else:
 			x.actualiza(d, ts - _retraso, null, h)
+	_pinta_sombras()
 	_camara(d, t)
 	vue.avanza(d)
 	_punto_de_mira()
@@ -589,6 +605,36 @@ func _process(d: float) -> void:
 	if _uso_t <= 0.0:
 		_uso_t = .12
 		_busca_uso()
+
+
+## Sombra bajo cada cuerpo y aro de color bajo el grupo, los rivales y los campeones.
+func _pinta_sombras() -> void:
+	var mm := _sombras.multimesh
+	var n := 0
+	var fz := .62 if Config.calidad() == 0 else .36
+	for x: Unidad in unidades.values():
+		if n >= mm.instance_count or not x.visible or x.muerto or x.oculto or x.fig == null or not x.fig.visible:
+			continue
+		var sube := maxf(0.0, x._alza + x.fig.vuelo)
+		var r := x.radio * (2.9 + minf(sube, 3.0) * .5) * (1.0 if x.tipo != Unidad.JUGADOR else 1.25)
+		var aro := 0.0
+		var c := Color.WHITE
+		if x.tipo == Unidad.JUGADOR:
+			aro = .85
+			c = Color("#ff5a48") if x.enemigo_de(equipo) else (Color("#5ad2ff") if x == u_yo else Color("#66e07a"))
+			if x == u_yo:
+				aro = .5
+			if x.caido or x.ausente:
+				aro *= .4
+		elif x.campeon or not x.elites.is_empty():
+			aro = .9
+			c = Color("#ffbe4a") if x.elites.is_empty() else Color(Datos.elites.get(x.elites[0], {}).get("color", "#ffbe4a"))
+		var p := x.position
+		mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(r, 1, r)), Vector3(p.x, p.y - x._alza + .035, p.z)))
+		mm.set_instance_color(n, c)
+		mm.set_instance_custom_data(n, Color(fz / (1.0 + sube * .5), aro, 0, 0))
+		n += 1
+	mm.visible_instance_count = n
 
 
 ## Un mensaje por control al moverse o actuar; en reposo se agrupan para gastar menos datos y batería.
@@ -722,7 +768,7 @@ func _busca_uso() -> void:
 ## Marca bajo el enemigo elegido e indicador de puntería al arrastrar un botón.
 func _punto_de_mira() -> void:
 	var b := objetivo
-	var si := b != null and is_instance_valid(b) and not b.muerto and unidades.get(b.uid) == b and b.srv.distance_to(pos_heroe()) < 18.0
+	var si: bool = b != null and is_instance_valid(b) and not b.muerto and unidades.get(b.uid) == b and b.srv.distance_to(pos_heroe()) < 18.0
 	if si:
 		if _marca_obj == null or not is_instance_valid(_marca_obj):
 			_marca_obj = efx.zona(Efectos.CIRCULO, Vector3.ZERO, 0, 1.0, 0, 0, Color(1, .28, .16, .85), Efectos.PUNTERO, 9999, true)
@@ -1633,6 +1679,10 @@ func _ev_mk(a: Array, viejo: bool) -> void:
 	hud.marca_mapa(Vector2(a[1], a[2]))
 	efx.zona(Efectos.CIRCULO, p, 0, 1.2, 0, 0, Color(1, .8, .3), Efectos.ONDA, .8)
 	Sonido.toca("marca", .6)
+
+
+func _ev_gp(a: Array, _v: bool) -> void:
+	hud.pon_companeros(a[0] if a[0] is Array else [])
 
 
 func _ev_tx(a: Array, viejo: bool) -> void:
