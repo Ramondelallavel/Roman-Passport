@@ -327,6 +327,11 @@ func _mapa(m: Dictionary) -> void:
 	var g := _gen
 	var igual: bool = terreno != null and terreno.preparado and mapa.get("c") == m.c and mapa.get("tema") == m.tema and mapa.get("w") == m.w
 	mapa = m
+	for k in ["salas", "puertas", "poi", "afijos"]:  # el servidor no envía lo que está vacío
+		if not m.get(k) is Array:
+			m[k] = []
+	for q: Dictionary in m.poi:
+		q.merge({"id": "", "n": "", "r": 0.0, "l": 0, "i": 0})
 	yo = int(m.yo)
 	mec.yo = yo
 	_cola.clear()

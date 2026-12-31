@@ -711,3 +711,34 @@ func TestDesorden(t *testing.T) {
 	}
 	t.Logf("%d paquetes", len(l))
 }
+
+// TestMismaRegion: viajar a la región en la que ya se está no mueve al héroe ni le quita el mando.
+func TestMismaRegion(t *testing.T) {
+	m := abre(t)
+	j, k := m.nuevo(1, "mago", 12), m.nuevo(2, "cazador", 12)
+	e := j.juega(Destino{Modo: juego.MRegion, Ref: "bosque"})
+	k.juega(Destino{Modo: juego.MRegion, Ref: "bosque", Con: j.uid})
+	m.seg(4)
+	p := m.a.De(j.uid)
+	u, pos := p.hs[j.uid].u, p.hs[j.uid].u.Pos
+	for _, d := range []Destino{{Modo: juego.MRegion, Ref: "bosque"}, {Modo: juego.MRegion, Con: k.uid}} {
+		x, err := m.a.Juega(bg, j.uid, d)
+		if err != nil || x.Run != e.Run {
+			t.Fatalf("viajar a la misma región: %+v %v", x, err)
+		}
+		n, ack := j.r.Ticks, u.P.Ack
+		m.seg(3)
+		if p.hs[j.uid].u != u || u.P.Gone || !u.P.Ready {
+			t.Fatal("ha perdido el mando de su héroe")
+		}
+		if j.r.Ticks-n < 20 || u.P.Ack == ack {
+			t.Errorf("deja de jugar: %d instantáneas, acuse %d → %d", j.r.Ticks-n, ack, u.P.Ack)
+		}
+	}
+	if u.Pos.Dist(pos) > 60 {
+		t.Error("lo ha recolocado")
+	}
+	if x, err := m.a.Juega(bg, j.uid, Destino{Modo: juego.MRegion, Ref: "bosque", Priv: true}); err != nil || x.Run == e.Run {
+		t.Errorf("pedir una región privada debe abrir otra: %+v %v", x, err)
+	}
+}

@@ -93,6 +93,14 @@ func _objetivo() -> Vector2:
 	return Vector2(pa.mapa.cen[0], pa.mapa.cen[1])
 
 
+## ¿Lo que tiene al lado solo abre una pantalla? Entonces no lo toca.
+func _abre_algo(p: Vector2) -> bool:
+	for o: Objeto in pa.objetos.values():
+		if o.srv.distance_to(p) < o.radio + 1.3 and o.k in ["npc", "hoguera", "mazmorra", "arena", "altar", "mundial", "portal"]:
+			return true
+	return false
+
+
 func paso(d: float) -> void:
 	if pa.u_yo == null or not pa.puede_mandar():
 		pa.mando.mv = Vector2.ZERO
@@ -147,7 +155,7 @@ func paso(d: float) -> void:
 			_t = 6.0
 			va(_objetivo())
 		mv = _sigue(d)
-	if _uso_t <= 0.0 and pa.mando.uso.get("txt", "") != "":
+	if _uso_t <= 0.0 and pa.mando.uso.get("txt", "") != "" and not _abre_algo(p):
 		_uso_t = 3.0
 		usos += 1
 		pa.ac.pide(8, null, 0.0)

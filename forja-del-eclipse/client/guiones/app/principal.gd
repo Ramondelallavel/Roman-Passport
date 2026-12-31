@@ -101,7 +101,8 @@ func juega(e: Dictionary) -> void:
 	if e.get("run", "") == "":
 		return
 	if part:
-		if part.run == e.run:
+		if part.run == e.run:  # ya estamos ahí
+			Ui.cierra_todo()
 			return
 		_quita_partida()
 	Novedades.cola_modo = ""

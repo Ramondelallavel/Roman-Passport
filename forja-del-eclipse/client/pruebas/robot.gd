@@ -5,6 +5,7 @@ extends Node
 ##   c,<n>,<texto> escribe en el campo n · a,<pantalla>[,json] abre · z cierra · Z cierra todo · b atrás · arr,x0,y0,x1,y1 arrastra
 ##   v,{"modo":…,"ref":…,"dif":0} viaja a una partida
 ##   g,<nombre> graba el sonido hasta la siguiente «g» · son dice qué suena
+##   ir,<clase o id de sitio>[,seg] camina hasta él · auto,<seg>[,foto cada] juega solo con los mandos de pantalla · usa toca el botón de usar
 ##   k,<tecla>,<seg> mantiene una tecla · p lista lo que se ve · op,<operación>[,json] · x,<expresión> · fin
 
 var arg := {}
@@ -73,6 +74,8 @@ func _sigue() -> void:
 				print("ROBOT sonido: ", Sonido.estado())
 			"v":   # v,{"modo":"region","ref":"bosque","dif":0} entra en una partida
 				print("ROBOT viaja: ", await Viaje.a(JSON.parse_string(r)))
+			"en":   # en,{"modo":…}: espera a estar dentro (o viaja) y a que el mundo esté listo para jugar
+				await _dentro_de(JSON.parse_string(r))
 			"orf":
 				Node.print_orphan_nodes()
 			"p":
@@ -102,6 +105,21 @@ func _sigue() -> void:
 						Input.parse_input_event(ev)
 					if v:
 						await get_tree().create_timer(maxf(.1, r.get_slice(",", 1).to_float())).timeout
+			"ir":
+				await _camina(r.get_slice(",", 0), r.get_slice(",", 1).to_float() if r.contains(",") else 25.0)
+			"auto":
+				await _auto(r.get_slice(",", 0).to_float(), r.get_slice(",", 1).to_float() if r.contains(",") else 0.0)
+			"usa":
+				if _partida():
+					_partida().ac.pide(8, null, 0.0)
+			"ev":   # ev,ui|no|msg escribe esos sucesos tal como llegan
+				_oye = r.split("|", false)
+				if not Red.dato.is_connected(_suceso):
+					Red.dato.connect(_suceso)
+			"dep":   # estado del control en la partida
+				var q := _partida()
+				if q:
+					print("ROBOT control: t=", Time.get_ticks_msec(), " seq=", q.ctl.seq, " pend=", q.ctl._pend.size(), " fps=", Engine.get_frames_per_second(), " st=", q.ctl.st, " cola=", q.ac._cola, " uso=", q.mando.uso, " pos=", q.pos_heroe(), " canal=", q.canal, " mandar=", q.puede_mandar(), " obj=", q.objetos.values().filter(func(o: Objeto) -> bool: return o.srv.distance_to(q.pos_heroe()) < 4.0).map(func(o: Objeto) -> String: return "%s %s %.1f" % [o.k, o.clave if "clave" in o else "", o.srv.distance_to(q.pos_heroe())]))
 			"lib":   # deja la partida y la sala que tuviera a medias
 				var p: Partida = Novedades.yo.partida if Novedades.yo else null
 				if p:
@@ -119,6 +137,103 @@ func _sigue() -> void:
 	print("ROBOT fin")
 	_dibuja(true)
 	get_tree().quit()
+
+
+var _oye := PackedStringArray()
+
+
+func _suceso(_r: String, op: int, b: PackedByteArray) -> void:
+	if op != Red.OP_TICK:
+		return
+	var h := b.hex_encode()
+	for k in _oye:
+		var i := h.find(("[\"%s\"" % k).to_utf8_buffer().hex_encode())
+		if i >= 0:
+			print("ROBOT suceso t=", Time.get_ticks_msec(), " ", b.slice(i / 2).get_string_from_utf8().left(160))
+
+
+func _partida() -> Partida:
+	return Novedades.yo.partida if Novedades.yo and is_instance_valid(Novedades.yo.partida) else null
+
+
+func _dentro_de(d: Dictionary) -> void:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 45000:
+		await get_tree().create_timer(.2).timeout
+		var pa := _partida()
+		if pa:
+			if pa.destino.get("modo", "") != d.modo or pa.destino.get("ref", "") != d.get("ref", ""):
+				pa.sal()
+				await get_tree().create_timer(3.0).timeout
+				continue
+			if pa.puede_mandar() and pa.terreno and pa.terreno.preparado and pa.plano:
+				await get_tree().create_timer(.8).timeout
+				print("ROBOT dentro de ", d.modo, " ", d.get("ref", ""), " en ", (Time.get_ticks_msec() - t0) / 1000.0, " s")
+				return
+		elif Novedades.yo and _ve().contains("AVENTURA"):
+			await Viaje.a(d)
+	print("ROBOT ✘ no consigue entrar en ", d)
+
+
+func _camina(k: String, seg: float) -> void:
+	var pa := _partida()
+	if pa == null or pa.plano == null:
+		print("ROBOT ✘ no está en una partida")
+		return
+	var m := Vector2.INF
+	for q: Dictionary in pa.mapa.poi:
+		var v := Vector2(q.x, q.y)
+		if (q.k == k or q.id == k) and (m == Vector2.INF or v.distance_to(pa.pos_heroe()) < m.distance_to(pa.pos_heroe())):
+			m = v
+	for o: Objeto in pa.objetos.values():
+		if o.k == k and (m == Vector2.INF or o.srv.distance_to(pa.pos_heroe()) < m.distance_to(pa.pos_heroe())):
+			m = o.srv
+	if m == Vector2.INF:
+		print("ROBOT ✘ no hay ningún sitio «", k, "»")
+		return
+	var pl: RefCounted = load("res://pruebas/autopiloto.gd").new(pa)
+	pl.va(m)
+	var t := 0.0
+	while t < seg and is_instance_valid(pa) and pa.pos_heroe().distance_to(m) > 1.7:
+		var d := get_process_delta_time()
+		t += d
+		pa.mando.mv = pl._sigue(d)
+		await get_tree().process_frame
+	if is_instance_valid(pa):
+		pa.mando.mv = Vector2.ZERO
+		print("ROBOT camina hasta ", k, ": a ", snappedf(pa.pos_heroe().distance_to(m), .1), " m en ", snappedf(t, .1), " s")
+
+
+func _auto(seg: float, cada: float) -> void:
+	var pa := _partida()
+	if pa == null:
+		print("ROBOT ✘ no está en una partida")
+		return
+	var pl: RefCounted = load("res://pruebas/autopiloto.gd").new(pa)
+	var t := 0.0
+	var f := cada
+	var act := pa.destino
+	var tapa := 0.0
+	while t < seg:
+		var d := get_process_delta_time()
+		t += d
+		if not is_instance_valid(pa) or not pa.is_inside_tree():
+			break
+		if pa.mapa and not Ui.tapado():
+			pl.paso(d)
+			tapa = 0.0
+		else:  # algo se ha abierto encima: lo mira un momento y lo cierra
+			tapa += d
+			if tapa > 1.2:
+				Ui.cierra_todo()
+		if cada > 0.0 and t >= f:
+			f += cada
+			await _foto("auto")
+		await get_tree().process_frame
+	if is_instance_valid(pa) and pa.mando:
+		pa.mando.mv = Vector2.ZERO
+		pa.mando.ataca = false
+	print("ROBOT juega ", snappedf(t, .1), " s en ", act, ": habilidades ", pl.habs, " usos ", pl.usos, " vida ", snappedf(pa.u_yo.hp, 1) if is_instance_valid(pa) and pa.u_yo else -1.0)
 
 
 var _rec: AudioEffectRecord

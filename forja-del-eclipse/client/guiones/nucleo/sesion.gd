@@ -47,7 +47,9 @@ func pon(e: Dictionary) -> void:
 	_ver.clear()
 	_items.clear()
 	for it in E.it:
-		_items[int(it.id)] = it
+		_items[int(it.id)] = _entero(it)
+	for h in E.ch:
+		_heroe_entero(h)
 	_reloj(e.get("mundo", {}).get("t", 0))
 	if heroe().is_empty() and not E.ch.is_empty():
 		Config.pon("heroe", int(E.ch[0].id))
@@ -98,6 +100,7 @@ func aplica(x: Variant) -> void:
 		for it in _l(x, "it"):
 			if _pasa(v, "i:%d" % int(it.id)):
 				_quita(int(it.id))
+				_entero(it)
 				E.it.append(it)
 				_items[int(it.id)] = it
 				que.it = 1
@@ -113,7 +116,7 @@ func aplica(x: Variant) -> void:
 			if i == E.ch.size():
 				_ver["p:%d" % int(h.id)] = v
 				_ver["h:%d" % int(h.id)] = v
-				E.ch.append(h)
+				E.ch.append(_heroe_entero(h))
 				continue
 			var pw: Variant = E.ch[i].get("pw", 0)
 			var est: Variant = E.ch[i].get("est")
@@ -121,7 +124,7 @@ func aplica(x: Variant) -> void:
 				pw = h.pw
 				est = h.get("est")
 			if _pasa(v, "h:%d" % int(h.id)):
-				E.ch[i] = h
+				E.ch[i] = _heroe_entero(h)
 			E.ch[i].pw = pw
 			E.ch[i].est = est
 		var dc: Variant = x.get("doc")
@@ -140,6 +143,20 @@ func aplica(x: Variant) -> void:
 		ganado.emit(x.gan)
 	if x.get("av") is Array and not x.av.is_empty():
 		hecho.emit(x.av)
+
+
+## El servidor calla los campos que valen cero o están vacíos: aquí se completan para que nadie tropiece con ellos.
+static func _entero(it: Dictionary) -> Dictionary:
+	it.merge({"p": 0, "e": "", "et": 0, "s": 0, "y": 0, "n": 0, "b": "", "eq": "", "k": false, "w": false, "st": false, "c": 0})
+	for k in ["a", "g", "ln"]:
+		if not it.get(k) is Array:
+			it[k] = []
+	return it
+
+
+static func _heroe_entero(h: Dictionary) -> Dictionary:
+	h.merge({"aura": "", "title": "", "lib": 0})
+	return h
 
 
 static func _l(d: Dictionary, k: String) -> Array:

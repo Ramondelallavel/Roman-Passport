@@ -246,6 +246,9 @@ func (a *Anfitrion) Juega(ctx context.Context, uid string, d Destino) (*Entrada,
 		return nil, no("Espera un momento")
 	}
 	defer a.libera(uid)
+	if x := a.yaEsta(uid, d); x != nil {
+		return a.entrada(x), nil
+	}
 	if err := a.deja(ctx, uid, d.Fuerza); err != nil {
 		return nil, err
 	}
@@ -286,6 +289,19 @@ func (a *Anfitrion) Juega(ctx context.Context, uid string, d Destino) (*Entrada,
 		}
 		return a.entrada(x), nil
 	}
+}
+
+// yaEsta devuelve la región en la que ya se encuentra quien pide viajar a ella. Sacarlo y volver a meterlo en la misma
+// partida dejaría a su teléfono, que no ha salido de ella, sin el mando del héroe.
+func (a *Anfitrion) yaEsta(uid string, d Destino) *Partida {
+	x := a.De(uid)
+	if x == nil || d.Fuerza || d.Modo != juego.MRegion || x.P.Modo != juego.MRegion || !x.Admite(uid) {
+		return nil
+	}
+	if d.Con != "" && a.De(d.Con) == x || d.Con == "" && d.Ref == x.P.Ref && d.Priv == x.Priv {
+		return x
+	}
+	return nil
 }
 
 // Vuelve indica a qué partida puede regresar una cuenta tras un corte (nil si a ninguna).
