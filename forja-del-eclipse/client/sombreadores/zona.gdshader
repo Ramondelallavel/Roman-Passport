@@ -59,9 +59,11 @@ void fragment() {
 		float n = ruido(q + vec2(reloj * 0.35, -reloj * 0.22)) * 0.6 + ruido(q * 2.3 - vec2(reloj * 0.5, reloj * 0.3)) * 0.4;
 		float borde = smoothstep(0.30, 0.0, abs(d + 0.15));
 		float suave = smoothstep(0.0, -0.9, d);
-		a = dentro * (0.16 + smoothstep(0.42, 0.80, n) * 0.62) * mix(0.55, 1.0, suave) + borde * (0.35 + 0.25 * n);
+		float amiga = step(color.a, 0.5);   // las del grupo se quedan en segundo plano; las enemigas llevan el borde rojo
+		a = dentro * (0.16 + smoothstep(0.42, 0.80, n) * mix(0.62, 0.34, amiga)) * mix(0.55, 1.0, suave) + borde * (0.35 + 0.25 * n) * mix(1.25, 1.0, amiga);
 		a *= smoothstep(0.0, 0.06, t) * smoothstep(1.0, 0.93, t);
 		c *= 0.75 + n * 0.75;
+		c = mix(c, vec3(1.0, 0.20, 0.10), borde * 0.75 * (1.0 - amiga));
 		op = 0.45;
 	} else if (m == 2) {
 		float e = 1.0 - pow(1.0 - t, 3.0);

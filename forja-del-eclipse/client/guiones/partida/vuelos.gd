@@ -210,9 +210,9 @@ func zona(a: Array) -> void:
 	var mal := hostil(int(a[10]))
 	var tipo := int(a[14]) if a.size() > 14 else 2
 	var ac := String(a[13])
-	var c: Color = Efectos.CA[el] if mal else Color(Efectos.C1[el], .62)
+	var c: Color = Efectos.CA[el] if mal else Color(Efectos.C1[el], .42)
 	if tipo == 1 and not mal:
-		c = Color(.45, 1, .55, .7)
+		c = Color(.45, 1, .55, .45)
 	var z := {"p": o, "v": Vector2.from_angle(a[3]) * float(a[12]), "sig": int(a[11]), "nodos": [], "t": p.efx.reloj, "fin": p.efx.reloj + dur, "r": r, "raiz": Node3D.new(), "sh": sh}
 	p.capa.add_child(z.raiz)
 	z.raiz.position = _v3(o)

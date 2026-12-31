@@ -439,5 +439,6 @@ func marcha(por: String) -> void:
 
 func _exit_tree() -> void:
 	for id in _fx.keys():
-		_efectos.quita(_fx[id])
+		if is_instance_valid(_fx[id]):
+			_efectos.quita(_fx[id])
 	_fx.clear()

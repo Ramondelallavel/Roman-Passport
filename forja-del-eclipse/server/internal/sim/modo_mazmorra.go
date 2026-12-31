@@ -566,7 +566,7 @@ func (m *ModoMazmorra) Killed(w *World, u, by *Unit) {
 		for _, x := range s.us {
 			if x.Mob.ID == "m_pira" && !x.Dead {
 				d, p, lvl := u.Mob, u.Pos, u.Lvl
-				w.ev("rv", p, u.ID, 4.0)
+				w.ev("rv", p, p, u.ID, 4.0)
 				w.after(4, func() {
 					if !x.Dead && s.est == 2 {
 						r := w.SpawnMob(d, lvl, p, SpawnOpt{HP: 0.5, NoLoot: true, Aggro: true, Tag: "sala", Room: i})

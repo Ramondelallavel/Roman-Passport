@@ -1115,7 +1115,7 @@ func (w *World) kill(t, by *Unit) {
 		m := t.Mob
 		if m.Revive > 0 && !t.Revived && w.chance(m.Revive) && !w.anyLuz(by) {
 			pos, lvl, tag, room := t.Pos, t.Lvl, t.Tag, t.Room
-			w.ev("rv", pos, t.ID, 3.0)
+			w.ev("rv", pos, pos, t.ID, 3.0)
 			w.after(3, func() {
 				if u := w.SpawnMob(m, lvl, pos, SpawnOpt{HP: 0.45, NoLoot: true, Aggro: true, Tag: tag, Room: room}); u != nil {
 					u.Revived, u.XPMul = true, 0

@@ -59,7 +59,7 @@ void fragment() {
 	} else if (m == 3) {
 		float n = ruido(vec2(UV.y * 5.0 + talla.w, UV.x * 2.0 - reloj * 1.2));
 		nucleo = smoothstep(0.35, 0.0, v);
-		k = (smoothstep(1.0, 0.0, v) * (0.45 + 0.5 * n) + nucleo * 0.6) * smoothstep(1.0, 0.15, UV.x);
+		k = (smoothstep(1.0, 0.0, v) * (0.30 + 0.40 * n) + nucleo * 0.35) * smoothstep(1.0, 0.15, UV.x);
 		vida = marcha.y > 0.0 ? smoothstep(0.0, 0.10, t) * smoothstep(1.0, 0.55, t) : 1.0;
 	} else if (m == 4) {
 		float n = 0.5 + 0.5 * sin(UV.x * talla.x * 5.0 - reloj * 10.0);
