@@ -166,7 +166,7 @@ func TestCuentas(t *testing.T) {
 	}
 
 	// recuperación por correo electrónico con contraseña nueva
-	if cartas, hay := buzon(t); hay {
+	if cartas, hay := buzon(t); hay && e.Srv.Correo {
 		_, err = k.LlamaHTTP(b.ctx, "pide_pin", map[string]string{"nick": nick, "email": "otro@ejemplo.org"})
 		b.ok(err)
 		_, err = k.LlamaHTTP(b.ctx, "pide_pin", map[string]string{"nick": nick, "email": mail})

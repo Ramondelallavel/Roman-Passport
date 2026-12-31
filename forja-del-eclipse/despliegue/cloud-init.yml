@@ -1,0 +1,14 @@
+#cloud-config
+# Instalación sin abrir ninguna terminal: al crear el servidor en tu proveedor (Ubuntu 24.04), pega este texto en el
+# apartado «Cloud config», «User data» o «Datos de usuario». Cambia antes la contraseña y, si quieres, el nombre.
+# A los 8-12 minutos podrás abrir https://LA-IP-DE-TU-SERVIDOR/forja
+write_files:
+  - path: /root/forja.conf
+    permissions: '0600'
+    content: |
+      NOMBRE='Reino de Ardehm'
+      CLAVE_PANEL='cambia-esta-contraseña'
+      CONTACTO=''
+      DOMINIO=''
+runcmd:
+  - [bash, -c, "curl -fsSL --retry 10 https://raw.githubusercontent.com/ramondelallavel/roman-passport/claude/fervent-lovelace-9dcnh4/forja-del-eclipse/despliegue/instalar.sh -o /root/instalar-forja.sh && bash /root/instalar-forja.sh > /var/log/forja-instalacion.log 2>&1"]

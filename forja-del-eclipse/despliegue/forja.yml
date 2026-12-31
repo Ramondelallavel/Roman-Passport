@@ -1,5 +1,5 @@
-# Configuración de Nakama para Forja del Eclipse. Las claves y contraseñas no van aquí: las pone
-# «arranque.sh» a partir del archivo .env.
+# Configuración de Nakama para Forja del Eclipse. Las contraseñas no van aquí: las pone «arranque.sh» a partir
+# del archivo .env.
 name: forja1
 shutdown_grace_sec: 40
 
@@ -20,6 +20,7 @@ socket:
   ping_period_ms: 8000
   pong_wait_ms: 20000
   write_timeout_ms: 20000
+  server_key: forja-del-eclipse     # no es un secreto: viaja dentro del juego
   read_timeout_ms: 20000
 
 match:

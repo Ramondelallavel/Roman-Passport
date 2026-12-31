@@ -1,0 +1,59 @@
+# Servidor completo: base de datos, juego, entrada HTTPS y copias de seguridad. Todo se configura en «.env».
+name: forja
+
+x-registro: &registro
+  driver: json-file
+  options: {max-size: "20m", max-file: "5"}
+
+services:
+  bd:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: forja
+      POSTGRES_USER: forja
+      POSTGRES_PASSWORD: ${CLAVE_BD:?falta CLAVE_BD en .env}
+      POSTGRES_INITDB_ARGS: --data-checksums
+    command: postgres -c max_connections=80 -c shared_buffers=${BD_MEMORIA:-128MB} -c wal_compression=on -c log_min_duration_statement=2000 -c idle_in_transaction_session_timeout=60000
+    volumes: [datos:/var/lib/postgresql/data]
+    shm_size: 128m
+    stop_grace_period: 60s
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "forja", "-d", "forja"], interval: 5s, timeout: 4s, retries: 12, start_period: 30s}
+    logging: *registro
+
+  juego:
+    image: forja-servidor:${FORJA_IMAGEN:-local}
+    build: {context: .., dockerfile: despliegue/Dockerfile}
+    restart: unless-stopped
+    depends_on: {bd: {condition: service_healthy}}
+    env_file: [.env]
+    stop_grace_period: 75s # tiempo para guardar a todo el mundo antes de apagarse
+    ports:
+      - "${PUERTO_LOCAL:-127.0.0.1:7350}:7350" # el juego (sin cifrar): por defecto solo accesible desde este equipo
+      - "127.0.0.1:7351:7351" # consola técnica de Nakama: solo desde este equipo
+    logging: *registro
+
+  puerta:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on: [juego]
+    environment: {DOMINIO: "${DOMINIO:-}", IP_PUBLICA: "${IP_PUBLICA:-}", FORJA_ADMIN_CLAVE: "${FORJA_ADMIN_CLAVE:-}", CERTIFICADO: "${CERTIFICADO:-publico}"}
+    entrypoint: ["sh", "/puerta.sh"]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["./puerta.sh:/puerta.sh:ro", "certificados:/data", "./descargas:/srv/descargas:ro", "./copias:/srv/copias:ro"]
+    healthcheck: {test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"], interval: 30s, timeout: 5s, retries: 3}
+    logging: *registro
+
+  copias:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on: {bd: {condition: service_healthy}}
+    environment: {PGHOST: bd, PGUSER: forja, PGDATABASE: forja, PGPASSWORD: "${CLAVE_BD}"}
+    entrypoint: ["sh", "/copias.sh"]
+    volumes: ["./copias.sh:/copias.sh:ro", "./copias:/copias"]
+    init: true
+    logging: *registro
+
+volumes:
+  datos:
+  certificados:

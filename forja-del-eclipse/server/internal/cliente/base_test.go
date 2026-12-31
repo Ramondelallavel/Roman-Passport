@@ -106,8 +106,10 @@ func (b *banco) jugador(clase string, lvl int) *Cliente {
 	b.Helper()
 	c := b.cliente()
 	b.ok(c.Identifica(b.ctx))
-	n := nombre()
-	_, err := c.LlamaHTTP(b.ctx, "alta", map[string]string{"nick": n})
+	_, err := c.LlamaHTTP(b.ctx, "alta", map[string]string{"nick": nombre()})
+	for i := 0; i < 5 && err != nil && strings.Contains(err.Error(), "no está permitido"); i++ { // al azar salen palabras malsonantes
+		_, err = c.LlamaHTTP(b.ctx, "alta", map[string]string{"nick": nombre()})
+	}
 	b.ok(err)
 	b.ok(c.Renueva(b.ctx))
 	b.ok(c.Conecta(b.ctx))

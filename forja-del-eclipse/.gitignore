@@ -14,3 +14,9 @@ dist/
 node_modules/
 tools/arte/salida/
 tools/pruebas/salida/
+despliegue/.env
+despliegue/.env.nuevo
+despliegue/copias/
+despliegue/descargas/
+despliegue/compose.override.yml
+.anterior/
