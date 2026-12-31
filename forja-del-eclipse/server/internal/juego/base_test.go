@@ -30,6 +30,7 @@ type externo struct {
 	avisos []string
 	anun   []string
 	puntos map[string]int64
+	linea  string // cuenta que figura como conectada
 }
 
 func (e *externo) Avisa(uid string, cod int, asunto string, v any) {
@@ -45,6 +46,7 @@ func (e *externo) Anuncia(asunto string, v any) {
 }
 
 func (e *externo) SaleDeGremio(uid, g string) {}
+func (e *externo) EnLinea(uid string) bool    { return uid == e.linea }
 
 func (e *externo) Puntua(tabla, uid, nick string, p, s int64, m map[string]any) {
 	e.mu.Lock()

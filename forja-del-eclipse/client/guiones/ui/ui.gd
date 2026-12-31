@@ -892,6 +892,7 @@ class BotonRedondo extends BaseButton:
 	var icono := ""
 	var estilo := "redondo"
 	var color := Color.WHITE
+	var espejo := false                 ## dibuja el icono mirando al otro lado
 	var aviso := 0:                     ## contador rojo
 		set(v):
 			aviso = v
@@ -908,9 +909,13 @@ class BotonRedondo extends BaseButton:
 		Ui.dibuja(self, estilo + ("_p" if p else ""), q.grow(size.x * .05))
 		var l := size.x * .56
 		var r := Rect2((size - Vector2(l, l)) / 2 + Vector2(0, 1 if p else 0), Vector2(l, l))
+		if espejo:
+			draw_set_transform(Vector2(size.x, 0), 0, Vector2(-1, 1))
 		if icono.begins_with("g:"):
 			Ui.dibuja(self, icono, Rect2(r.position + Vector2(0, 1.5), r.size), Color(0, 0, 0, .7))
 		Ui.dibuja(self, icono, r, color if not disabled else Color(.5, .5, .55))
+		if espejo:
+			draw_set_transform(Vector2.ZERO)
 		if aviso > 0:
 			Ui.globo(self, Vector2(size.x - 7, 7), aviso)
 

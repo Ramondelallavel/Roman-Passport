@@ -333,12 +333,14 @@ func _recibe(b: PackedByteArray) -> void:
 		for n in e.notifications.get("notifications", []):
 			var c: Variant = JSON.parse_string(n.get("content", "null"))
 			match int(n.get("code", 0)):
+				-9:  # alguien nos ha quitado de su lista: no se anuncia
+					continue
 				-7:
 					_motivo = "Tu cuenta se ha abierto en otro dispositivo"
 				-8:
 					_motivo = "Esta cuenta está suspendida"
-				-1:  # un amigo abre conversación
-					aviso.emit(-1, {"u": n.get("sender_id", ""), "n": c.get("username", "") if c is Dictionary else ""})
+				-1, -2, -3:  # un amigo abre conversación, pide amistad o la acepta
+					aviso.emit(int(n.code), {"u": n.get("sender_id", ""), "n": c.get("username", "") if c is Dictionary else ""})
 					continue
 			aviso.emit(int(n.get("code", 0)), c.get("d") if c is Dictionary else null)
 	elif e.has("channel_message"):

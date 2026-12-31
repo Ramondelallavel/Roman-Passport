@@ -141,6 +141,7 @@ func (m *mesa) Anuncia(as string, v any) {
 }
 
 func (m *mesa) SaleDeGremio(uid, g string) {}
+func (m *mesa) EnLinea(uid string) bool    { return false }
 
 func (m *mesa) Puntua(tabla, uid, nick string, p, s int64, x map[string]any) {
 	m.mu.Lock()

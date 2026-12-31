@@ -181,6 +181,9 @@ func (m *Modulo) repasaCortes(ctx context.Context, ini runtime.Initializer) erro
 }
 
 // conectado indica si una cuenta tiene una conexión abierta.
+// EnLinea dice si la cuenta tiene una conexión abierta.
+func (m *Modulo) EnLinea(uid string) bool { return m.conectado(uid) }
+
 func (m *Modulo) conectado(uid string) bool {
 	n, err := m.nk.StreamCount(0, uid, "", "")
 	return err == nil && n > 0

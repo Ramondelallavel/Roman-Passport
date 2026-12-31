@@ -34,6 +34,8 @@ func _acceso(motivo: String) -> void:
 	Novedades.cola_modo = ""
 	Charla.vacia()
 	Grupo.vacia()
+	Amigos.vacia()
+	Destinos.olvida()
 	Sesion.vacia()
 	Arte.limpia()
 	var p := Ui.abre("acceso", {"motivo": motivo})

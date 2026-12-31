@@ -278,6 +278,7 @@ type MiembroV struct {
 	Pts   float64 `json:"pts"`
 	Sem   float64 `json:"sem"`
 	Vista int64   `json:"v"`
+	On    bool    `json:"on,omitempty"`
 }
 
 // JefeG es el estado del jefe de gremio de la semana.
@@ -361,6 +362,7 @@ func (t *Tx) vistaGremio() (*GremioVista, error) {
 			var m MiembroV
 			err := r.Scan(&m.UID, &m.Nick, &m.Rango, &m.Heroe, &m.Clase, &m.Lvl, &m.Prest, &m.Pts, &m.Sem, &m.Vista)
 			m.Pts, m.Sem = math.Round(m.Pts), math.Round(m.Sem)
+			m.On = t.J.Ext.EnLinea(m.UID)
 			*out = append(*out, m)
 			return err
 		}

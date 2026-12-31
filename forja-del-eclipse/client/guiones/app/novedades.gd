@@ -167,6 +167,14 @@ func _hecho(av: Array) -> void:
 func _aviso(cod: int, d: Variant) -> void:
 	var x: Dictionary = d if d is Dictionary else {}
 	match cod:
+		-2:
+			tarjeta("Solicitud de amistad", "[b]%s[/b] quiere ser tu amigo" % x.get("n", "Alguien"), "me_amigos", "Aceptar", func() -> void: Persona.pide(x.u))
+			Amigos.olvida()
+			Sesion.cambia.emit({"amigos": 1})
+		-3:
+			Ui.aviso("%s y tú ya sois amigos" % x.get("n", ""), "bueno", "me_amigos")
+			Amigos.olvida()
+			Sesion.cambia.emit({"amigos": 1})
 		1:
 			Sesion.E.correo = int(Sesion.E.get("correo", 0)) + 1
 			Sesion.cambia.emit({"correo": 1})

@@ -61,6 +61,7 @@ type Exterior interface {
 	Anuncia(asunto string, v any)
 	Puntua(tabla, uid, nick string, puntos, sub int64, meta map[string]any)
 	SaleDeGremio(uid, gremio string) // deja de tener acceso a su canal
+	EnLinea(uid string) bool         // ¿está conectado ahora mismo?
 }
 
 type nulo struct{}
@@ -69,6 +70,7 @@ func (nulo) Avisa(string, int, string, any)                              {}
 func (nulo) Anuncia(string, any)                                         {}
 func (nulo) Puntua(string, string, string, int64, int64, map[string]any) {}
 func (nulo) SaleDeGremio(string, string)                                 {}
+func (nulo) EnLinea(string) bool                                         { return false }
 
 // Códigos de aviso a los jugadores.
 const (
@@ -533,9 +535,17 @@ func (j *Juego) nomMat(k string) string {
 		return m.Name
 	}
 	if g, q := rpg.ParseGem(j.C, k); g != nil {
-		return g.Name + " " + j.C.GemQ[q]
+		return g.Name + " " + concuerda(g.ID, j.C.GemQ[q])
 	}
 	return k
+}
+
+// concuerda pone en masculino la calidad de las gemas de nombre masculino: «Rubí Perfecto», «Esmeralda Perfecta».
+func concuerda(gema, calidad string) string {
+	if gema != "g_esmeralda" && gema != "g_amatista" && strings.HasSuffix(calidad, "a") {
+		return strings.TrimSuffix(calidad, "a") + "o"
+	}
+	return calidad
 }
 
 // ---- Cierre ----
