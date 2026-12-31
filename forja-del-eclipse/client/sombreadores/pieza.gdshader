@@ -30,7 +30,7 @@ void fragment() {
 	SPECULAR = mix(0.2, 0.9, metal);
 	vec3 rm = normalize((INV_VIEW_MATRIX * vec4(reflect(-VIEW, normalize(NORMAL)), 0.0)).xyz);
 	float borde = pow(1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0), 3.0);
-	EMISSION = c * (ambiente(n) * pie + l.rgb * (0.75 + 0.25 * n.y)) * (1.0 - 0.4 * metal) + c * reflejo(rm, p.b) * metal + c * luz * 2.2;
+	EMISSION = c * (ambiente(n) * pie + l.rgb * (0.75 + 0.25 * n.y)) * (1.0 - 0.4 * metal) + c * reflejo(rm, p.b) * metal + c * luz * (2.3 - 1.25 * max(c.r, max(c.g, c.b)));
 	EMISSION += aura.rgb * aura.a * (borde * 1.6 + 0.12);
 	float v = despeja(mundo, CAMERA_POSITION_WORLD, PROJECTION_MATRIX);
 	if (v < 1.0 && trama(FRAGCOORD.xy) > v * 0.85 + 0.12 && mundo.y > 0.9) {

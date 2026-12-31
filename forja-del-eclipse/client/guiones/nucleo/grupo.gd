@@ -101,7 +101,7 @@ func entra(codigo: String) -> bool:
 
 ## Une a una sala pública con la misma actividad, o abre una nueva.
 func rapida(d: Dictionary) -> bool:
-	var r: Variant = await Ui.llama("rapida", {"d": d})
+	var r: Variant = await Ui.llama("rapida", d)
 	return r != null and await _pasa(r)
 
 

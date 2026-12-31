@@ -54,6 +54,7 @@ var carga: Carga
 var _capa_u: Node3D
 var _amb: WorldEnvironment
 var _sol: DirectionalLight3D
+var _aire: Array[Tiempo] = []
 var _fuego: MultiMeshInstance3D
 var _agua: MeshInstance3D
 var _agua_v := -.6
@@ -425,6 +426,11 @@ func _ambienta() -> void:
 	_sol = Clima.sol(terreno.tema)
 	_sol.shadow_enabled = Config.calidad() > 0
 	add_child(_sol)
+	for n in _aire:
+		n.queue_free()
+	_aire = Tiempo.del_tema(terreno.tema, Config.calidad())
+	for n in _aire:
+		add_child(n)
 	if _fuego:
 		_fuego.queue_free()
 		_fuego = null

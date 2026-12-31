@@ -26,6 +26,8 @@ func _ready() -> void:
 	we.environment = Clima.entorno(tm, o.dist)
 	add_child(we)
 	add_child(Clima.sol(tm))
+	for n in Tiempo.del_tema(tm, 2):
+		add_child(n)
 	var f := Figura.new()
 	add_child(f)
 	f.criatura("bicho/esqueleto" if Arte.hay("bicho/esqueleto") else "bicho/ent")
@@ -39,6 +41,7 @@ func _ready() -> void:
 	c.look_at_from_position(obj + Vector3(cos(r) * .7071, sin(r), cos(r) * .7071) * o.dist, obj)
 	for i in 30:
 		await get_tree().process_frame
+		RenderingServer.global_shader_parameter_set("reloj", 20.0 + i / 60.0)
 	RenderingServer.render_loop_enabled = true
 	for i in 4:
 		await RenderingServer.frame_post_draw
