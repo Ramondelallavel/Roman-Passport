@@ -17,9 +17,12 @@ def medio(a, b, t=.5):
 
 def pose(rig, clip, f):
     """Matrices de piel de un rig (con las proporciones del modelo) en el fotograma f∈[0,1] de un clip."""
-    if rig.nombre not in _an:
-        _an[rig.nombre] = np.load(f'{RIGS}/{rig.nombre}.npz')
-    d = _an[rig.nombre]
+    if callable(clip):  # postura de una biblioteca propia
+        return clip(rig, f)
+    nombre = getattr(rig, 'nombre', 'human')
+    if nombre not in _an:
+        _an[nombre] = np.load(f'{RIGS}/{nombre}.npz')
+    d = _an[nombre]
     hs = [str(x) for x in d['huesos']]
     R = d['r:' + clip]
     k = int(round(f * (len(R) - 1)))
@@ -117,7 +120,7 @@ def _pinta(P, N, TG, UV, T, C, K, img, zb, cam, ox, oy, W, H, t, pers):
                     img[oy + j, ox + i, q] = max(0., min(1., r[q])) ** (1 / 2.2)
 
 
-def dibuja(ms, tam=420, giro=30, cabeceo=18, clip=None, f=0., zoom=1., centro=None, fondo=(.17, .18, .21), alto=None, mallas=None):
+def dibuja(ms, tam=420, giro=30, cabeceo=18, clip=None, f=0., zoom=1., centro=None, fondo=(.17, .18, .21), alto=None, mallas=None, escala=None):
     """Imagen de uno o varios modelos ya construidos (mallas: filtro por nombre)."""
     ms = ms if isinstance(ms, (list, tuple)) else [ms]
     H, W = alto or tam, tam
@@ -141,7 +144,7 @@ def dibuja(ms, tam=420, giro=30, cabeceo=18, clip=None, f=0., zoom=1., centro=No
     A = np.concatenate([x[0] for x in ls])
     lo, hi = A.min(0), A.max(0)
     ce = (lo + hi) / 2 if centro is None else R @ np.asarray(centro, float)
-    k = .92 * min(W / (hi[0] - lo[0]), H / (hi[1] - lo[1])) * zoom
+    k = escala or .92 * min(W / (hi[0] - lo[0]), H / (hi[1] - lo[1])) * zoom
     for V, N, TG, q, m in ls:
         P = np.stack([(V[:, 0] - ce[0]) * k + W / 2, H / 2 - (V[:, 1] - ce[1]) * k, V[:, 2]], 1)
         col = m.color
