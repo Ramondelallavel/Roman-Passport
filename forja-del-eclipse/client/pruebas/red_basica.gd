@@ -20,7 +20,7 @@ func _ready() -> void:
 	ok(x.ok and Red.uid != "", "sesión de invitado", x)
 	x = await Red.conecta()
 	ok(x.ok, "canal de tiempo real", x)
-	Red._pon(Red.EN_LINEA)
+	Red.en_linea()
 	x = await Sesion.recarga()
 	ok(not x.ok and x.c == "sin_cuenta", "cuenta sin crear", x)
 	var nick := "Gd%x" % (randi() & 0xffffff)

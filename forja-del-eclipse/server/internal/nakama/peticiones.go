@@ -204,6 +204,8 @@ func (m *Modulo) registraPeticiones(ini runtime.Initializer) error {
 		"vincula":       vincula,
 		"recupera":      recupera,
 		"pide_pin":      pidePin,
+		"enlaza":        enlaza,
+		"solo_aqui":     soloAqui,
 		"borra_cuenta":  borraCuenta,
 		"jugar":         jugar,
 		"vuelve":        vuelve,

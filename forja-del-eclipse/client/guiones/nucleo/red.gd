@@ -35,6 +35,7 @@ var _seq := 0                          ## cambia con cada conexión: invalida es
 var _silencio := 0.0
 var _pide_ping := 0.0
 var _reconectando := false
+var _motivo := ""                      ## por qué cierra el servidor (otro dispositivo, cuenta suspendida)
 
 
 func _ready() -> void:
@@ -49,6 +50,12 @@ func _pon(e: int) -> void:
 	if estado != e:
 		estado = e
 		estado_cambia.emit(e)
+
+
+## La cuenta ya está cargada: desde ahora los cortes se recuperan solos.
+func en_linea() -> void:
+	_motivo = ""
+	_pon(EN_LINEA)
 
 
 static func falla(e: String, c := "red") -> Dictionary:
@@ -255,7 +262,12 @@ func _mide() -> void:
 
 func _cae() -> void:
 	corta()
-	if estado == EN_LINEA or estado == CAIDA:
+	if _motivo != "":
+		var m := _motivo
+		_motivo = ""
+		cierra()
+		expulsado.emit(m)
+	elif estado == EN_LINEA or estado == CAIDA:
 		_pon(CAIDA)
 		_reconecta()
 
@@ -293,6 +305,11 @@ func _reconecta() -> void:
 		if not e.ok:
 			ultimo_error = e.e
 			corta()
+			if e.c in ["sin_cuenta", "suspendida"]:  # borrada, recuperada desde otro teléfono o suspendida
+				_reconectando = false
+				cierra()
+				expulsado.emit(e.e if e.c == "suspendida" else "Esta cuenta ya no está en este dispositivo")
+				return
 			continue
 		_pon(EN_LINEA)
 		vuelta.emit()
@@ -315,6 +332,11 @@ func _recibe(b: PackedByteArray) -> void:
 	elif e.has("notifications"):
 		for n in e.notifications.get("notifications", []):
 			var c: Variant = JSON.parse_string(n.get("content", "null"))
+			match int(n.get("code", 0)):
+				-7:
+					_motivo = "Tu cuenta se ha abierto en otro dispositivo"
+				-8:
+					_motivo = "Esta cuenta está suspendida"
 			aviso.emit(int(n.get("code", 0)), c.get("d") if c is Dictionary else null)
 	elif e.has("channel_message"):
 		charla.emit(e.channel_message)

@@ -73,7 +73,7 @@ func _entra() -> bool:
 	if not x.ok:
 		print("✘ conecta ", x)
 		return false
-	Red._pon(Red.EN_LINEA)
+	Red.en_linea()
 	x = await Sesion.recarga()
 	if not x.ok and x.c == "sin_cuenta":
 		x = await Red.opera("alta", {"nick": a.get("nick", "Gd%x" % (randi() & 0xffffff))})

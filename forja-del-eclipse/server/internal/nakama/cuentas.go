@@ -384,6 +384,85 @@ func recupera(c *llamada) (any, error) {
 	return map[string]string{"cod": cod}, nil
 }
 
+const maxDispositivos = 6
+
+// enlaza une esta instalación a la cuenta con la que se ha entrado por correo, para no volver a pedir la contraseña.
+func enlaza(c *llamada) (any, error) {
+	var p struct {
+		Dev string `json:"dev"`
+	}
+	if err := c.lee(&p); err != nil {
+		return nil, err
+	}
+	if !claveOK.MatchString(p.Dev) {
+		return nil, no("Petición no válida")
+	}
+	a, err := c.m.nk.AccountGetId(c.ctx, c.uid)
+	if err != nil {
+		return nil, err
+	}
+	if slices.ContainsFunc(a.Devices, func(d *api.AccountDevice) bool { return d.Id == p.Dev }) {
+		return nil, nil
+	}
+	if a.Email == "" { // solo quien ha entrado con su correo necesita enlazar
+		return nil, no("Esta cuenta no tiene correo")
+	}
+	if err = c.m.J.Intento(c.ctx, "enlaza:"+c.uid, 10, 24*time.Hour); err != nil {
+		return nil, err
+	}
+	if err = c.m.nk.LinkDevice(c.ctx, c.uid, p.Dev); err != nil {
+		if strings.Contains(err.Error(), "already in use") {
+			return nil, no("Esta instalación pertenece a otra cuenta")
+		}
+		return nil, err
+	}
+	for i := 0; i+maxDispositivos <= len(a.Devices); i++ { // las instalaciones más antiguas dejan sitio
+		if err := c.m.nk.UnlinkDevice(c.ctx, c.uid, a.Devices[i].Id); err != nil {
+			c.m.log.Warn("desvincular de %s: %v", c.uid, err)
+		}
+	}
+	return nil, nil
+}
+
+// soloAqui cierra la sesión en todos los demás dispositivos. También corta la conexión que la pide, que vuelve a
+// entrar sola con su identidad.
+func soloAqui(c *llamada) (any, error) {
+	var p struct {
+		Dev string `json:"dev"`
+	}
+	if err := c.lee(&p); err != nil {
+		return nil, err
+	}
+	a, err := c.m.nk.AccountGetId(c.ctx, c.uid)
+	if err != nil {
+		return nil, err
+	}
+	if !slices.ContainsFunc(a.Devices, func(d *api.AccountDevice) bool { return d.Id == p.Dev }) {
+		return nil, no("Vuelve a entrar en tu cuenta antes de cerrar las demás sesiones")
+	}
+	if err = c.m.J.Intento(c.ctx, "solo:"+c.uid, 6, 24*time.Hour); err != nil {
+		return nil, err
+	}
+	n := 0
+	for _, d := range a.Devices {
+		if d.Id == p.Dev {
+			continue
+		}
+		if err := c.m.nk.UnlinkDevice(c.ctx, c.uid, d.Id); err != nil {
+			return nil, err
+		}
+		n++
+	}
+	time.AfterFunc(400*time.Millisecond, func() { // después de responder
+		ctx, f := context.WithTimeout(context.Background(), 15*time.Second)
+		defer f()
+		if err := c.m.anula(ctx, c.uid); err != nil {
+			c.m.log.Error("cierre de las sesiones de %s: %v", c.uid, err)
+		}
+	})
+	return map[string]int{"n": n}, nil
+}
+
 // desconecta cierra todas las sesiones de una cuenta.
 func (m *Modulo) desconecta(ctx context.Context, uid string) {
 	if err := m.nk.SessionLogout(uid, "", ""); err != nil {

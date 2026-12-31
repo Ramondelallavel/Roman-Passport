@@ -125,6 +125,42 @@ func TestCuentas(t *testing.T) {
 	_, err = f.Entra(b.ctx)
 	b.ok(err)
 
+	// la instalación desde la que se entra con el correo queda enlazada y ya no necesita la contraseña
+	_, err = f.Llama(b.ctx, "enlaza", map[string]string{"dev": "corto"})
+	b.falla(err, "no válida")
+	_, err = f.Llama(b.ctx, "enlaza", map[string]string{"dev": d.Dev})
+	b.falla(err, "otra cuenta")
+	_, err = f.Llama(b.ctx, "enlaza", map[string]string{"dev": f.Dev})
+	b.ok(err)
+	_, err = d.Llama(b.ctx, "enlaza", map[string]string{"dev": f.Dev})
+	b.falla(err, "no tiene correo")
+	f2 := b.cliente()
+	f2.Dev = f.Dev
+	b.ok(f2.Identifica(b.ctx))
+	if f2.UID != c.UID {
+		t.Fatal("la instalación enlazada abre otra cuenta")
+	}
+	// cerrar la sesión en los demás dispositivos: el teléfono antiguo deja de valer
+	_, err = f.Llama(b.ctx, "solo_aqui", map[string]string{"dev": f.Dev})
+	b.ok(err)
+	b.espera("cierre de todas las sesiones", 5*time.Second, func() bool { return !f.Vivo() })
+	if err = c.Renueva(b.ctx); err == nil {
+		t.Error("el teléfono expulsado renueva su sesión")
+	}
+	exp := b.cliente()
+	exp.Dev = c.Dev
+	b.ok(exp.Identifica(b.ctx))
+	if exp.UID == c.UID {
+		t.Error("el teléfono expulsado sigue abriendo la cuenta")
+	}
+	b.ok(f.Identifica(b.ctx))
+	if f.UID != c.UID {
+		t.Fatal("el teléfono que se conserva ha perdido la cuenta")
+	}
+	b.ok(f.Conecta(b.ctx))
+	_, err = f.Entra(b.ctx)
+	b.ok(err)
+
 	// código de recuperación desde un teléfono nuevo
 	cod := lee[map[string]string](b)(f.Llama(b.ctx, "codigo", nil))["cod"]
 	if !regexp.MustCompile(`^[A-Z2-9]{5}(-[A-Z2-9]{5}){3}$`).MatchString(cod) {
