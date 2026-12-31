@@ -39,6 +39,10 @@ textures/vram_compression/import_etc2_astc=true
 
 [shader_globals]
 
+reloj={
+"type": "float",
+"value": 0.0
+}
 amb_cielo={
 "type": "color",
 "value": Color(0.5, 0.57, 0.68, 1)

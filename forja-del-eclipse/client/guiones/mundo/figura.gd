@@ -27,6 +27,7 @@ var escala := 1.0
 var vuelo := 0.0           ## altura a la que flota
 var montada := false
 var jugador := false
+var helada := false
 
 var _lib: AnimationLibrary
 var _clips := {}
@@ -46,6 +47,7 @@ var _golpe := 0.0
 var _aura := Color(0, 0, 0, 0)
 var _estado := Color(0, 0, 0, 0)
 var _vivo := Vector4(0, 1, 0, 0)
+var _velo := 0.0
 var _alas: Array[int] = []
 var _cola: Array[int] = []
 var _alas_r: Array[Quaternion] = []
@@ -216,9 +218,12 @@ func _monta_criatura(m: Modelo, alto: float, tinte: Color) -> void:
 	escala = alto / h0 if alto > 0.0 else 1.0
 	altura = h0 * escala
 	esq.scale = Vector3.ONE * escala
+	var mt := Arte.material(m, tinte)
+	if altura > 3.4:
+		mt.set_shader_parameter("hueco", 1.0)
 	for k in m.mallas:
 		if not String(k).begins_with("_"):
-			_malla(m.mallas[k], m.enlace, Arte.material(m, tinte))
+			_malla(m.mallas[k], m.enlace, mt)
 	vuelo = m.meta.get("vuela", 0.0) * escala
 	esq.position.y = vuelo
 	estilo = Arte.modelos_estilo.get(ruta, PERFIL.get(m.meta.get("perfil", ""), "serpiente" if m.rig == "snake" else "bestia"))
@@ -480,6 +485,20 @@ func ocupada() -> bool:
 	return _acc != ""
 
 
+## Detiene la animación en seco (hielo, piedra).
+func congela(si: bool) -> void:
+	if not montada or helada == si:
+		return
+	helada = si
+	if arbol:
+		arbol.active = not si
+	elif anim:
+		if si:
+			anim.pause()
+		else:
+			anim.play()
+
+
 func muere() -> void:
 	if not montada or _muerta:
 		return
@@ -522,11 +541,13 @@ func dolor(fuerte := false) -> void:
 func _process(d: float) -> void:
 	if not montada:
 		return
-	_t += d
 	if _golpe > 0.0:
 		_golpe = maxf(0.0, _golpe - d * 6.5)
 		_vivo.x = _golpe * _golpe
 		_aplica_vivo()
+	if helada:
+		return
+	_t += d
 	if _acc != "":
 		_acc_t += d
 		var k := _ritmo()
@@ -694,8 +715,16 @@ func oscurece(k: float) -> void:
 	_aplica_vivo()
 
 
+## Transparencia por trama: 0 visible, 1 invisible.
+func vela(k: float) -> void:
+	_velo = k
+	for m in mallas:
+		m.set_instance_shader_parameter("velado", k)
+
+
 func _aplica() -> void:
 	for m in mallas:
+		m.set_instance_shader_parameter("velado", _velo)
 		m.set_instance_shader_parameter("aura", _aura)
 		m.set_instance_shader_parameter("estado", _estado)
 	_aplica_vivo()

@@ -8,10 +8,12 @@ uniform sampler2D pack : filter_linear_mipmap, repeat_enable, hint_default_trans
 uniform vec4 tinte : source_color = vec4(1.0, 1.0, 1.0, 0.0);   // color · fuerza (piezas por región o rareza)
 uniform float mate = 0.0;                                        // piel y pelo: sin brillo metálico
 uniform vec3 piel : source_color = vec3(1.0);                    // tono de piel o de cabello
+uniform float hueco = 0.0;                                       // criaturas enormes: se abren cuando tapan al jugador
 
 instance uniform vec4 aura : source_color = vec4(0.0);           // contorno de luz · fuerza
 instance uniform vec4 estado : source_color = vec4(0.0);         // velo de estado (hielo, veneno…) · fuerza
 instance uniform vec4 vivo = vec4(0.0, 1.0, 0.0, 0.0);           // golpe · luz propia · disolución · sombra
+instance uniform float velado = 0.0;                             // transparencia por trama (sigilo, entrada y salida)
 
 varying vec3 mundo;
 
@@ -20,6 +22,13 @@ void vertex() {
 }
 
 void fragment() {
+	float ver = 1.0 - velado;
+	if (hueco > 0.5) {
+		ver = min(ver, mix(0.22, 1.0, despeja(mundo, CAMERA_POSITION_WORLD, PROJECTION_MATRIX)));
+	}
+	if (ver < 0.999 && trama(FRAGCOORD.xy) > ver) {
+		discard;
+	}
 	vec3 c = texture(color, UV).rgb;
 	vec4 p = texture(pack, UV);
 	float metal = clamp((0.5 - p.a) * 2.0, 0.0, 1.0) * (1.0 - mate);
