@@ -350,6 +350,10 @@ def patron(t, x, y, z, s):
             l = min(l, abs(fu - fv) + (0 if c > .6 and fu > .25 and fu < .75 else 1))
         g = 1 - suave(.03, .08, l)
         return a * .6 + .4 - g * .4, a, g
+    if t == 23:  # fuego: lenguas que suben
+        w = fbm(x * .8, y * .3, z * .8, 2, s) * 1.8
+        a = cresta(x * .9 + w, y * .26, z * .9 + w, 2, s + 3)
+        return a, suave(.15, .95, a * .75 + .25 * fbm(x * 2, y * .8, z * 2, 2, s + 7)), 0.0
     return .5, fbm(x, y, z, 3, s), 0.0
 
 
@@ -739,7 +743,9 @@ def hornea(A, B, V, N, TG, T, E, L, O):
             col[j, i, 0] = ro * luz * tr
             col[j, i, 1] = gr * luz * _mez(.95, 1.0, luz)
             col[j, i, 2] = bl * _mez(luz, 1.0, .06)
-            if em > 0:
+            if M[0] == 23:  # la llama conserva su degradado y late con él
+                em *= .55 + .45 * v
+            elif em > 0:
                 q = min(1.0, em)
                 col[j, i, 0], col[j, i, 1], col[j, i, 2] = _mez(col[j, i, 0], M[25], q), _mez(col[j, i, 1], M[26], q), _mez(col[j, i, 2], M[27], q)
             # normal en espacio tangente, con la misma interpolación que hará la tarjeta gráfica

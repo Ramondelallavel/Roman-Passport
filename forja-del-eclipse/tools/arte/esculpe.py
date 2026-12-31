@@ -32,11 +32,11 @@ BASE = {
     'roca': (7, 7, .03, 0, .9, 0, .6, .6, .6, .05), 'corteza': (8, 10, .026, 1, .95, 0, .5, .35, .7, .05), 'hueso': (9, 15, .0045, 0, .7, 0, .45, .35, .85, .15),
     'hielo': (10, 6, .012, 0, .18, 0, .35, .8, .15, .1), 'lava': (11, 6, .028, 0, .9, 0, .5, .3, .4, .05), 'madera': (12, 9, .004, 1, .8, 0, .5, .5, .6, .1),
     'malla': (13, 26, .0035, 1, .45, .85, .3, .5, .8, .2), 'venda': (14, 17, .007, 1, .95, 0, .5, .25, .7, .05), 'pluma': (15, 12, .008, 1, .8, 0, .5, .3, .5, .1),
-    'cristal': (16, 7, .010, 1, .12, .1, .2, .9, .0, .1), 'limo': (17, 9, .012, 0, .16, 0, .5, .2, .4, .1), 'espectro': (18, 9, .014, 1, .9, 0, .4, .0, .1, 0),
+    'cristal': (16, 7, .010, 1, .12, .1, .2, .9, .0, .1), 'fuego': (23, 9, .01, 1, .9, 0, 1., 0, 0, 0), 'limo': (17, 9, .012, 0, .16, 0, .5, .2, .4, .1), 'espectro': (18, 9, .014, 1, .9, 0, .4, .0, .1, 0),
     'quitina': (19, 12, .005, 0, .3, .15, .5, .6, .6, .25), 'sillar': (20, 6, .02, 0, .9, 0, .6, .5, .6, .05), 'soga': (21, 45, .006, 1, .95, 0, .4, .3, .7, 0),
     'runas': (22, 12, .003, 0, .5, .7, .4, .7, .6, .2), 'liso': (0, 1, 0, 0, .55, 0, .3, .2, .3, 0), 'pelambre': (5, 7, .045, 1, .95, 0, .5, .3, .6, .05),
 }
-COLOR = {'piel': '#c08a66', 'tela': '#4a5272', 'lino': '#8d7d63', 'cuero': '#5b3d26', 'hierro': '#5d6067', 'acero': '#9aa3b0', 'oro': '#c08c34', 'pelo': '#4a3a2c', 'escama': '#4d5a3a',
+COLOR = {'fuego': '#ff8a1e', 'piel': '#c08a66', 'tela': '#4a5272', 'lino': '#8d7d63', 'cuero': '#5b3d26', 'hierro': '#5d6067', 'acero': '#9aa3b0', 'oro': '#c08c34', 'pelo': '#4a3a2c', 'escama': '#4d5a3a',
          'roca': '#6b6a68', 'corteza': '#4b3b2d', 'hueso': '#c9b995', 'hielo': '#8fc4e8', 'lava': '#2a2020', 'madera': '#6a4a2e', 'malla': '#7c828c', 'venda': '#b5a27e', 'pluma': '#3a3a48',
          'cristal': '#66c8ff', 'limo': '#5a7a3a', 'espectro': '#6fb8c8', 'quitina': '#33283a', 'sillar': '#6f6d6a', 'soga': '#8a7148', 'runas': '#4a4f5a', 'liso': '#808080', 'pelambre': '#cfd6dc'}
 
@@ -77,6 +77,15 @@ def mat(t, c=None, **o):
 def luz(c, k=1.0, **o):
     """Material que brilla por sí mismo (ojos, runas, gemas)."""
     return Material('liso', c, emite=k, cluz=c, sucio=0, desgaste=0, **o)
+
+
+def fuego(c='#ff8a1e', k=.95, **o):
+    """Llama: lenguas claras sobre un fondo más oscuro del mismo tono."""
+    c = c if isinstance(c, str) else np.asarray(c, float)
+    b = rgb(c)
+    if b.min() > .55:  # casi blanco: se le devuelve algo de color
+        b = b * .8 + tono(b, .8, 0, 1.6) * .2
+    return Material('fuego', b, emite=k, sombra=o.pop('sombra', tono(b, .55, -.045, 1.25)), luz=o.pop('luz', tono(b, 1.5, .03, .55)), cluz=b, **o)
 
 
 # ───────────────────────── geometría auxiliar ─────────────────────────
@@ -333,13 +342,23 @@ class Modelo:
     # ───────── construcción ─────────
     def construye(self, tris=4000, tex=512, paso=None, mallas=None, detalle=1.0, densidad=None):
         """Genera las mallas, el atlas y las texturas."""
-        import xatlas
+        from uvs import empaqueta
+        E, res = self.geometria(tris, paso, mallas, detalle, densidad)
+        atlas, _ = empaqueta([(r[4], r[3]) for r in res], tex, 3 if tex >= 1024 else 2)
+        self.monta(E, res, atlas)
+        self.acaba(*self.hornea(E, tex))
+        return self
+
+    def geometria(self, tris, paso=None, mallas=None, detalle=1.0, densidad=None):
+        """Mallas simplificadas y sus recortes de textura, aún sin colocar en el atlas."""
         from skimage.measure import marching_cubes
+        from uvs import cartas
         E = self.campo()
-        grupos = {}
+        self.grupos = grupos = {}
         for p in self.partes:
             grupos.setdefault(p.malla, []).append(p.n)
-        nombres = [g for g in grupos if not g.startswith('_') and (mallas is None or g in mallas)]
+        base = lambda g: g.split('+')[0]  # «pecho+capa» se esculpe aparte y se entrega dentro de «pecho»
+        nombres = [g for g in grupos if not g.startswith('_') and (mallas is None or base(g) in mallas)]
         piezas, areas = [], []
         for g in nombres:
             Eg = E if len(grupos) == 1 else self._sub(E, grupos[g])
@@ -353,49 +372,36 @@ class Modelo:
             piezas.append((g, V, T, Eg))
             areas.append(a)
         tot, res = sum(areas), []
-        at = xatlas.Atlas()
         for (g, V, T, Eg), a in zip(piezas, areas):
-            q = tris if isinstance(tris, int) else tris.get(g, 1000)
-            q = int(q * a / tot) if isinstance(tris, int) else q
+            t = tot if isinstance(tris, int) else sum(x for (q, *_), x in zip(piezas, areas) if base(q) == base(g))
+            q = int((tris if isinstance(tris, int) else tris.get(base(g), 1000)) * a / t)
             if len(T) > q:
                 V, T = simplifica(V, T, max(60, q), 1.8 / self.L)
             V, T = self._limpia(V, T.astype(np.int64))
             if self.c is not None and self.oculta_en_cuerpo:
                 V, T = self._sin_interior(V, T)
             N = nu.normales(V.astype(np.float64), Eg, .0035 * self.L, 0)
-            de = (densidad or {}).get(g, 1.0)
-            at.add_mesh((V * de).astype(np.float32), T.astype(np.uint32), N.astype(np.float32))
-            res.append([g, V, T, N, Eg, de])
-        co, po = xatlas.ChartOptions(), xatlas.PackOptions()
-        co.max_cost, co.normal_deviation_weight, co.max_iterations = 3.0, 1.6, 2
-        po.resolution, po.padding, po.bilinear, po.rotate_charts = tex, 3, True, True
-        at.generate(co, po, False)
-        if at.atlas_count > 1 or at.width > tex * 1.02 or at.height > tex * 1.02:  # no cabe: se busca la densidad
-            t = float(np.sqrt(sum(areas) / 2)) or 1
-            d = tex / t * .8
-            for _ in range(12):
-                at2 = xatlas.Atlas()
-                for g, V, T, N, Eg, de in res:
-                    at2.add_mesh((V * de).astype(np.float32), T.astype(np.uint32), N.astype(np.float32))
-                po.texels_per_unit, po.resolution = d, tex
-                at2.generate(co, po, False)
-                if at2.atlas_count == 1 and max(at2.width, at2.height) <= tex:
-                    at = at2
-                    break
-                d *= .92
-        W, H = max(at.width, at.height), max(at.width, at.height)
-        self.mallas = []
-        for i, (g, V, T, N, Eg, de) in enumerate(res):
-            vm, ix, uv = at.get_mesh(i)
-            uv = uv * [at.width / W, at.height / H]
-            self.mallas.append(dict(nombre=g, V=V[vm].astype(np.float64), N=N[vm], T=ix.astype(np.int64), UV=uv.astype(np.float64), E=Eg))
-        for m in self.mallas:
-            m['TG'] = tangentes(m['V'], m['N'], m['UV'], m['T'])
-            m['J'], m['W'], m['C'] = self._piel(m, grupos[m['nombre']])
-        self.texturas(E, tex)
-        return self
+            vm, t2, uv, _ = cartas(V, T)
+            res.append((g, V[vm], N[vm], t2, uv * (densidad or {}).get(base(g), 1.0), Eg))
+        return E, res
 
-    def texturas(self, E, tex):
+    def monta(self, E, res, atlas):
+        """Reúne las mallas con su sitio en el atlas, tangentes y pesos."""
+        base = lambda g: g.split('+')[0]
+        juntas = {}
+        for (g, V, N, _, _, Eg), (vm, ix, uv) in zip(res, atlas):
+            m = dict(nombre=g, V=V[vm].astype(np.float64), N=N[vm], T=ix, UV=uv, E=Eg)
+            m['TG'] = tangentes(m['V'], m['N'], m['UV'], m['T'])
+            m['J'], m['W'], m['C'] = self._piel(m, self.grupos[g])
+            juntas.setdefault(base(g), []).append(m)
+        self.mallas = []
+        for g, ms in juntas.items():
+            o = np.cumsum([0] + [len(m['V']) for m in ms])
+            j = {k: np.concatenate([m[k] for m in ms]) for k in ('V', 'N', 'UV', 'TG', 'J', 'W', 'C')}
+            self.mallas.append(dict(nombre=g, T=np.concatenate([m['T'] + o[i] for i, m in enumerate(ms)]), E=E, **j))
+
+    def hornea(self, E, tex):
+        """Texturas sin rellenar los huecos: (cobertura, color, empaquetada)."""
         V = np.concatenate([m['V'] for m in self.mallas])
         N, TG, UV = (np.concatenate([m[k] for m in self.mallas]) for k in ('N', 'TG', 'UV'))
         o, T = 0, []
@@ -407,7 +413,10 @@ class Modelo:
         A2, B2 = nu.rasteriza(UV, T, tex // 2)
         O = nu.amplia(A2, B2, V, N, T, E, self.L)
         nu.dilata(O, A2, 4)
-        col, pak = nu.hornea(A, B, V, N, TG, T, E, self.L, O)
+        return A, *nu.hornea(A, B, V, N, TG, T, E, self.L, O)
+
+    def acaba(self, A, col, pak):
+        """Rellena los márgenes de los recortes y pasa las texturas a 8 bits."""
         nu.dilata(col, A, 6)
         pak[A < 0] = [0, 0, .8, .5]
         nu.dilata(pak, A, 6)
@@ -523,12 +532,13 @@ class Modelo:
         return o, w, C
 
     def _lado(self, w, P, b, k, idx):
-        """Suma peso a un hueso; los terminados en _l pasan a _r en el lado derecho."""
-        if b.endswith('_l') and b[:-2] + '_r' in idx:
+        """Suma peso a un hueso; los terminados en _l (o _L) pasan a su pareja en el lado derecho."""
+        o = b[:-1] + {'l': 'r', 'L': 'R'}.get(b[-1], ' ')
+        if b[-2:-1] == '_' and o in idx:
             d = P[:, 0] < 0
             k = np.broadcast_to(k, len(P))
             w[~d, idx[b]] += k[~d]
-            w[d, idx[b[:-2] + '_r']] += k[d]
+            w[d, idx[o]] += k[d]
         else:
             w[:, idx[b]] += k
 
@@ -624,12 +634,51 @@ class Modelo:
             if sk is not None:
                 n['skin'] = sk
             hijos.append(g.pon('nodes', n))
+        ho = g.pon('materials', {'name': 'follaje', 'pbrMetallicRoughness': {'baseColorFactor': [1, 1, 1, 1]}}) if getattr(self, 'extra', None) else 0
+        for m in getattr(self, 'extra', None) or []:  # tarjetas de follaje: UV2 lleva el desplazamiento de cada esquina
+            at = {k: g.acceso(m[q].astype(np.float32), t, 34962, k == 'POSITION') for k, q, t in (('POSITION', 'V', 'VEC3'), ('NORMAL', 'N', 'VEC3'), ('TEXCOORD_0', 'UV', 'VEC2'), ('TEXCOORD_1', 'UV2', 'VEC2'), ('COLOR_0', 'C', 'VEC4'))}
+            me = g.pon('meshes', {'name': m['nombre'], 'primitives': [{'attributes': at, 'indices': g.acceso(m['T'].astype(np.uint16).reshape(-1), 'SCALAR', 34963), 'material': ho}]})
+            hijos.append(g.pon('nodes', {'name': m['nombre'], 'mesh': me}))
         raiz = g.pon('nodes', {'name': 'Modelo', 'children': hijos})
         g.j['scenes'][0]['nodes'] = [raiz]
         g.guarda(f'{carpeta}/{self.nombre}.glb')
         Image.fromarray(self.color).save(f'{carpeta}/{self.nombre}_c.png')
         Image.fromarray(self.pack, 'RGBA').save(f'{carpeta}/{self.nombre}_n.png')
         return sum(len(m['T']) for m in self.mallas)
+
+
+def conjunto(nombre, piezas, tex=1024, borde=2):
+    """Varios modelos sin esqueleto en un solo atlas. piezas: [(nombre, modelo, triángulos, densidad)]."""
+    from uvs import empaqueta
+    E, R, G = [], [], []
+    for n, m, tris, de in piezas:
+        for p in m.partes:
+            p.malla = 'cuerpo'
+        e, r = m.geometria(tris, densidad={'cuerpo': de})
+        E.append(e)
+        R.append(r)
+        G += [(x[4], x[3]) for x in r]
+    atlas, _ = empaqueta(G, tex, borde)
+    s = Modelo(nombre)
+    s.mallas, i, C = [], 0, None
+    for (n, m, *_), e, r in zip(piezas, E, R):
+        m.monta(e, r, atlas[i:i + len(r)])
+        i += len(r)
+        A, c, p = m.hornea(e, tex)
+        if C is None:
+            C = [np.full_like(A, -1), np.zeros_like(c), np.zeros_like(p)]
+        q = A >= 0
+        for x, y in zip(C, (A, c, p)):
+            x[q] = y[q]
+        for q in m.mallas:
+            s.mallas.append({**q, 'nombre': n})
+    s.extra = []
+    for n, m, *_ in piezas:
+        if getattr(m, 'hojas', None):
+            from follaje import tarjetas
+            s.extra.append({**tarjetas(m.hojas, len(s.extra) + 1), 'nombre': n + '_hojas'})
+    s.acaba(*C)
+    return s
 
 
 def tangentes(V, N, UV, T):

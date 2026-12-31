@@ -20,8 +20,6 @@ def fuente(fn, a):
 def vista(m, tam=240, alto=240):
     from visor import dibuja
     cl = {'human': 'fighting-idle', 'fox': 'run', 'spider': 'walk', 'snake': 'idle', 'bird': 'glide', 'dragon': 'idle', 'kaiju': 'idle', 'horse': 'walk', 'shark': 'idle'}.get(m.meta['rig'])
-    if m.meta.get('perfil') in ('pesado', 'zombi', 'espectro', 'elemental', 'necrofago') and cl == 'fighting-idle':
-        cl = 'idle-a' if False else 'fighting-idle'
     return dibuja(m, tam, 28, 14, clip=cl, f=.3, alto=alto)
 
 

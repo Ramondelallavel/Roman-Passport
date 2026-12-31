@@ -2,7 +2,7 @@
 import numpy as np
 from clases import CUERPOS, PAR, cuerpo
 from cuerpo import Cuerpo
-from esculpe import Modelo, mat, luz, rot, v3
+from esculpe import Modelo, mat, luz, fuego, rot, v3
 from piezas import *
 
 REGIONES = ['cabeza', 'cuello', 'pecho', 'vientre', 'cadera', 'brazo', 'antebrazo', 'mano', 'muslo', 'rodilla', 'pierna', 'pie']

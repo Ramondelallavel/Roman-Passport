@@ -1,6 +1,6 @@
 """Armas, objetos de mano secundaria y joyas: ocho estilos regionales y uno ancestral por tipo."""
 import numpy as np
-from esculpe import Modelo, mat, luz, rot, base_y, v3
+from esculpe import Modelo, mat, luz, fuego, rot, base_y, v3
 from piezas import poli, curva, estrella, disco, luna, ala, EMBLEMAS, calavera, cristales, glifo
 
 # metal, borde, empuñadura, asta, luz

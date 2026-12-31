@@ -1,7 +1,7 @@
 """Piezas comunes del bestiario: cabezas, alas, colas, pelajes, garras, gólems y esqueletos propios."""
 import numpy as np
 from cuerpo import Cuerpo, Rig
-from esculpe import Modelo, mat, luz, rot, base_y, v3, Material
+from esculpe import Modelo, mat, luz, fuego, rot, base_y, v3, Material
 from piezas import *
 
 _cu = {}

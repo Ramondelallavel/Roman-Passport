@@ -1,7 +1,7 @@
 """Aspecto de las diez clases: cuerpos y cinco niveles de equipo por clase."""
 import numpy as np
 from cuerpo import Cuerpo
-from esculpe import Modelo, mat, luz, rot, v3
+from esculpe import Modelo, mat, luz, fuego, rot, v3
 from piezas import *
 
 # cuerpo principal y alternativo de cada clase (el equipo se modela sobre el principal y se adapta al otro)

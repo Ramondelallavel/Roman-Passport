@@ -111,7 +111,7 @@ def _pinta(P, N, TG, UV, T, C, K, img, zb, cam, ox, oy, W, H, t, pers):
                 am = np.array([.20, .23, .31]) * (.5 + .5 * m[1]) + np.array([.13, .10, .08]) * (.5 - .5 * m[1])
                 amb = am * 1.35
                 rfl = am * (1.2 + 2.2 * max(0., m[1] * m[2])) * f0 * (1 - .5 * ru)
-                r = lin * (1 - me) * (dif + amb) + esp + rfl * 1.6 + lin * me * amb * .75 + lin * em * 2.6
+                r = lin * (1 - me) * (dif + amb) + esp + rfl * 1.6 + lin * me * amb * .75 + lin * em * 1.5
                 r = r * (2.51 * r + .03) / (r * (2.43 * r + .59) + .14)
                 for q in range(3):
                     img[oy + j, ox + i, q] = max(0., min(1., r[q])) ** (1 / 2.2)
@@ -160,3 +160,38 @@ def hoja(ims, ruta, col=4):
     for i, x in enumerate(ims):
         o[i // col * h:i // col * h + x.shape[0], i % col * w:i % col * w + x.shape[1]] = x
     Image.fromarray(o).save(ruta)
+
+
+def abre(ruta):
+    """Modelo ya construido (GLB y texturas) listo para dibuja()."""
+    import json, os, types
+    from PIL import Image
+    from gltf import Lector
+    from cuerpo import Rig
+    g = Lector(ruta + '.glb')
+    r = None
+    if g.j.get('skins'):
+        nod = g.j['nodes']
+        jt = g.j['skins'][0]['joints']
+        ib = g.acceso(g.j['skins'][0]['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1).astype(float)
+        r = Rig.__new__(Rig)
+        r.h = [nod[i]['name'] for i in jt]
+        r.i = {h: k for k, h in enumerate(r.h)}
+        r.p = np.full(len(jt), -1)
+        for k, i in enumerate(jt):
+            for h in nod[i].get('children', []):
+                if h in jt:
+                    r.p[jt.index(h)] = k
+        r.G, r.arts, r.nombre = np.linalg.inv(ib), {}, 'human'
+        if os.path.exists(ruta + '.json'):
+            r.nombre = json.load(open(ruta + '.json')).get('rig', 'human')
+    ms = []
+    for m in g.j['meshes']:
+        p = m['primitives'][0]
+        a = p['attributes']
+        q = dict(nombre=m['name'], V=g.acceso(a['POSITION']).astype(np.float32), N=g.acceso(a['NORMAL']).astype(np.float32), TG=g.acceso(a['TANGENT']).astype(np.float32), UV=g.acceso(a['TEXCOORD_0']).astype(np.float32),
+                 T=g.acceso(p['indices']).astype(np.int64).reshape(-1, 3))
+        if r:
+            q['J'], q['W'] = g.acceso(a['JOINTS_0']).astype(np.int64), g.acceso(a['WEIGHTS_0']).astype(float)
+        ms.append(q)
+    return types.SimpleNamespace(rig=r, color=np.array(Image.open(ruta + '_c.png').convert('RGB')), pack=np.array(Image.open(ruta + '_n.png')), mallas=ms, uso=0)

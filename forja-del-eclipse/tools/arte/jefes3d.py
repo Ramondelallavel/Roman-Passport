@@ -25,6 +25,8 @@ def cadena_(m, pts, mt, hueso, r=.022, gr=.007, n=None, malla='cuerpo'):
 def llamas(m, mt, c, r, alto, n, hueso, malla='cuerpo', semilla=1, sim=False, inclina=(0, 0, 0)):
     """Penacho de llamas."""
     al = np.random.default_rng(semilla)
+    if mt.tipo in ('liso', 'lava'):
+        mt = fuego(mt.f[25:28] if mt.tipo == 'lava' else mt.f[11:14])
     p = m.parte(mt, malla=malla, hueso=hueso, k=r * .25, s=.03, sim=sim)
     c, i0 = np.asarray(c, float), np.asarray(inclina, float)
     for i in range(n):
@@ -561,7 +563,7 @@ def skoll():
     y = a.pecho[1] + .07 * e
     o = v3(.045 * e, y, a.frente(y, .045 * e))
     for p in list(m.partes):
-        if p.piel == 'cuerpo' and p.mat.tipo in ('piel', 'cuero', 'lino', 'tela'):
+        if p.piel == 'cuerpo' and m.mats[p.mat].tipo in ('piel', 'cuero', 'lino', 'tela'):
             p.elipse(o + v3(0, 0, .01) * e, v3(.050, .056, .06) * e, op='-', k=.006, mat=mat('hielo', '#4aa8d8', emite=.35, cluz='#8af0ff'))
     cristales(m, mat('hielo', '#8ce0ff', emite=.4, cluz='#c0f8ff'), o - v3(0, 0, .035) * e, .075 * e, 6, 'cuerpo', 'spine_03', (0, .1, 1), ab=.9)
     # cabeza de lobo sobre el hombro izquierdo y manto
@@ -818,7 +820,6 @@ def valdrak():
     cinturon(m, a, ac, bo, .07, malla='cuerpo', off=.010)
     calavera(m, (0, a.pelvis[1] + .065 * e, a.frente(a.pelvis[1] + .065 * e) + .025 * e), .060 * e, hu, 'cuerpo', 'pelvis', ojos_=ve)
     tunica(m, a, te, bo, 1.85, .22, 0, rag=.25, abierta=26, malla='cuerpo')
-    m.partes[-1].mat = te
     m.partes[-2].plano((0, a.pelvis[1] + .07 * e, 0), (0, 1, 0), op='&')
     faldon(m, a, mat('tela', '#0f1f1c'), bo, .10, .70, emblema='cruz', rag=.2, malla='cuerpo', off=.05)
     escarcelas(m, a, ac, bo, .24, 'cuerpo')
@@ -1390,7 +1391,9 @@ def belzaroth():
     alas(m, a, mat('piel', '#5a1a1c', sombra='#1e080a', luz='#a83a2a', rel=2.4), pi, 1.75, 'membrana', roto=1)
     cola(m, a, pi, .95, .070, hu, sube=.25)
     q = m.parte(hu, hueso='cola_4', malla='cuerpo')
-    t = m.rig.j('cola_4')
+    t, d = m.rig.j('cola_4'), m.rig.j('cola_4') - m.rig.j('cola_3')
+    d = d / np.linalg.norm(d)
+    q.prisma(poli((.02, -.02), (.075, .05), (.045, .10), (0, .24), esp=True) * e, t + d * .36 * e, .013 * e, base_y(d, (0, 1, 0)), bisel=.8)
     hombreras(m, a, 'grande', ne, bo, 'pinchos', 1.25, 'cuerpo', gema=fu)
     brazales(m, a, ne, bo, 'placas', 'cuerpo', 'pinchos')
     garras(m, a, hu, 1.4, 1.4, r=.011)
@@ -1855,7 +1858,8 @@ def vharn():
     grebas(m, a, hi, bo, 'cuerpo')
     pantalon(m, a, mat('cuero', '#2c1c14'), malla='cuerpo')
     # barba de fuego trenzada
-    b = m.parte(la, hueso='neck_01', malla='cuerpo', k=.012 * e, s=.03)
+    ll = fuego('#ff9a2a')
+    b = m.parte(ll, hueso='neck_01', malla='cuerpo', k=.012 * e, s=.03)
     c = v3(0, a.menton + .03 * e, a.cc[2] + a.cr[2] * .62)
     for i in range(13):
         x = (i - 6) * .0155
@@ -1864,7 +1868,7 @@ def vharn():
         b.tubo(o, o + v3(x * .8 + .02 * (-1) ** i, -l * .5, .075) * e, o + v3(x * .3 - .015 * (-1) ** i, -l, .045) * e, .024 * e, .002, hueso='head' if abs(i - 6) > 4 else 'neck_01')
     for x in (-.030, .030):
         m.parte(bo, hueso='neck_01', malla='cuerpo').toro(c + v3(x, -.26, .075) * e, .026 * e, .011 * e, (0, 1, .1))
-    s = m.parte(la, hueso='head', malla='cuerpo', k=.010 * e, s=.03)  # melena y cejas de brasa
+    s = m.parte(ll, hueso='head', malla='cuerpo', k=.010 * e, s=.03)  # melena y cejas de brasa
     for i in range(17):
         f = np.radians(-140 + 280 * i / 16)
         d = v3(np.sin(f), 0, -np.cos(f))

@@ -25,7 +25,7 @@ def huella(mod, fn, args, rapido):
     import importlib
     M = importlib.import_module(mod)
     h = hashlib.md5()
-    for f in ('nucleo', 'esculpe', 'cuerpo', 'fabrica_base', *getattr(M, 'USA', ())):
+    for f in ('nucleo', 'esculpe', 'uvs', 'cuerpo', 'fabrica_base', *getattr(M, 'USA', ())):
         p = f'{AQUI}/{f}.py'
         if os.path.exists(p):
             h.update(open(p, 'rb').read())
@@ -56,6 +56,7 @@ def main():
     op = lambda n, d=None: (a.pop(a.index(n) + 1), a.remove(n))[0] if n in a else d
     J, hoja, col = int(op('-j', 4)), op('--hoja'), int(op('--col', 8))
     rap, forz = '--rapido' in a, '--forzar' in a
+    os.environ.setdefault('NUMBA_NUM_THREADS', '1' if J > 1 else '4')  # antes de que ningún catálogo cargue numba
     fil = [x for x in a if not x.startswith('--')]
     c = catalogo()
     q = [(n, x) for n, x in c.items() if not fil or any(n.startswith(f) for f in fil)]
@@ -79,7 +80,6 @@ def main():
         print(hoja, H.size)
         return
     from concurrent.futures import ProcessPoolExecutor, as_completed
-    os.environ.setdefault('NUMBA_NUM_THREADS', '1' if J > 1 else '4')
     t0, mal, hechos = time.time(), 0, 0
     with ProcessPoolExecutor(J) as ex:
         fs = [ex.submit(uno, (n, x, rap, forz)) for n, x in q]

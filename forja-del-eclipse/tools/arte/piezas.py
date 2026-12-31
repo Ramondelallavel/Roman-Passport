@@ -1,6 +1,6 @@
 """Biblioteca de piezas: ropa, armaduras, yelmos, capas y rasgos que se ajustan a cualquier cuerpo."""
 import numpy as np
-from esculpe import mat, luz, rot, base_y, v3, rgb, tono, Material
+from esculpe import mat, luz, fuego, rot, base_y, v3, rgb, tono, Material
 
 
 class Anat:
@@ -426,6 +426,7 @@ def tunica(m, a, mt, borde=None, largo=1.75, vuelo=.17, mangas=1.85, amplia=.055
 def capa(m, a, mt, borde=None, largo=1.8, ancho=62, rag=0., cuello=None, malla='pecho', n=7, sep=.035, broche=None, giro=.4):
     """Capa sobre los hombros; cuelga de los huesos de capa."""
     e = a.e
+    malla = malla + '+capa'  # aparte: si se fundiera con la túnica, al andar se estirarían juntas
     y = a.hombro[1] + .055 * e
     y1 = a.pierna(min(1.99, largo))[0][1]
     zb = a.espalda(a.pecho[1])
@@ -713,19 +714,26 @@ def grebas(m, a, mt, borde, malla='botas', suela=None, estilo='placas', extra=No
 
 
 def zapato(m, a, mt, borde, malla='botas', suela=None, lamas=False, punta=0.):
+    """Zapato con puntera, suela y tacón."""
     e = a.e
     t, b = a.tobillo, a.c.rig.j('ball_l')
     p = m.parte(mt, malla=malla, piel='cuerpo', sim=True, k=.02 * e)
-    x = b[0]
-    p.caps((t[0], .058 * e, t[2] - .018 * e), (x, .042 * e, b[2] + .0 * e), .05 * e, .043 * e)
-    p.caps((x, .040 * e, b[2] - .01 * e), (x + .004 * e, .030 * e, b[2] + (.062 + punta) * e), .044 * e, (.030 - punta * .3) * e)
-    p.caps((t[0], .05 * e, t[2] - .02 * e), (t[0], .15 * e, t[2] - .002 * e), .048 * e, .045 * e)
-    p.plano((0, .001, 0), (0, -1, 0), op='&')
-    p.plano((0, .014 * e, 0), (0, 1, 0), op='p', mat=suela or mat('cuero', '#2b2018'), rel=.004 * e)
+    x, z = b[0], b[2]
+    p.caps((t[0], .062 * e, t[2] - .020 * e), (x, .054 * e, z), .054 * e, .048 * e)
+    p.caps((x, .052 * e, z - .01 * e), (x + .004 * e, .046 * e, z + (.060 + punta) * e), .049 * e, (.038 - punta * .3) * e)
+    p.caps((t[0], .05 * e, t[2] - .02 * e), (t[0], .15 * e, t[2] - .002 * e), .051 * e, .047 * e)
+    p.plano((0, .016 * e, 0), (0, -1, 0), op='&')
+    su = suela or mat('cuero', '#2b2018')
+    q = m.parte(su, malla=malla, piel='cuerpo', sim=True, k=.008 * e)
+    q.caps((t[0], .018 * e, t[2] - .022 * e), (x, .018 * e, z), .060 * e, .056 * e, .24, (0, 1, 0))
+    q.caps((x, .018 * e, z - .01 * e), (x + .004 * e, .019 * e, z + (.064 + punta) * e), .057 * e, (.046 - punta * .35) * e, .24, (0, 1, 0))
+    q.cil((t[0], .0, t[2] - .026 * e), (t[0], .024 * e, t[2] - .024 * e), .052 * e, .055 * e, .004 * e)
+    q.cil((t[0] - .1 * e, .0, t[2] + .052 * e), (x + .1 * e, .0, t[2] + .052 * e), .017 * e, op='-')
+    q.plano((0, .001, 0), (0, -1, 0), op='&')
     if lamas:
         for i in range(4):
-            p.plano((0, .03, b[2] + (.02 - .032 * i) * e), (0, .35, -1), op='p', mat=None, modo=2, off=.0018 * e, rel=-.004 * e)
-        p.plano((0, .02 * e, b[2] + .045 * e), (0, .3, -1), op='p', mat=borde, modo=2, off=.005 * e, rel=.003 * e)
+            p.plano((0, .03, z + (.02 - .032 * i) * e), (0, .35, -1), op='p', mat=None, modo=2, off=.0018 * e, rel=-.004 * e)
+        p.plano((0, .02 * e, z + .045 * e), (0, .3, -1), op='p', mat=borde, modo=2, off=.005 * e, rel=.003 * e)
     return p
 
 
@@ -859,7 +867,8 @@ def casco_abierto(m, a, mt, borde, malla='yelmo', nasal=True, carrillera=True, c
     p = m.parte(mt, malla=malla, hueso='head', s=.02, k=.012 * e)
     p.elipse(c + v3(0, .026, -.010) * e, v3(r[0] + .020 * e, r[1] + .012 * e, r[2] + .014 * e))
     y = a.c.ojos['l'][0][1] + .026 * e
-    p.elipse(c + v3(0, .022, -.010) * e, v3(r[0] + .012 * e, r[1] + .004 * e, r[2] + .006 * e), op='-')
+    if malla != 'cuerpo':  # en los modelos de una sola malla la chapa sería más fina que la rejilla
+        p.elipse(c + v3(0, .022, -.010) * e, v3(r[0] + .012 * e, r[1] + .004 * e, r[2] + .006 * e), op='-')
     p.plano((0, y - .055 * e, 0), (0, -1, 0), op='&') if carrillera else p.plano((0, y, 0), (0, -1, .0), op='&')
     if carrillera:
         p.caja((0, y - .08 * e, c[2] + r[2]), (r[0] * .80, .08 * e, r[2] * .95), .012 * e, op='-')
