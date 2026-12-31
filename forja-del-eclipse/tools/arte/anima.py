@@ -95,6 +95,8 @@ class Esq:
         L = np.array([np.linalg.inv(G[q]) @ G[k] if q >= 0 else G[k] for k, q in enumerate(s.p)])
         s.ql, s.tl = mq(L[:, :3, :3]), L[:, :3, 3]
         s.mov = 'head' if nombre == 'snake' else next(x for x in ('pelvis', 'hips', 'raiz', 'root') if x in s.i)
+        q = s.p[s.i[s.mov]]
+        s.qp = s.q[q] if q >= 0 else np.array([0, 0, 0, 1.])  # ejes del padre del hueso que se desplaza
         s.de = None
 
     @classmethod
@@ -232,14 +234,35 @@ class Clip:
             s.gira(h, **{eje: S(a, f, fase - i * retraso) if not callable(amp) else (lambda t, i=i: amp(t) * crece ** i * np.sin(2 * np.pi * (f * t + fase - i * retraso)))})
         return s
 
+    @property
+    def M(s):
+        """Posición del hueso que se desplaza, en los ejes del modelo."""
+        return qv(s.e.qp, s.P)
+
+    @M.setter
+    def M(s, v):
+        s.P = qv(qi(s.e.qp), v)
+
     def mueve(s, x=0, y=0, z=0):
-        s.P = s.P + np.stack([s._val(x), s._val(y), s._val(z)], -1)
+        s.M = s.M + np.stack([s._val(x), s._val(y), s._val(z)], -1)
         return s
 
-    def quieto(s, suelo=True):
+    def quieto(s):
         """Quita el avance del propio clip (el desplazamiento lo decide el servidor)."""
-        s.P[:, 0], s.P[:, 2] = s.P[0, 0], s.P[0, 2]
+        m = s.M
+        m[:, 0], m[:, 2] = m[0, 0], m[0, 2]
+        s.M = m
         return s
+
+    def altura(s, k=1., quita=None):
+        """Escala la elevación sobre la postura de reposo, tras quitar la altura de vuelo (la pone el juego)."""
+        m, y = s.M, qv(s.e.qp, s.e.tl[s.e.i[s.e.mov]])[1]
+        m[:, 1] = y + (m[:, 1] - (y if quita is None else quita)) * k
+        s.M = m
+        return s
+
+    def posa(s):
+        return s.altura(1., float(np.median(s.M[:, 1])))
 
     def v(s, k):
         """Cambia la velocidad."""

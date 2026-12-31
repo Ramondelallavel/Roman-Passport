@@ -42,7 +42,7 @@ def _arana(E, B, extra=lambda c, t: c):
     B('breath', f(th.copia().v(1.2).gira('hips', x=K((0, 0), (.15, -8), (.24, 6), (.8, 5), (1, 0))).marca(11, 16), 'breath'))
     B('channel', f(c('threat-display', 24, 58).bucle(), 'channel'))
     B('leap', f(c('jump', 0, 40).marca(6, 28), 'leap'))
-    B('dano', f(c('hit', 4, 20).v(1.5).desde(I, 2, 4), 'dano'))
+    B('dano', f(idle.tramo(0, 17).mezcla(c('hit', 4, 20), .42).v(1.4).desde(I, 2, 4), 'dano'))
     B('muere', f(c('death').v(1.1), 'muere'))
     B('muere_b', f(c('death-2'), 'muere'))
     B('burrow', f(idle.tramo(0, 26).mueve(y=K((0, 0), (.3, .05), (1, -1.6))).marca(6, 14), 'burrow'))
@@ -80,7 +80,7 @@ def escorpion():
 # ───────────────────────── aves ─────────────────────────
 def ave():
     E, B, c, p = fuente('bird')
-    fl, gl = c('flap').bucle(), c('glide').bucle()
+    fl, gl = c('flap').bucle().posa(), c('glide').bucle().posa()
     V = lambda k=1., n=1: _rep(fl, n).v(k)
     cuello = ['spine_1', 'spine_2', 'spine_3']
     pico = lambda c, f: c.gira('mouth_lower', x=f).gira('mouth_upper', x=lambda u: -.6 * f(u) if callable(f) else -.6 * f)
@@ -106,14 +106,15 @@ def ave():
     q = V(.75, 2).marca(8, 13)
     q.gira('hips', x=golpe(q, (10, -20))).cadena(cuello, x=golpe(q, (9, -11))).gira('head', y=lambda u: 5 * np.sin(u * 90) * np.sin(np.pi * u))
     B('shout', pico(q, golpe(q, (0, 34))))
-    a = c('take-off', 6, 40).une(V(.7), 4).marca(11, 16)
+    a = c('take-off', 6, 40)
+    a = a.altura(K((0, 1), (1, 0))(a.u)).une(V(.7), 4).marca(11, 16)
     B('cast_aoe', a.gira('hips', x=golpe(a, (-22, 12))))
     g = _rep(gl, 2).marca(8, 14)
     B('dash_slash', g.gira('hips', z=K((0, 0), (.25, -30), (.75, 360), (1, 360)), x=golpe(g, (-16, 20))))
     h = V(1., 3).marca(6, 9)
     pk = lambda u: 22 * np.maximum(0, np.sin(u * 6 * np.pi)) - 6
     B('flurry', pico(h.gira('hips', x=pk).cadena(cuello, x=lambda u: .5 * pk(u)), lambda u: 10 + 10 * np.sin(u * 12 * np.pi)))
-    B('leap', c('take-off', 0, 24).une(c('land', 12, 50), 4).marca(6, 36))
+    B('leap', c('take-off', 0, 24).une(c('land', 12, 50), 4).altura(.6).marca(6, 36))
     w = V(1.2, 2).marca(8, 12)
     B('vanish', w.gira('hips', y=K((0, 0), (.2, -40), (.8, 680), (1, 720))).mueve(y=golpe(w, (-.1, .5))))
     n = V(1.1).copia()
@@ -146,13 +147,11 @@ def dragon():
     B('corre', w, v)
     B('charge', w.copia().cadena(cuello[1:], x=5), v)
     ff = c('fly-flap').bucle()
-    y0 = float(np.median(ff.P[:, 1]) - E.tl[E.i['hips']][1])
-    ff.P[:, 1] -= y0  # la altura de vuelo la pone el cliente
+    ff.posa()  # la altura de vuelo la pone el cliente
     B('vuela', ff.copia(), 5.)
     B('vuela_idle', ff.copia().v(.8).gira('hips', x=-20).cadena(cuello, x=4))
     fg = c('fly-glide').bucle()
-    fg.P[:, 1] -= float(np.median(fg.P[:, 1]) - E.tl[E.i['hips']][1])
-    B('planea', fg, 8.)
+    B('planea', fg.posa(), 8.)
     a = c('attack', 0, 46).marca(8, 15)
     a.cadena(cuello, x=golpe(a, (-9, 7))).gira('hips', x=golpe(a, (-5, 6))).mueve(z=golpe(a, (-.10, .24)))
     B('bite', boca(a, golpe(a, (30, 0))))
@@ -171,12 +170,10 @@ def dragon():
     g.gira('hips', y=K((0, 0), (.27, -34), (.7, 340), (.8, 360), (1, 360))).cadena(cola, y=K((0, 0), (.27, 9), (.45, -13), (.7, -8), (1, 0))).cadena(cuello, y=K((0, 0), (.27, -7), (.5, 9), (1, 0)))
     B('spin', g)
     t = c('take-off').v(1.5)
-    t.P[:, 1] = E.tl[E.i['hips']][1] + (t.P[:, 1] - E.tl[E.i['hips']][1]) * .5
-    B('ascend', t.marca(16, 26))
+    B('ascend', t.altura(.5).marca(16, 26))
     B('fly', B.c['vuela'].copia())
     l = c('land', 0, 108).v(1.6)
-    l.P[:, 1] = E.tl[E.i['hips']][1] + (l.P[:, 1] - E.tl[E.i['hips']][1]) * .5
-    B('aterriza', l)
+    B('aterriza', l.altura(.5))
     s = c('attack', 0, 46).marca(9, 16)
     s.gira('hips', x=golpe(s, (-26, 8))).cadena(cuello, x=golpe(s, (8, -4)))
     for q in 'lr':
@@ -197,7 +194,7 @@ def dragon():
 # ───────────────────────── lobos ─────────────────────────
 def lobo():
     E, B, c, p = fuente('fox')
-    idle = c('idle-alert').bucle()
+    idle = c('idle').bucle()
     I = idle.tramo(0, 2)
     pies = ('front_leg_foot_l', 'front_leg_foot_r', 'back_leg_toe_l', 'back_leg_toe_r')
     cuello = ['spine_4', 'spine_5']
@@ -295,7 +292,7 @@ def serpiente():
     B('repta', s, 2.2)
     d = c('dance').bucle()
     d2 = d.copia().v(1.7)
-    B('corre', d2.cadena([f'tail{i:02d}' for i in range(5, 17)], y=lambda u: 9 * np.sin(2 * np.pi * u)), 3.)
+    B('corre', d2.onda([f'tail{i:02d}' for i in range(4, 20)], 'y', 15, 1, .13), 3.)
     b = c('bite', 4, 36).marca(8, 14)
     B('bite', b.gira('mouth', x=golpe(b, (38, 4))))
     v = c('bite', 4, 36).marca(9, 14)
@@ -740,8 +737,7 @@ def sekhara():
                 R[:, k] = c.R[:, F.i[h]]
         d = Clip(E, R, np.tile(E.tl[kp], (c.n, 1)), c.ciclo, c.car, c.imp)
         d.R[:, kp] = _hacia(E.ql[kp], d.R[:, kp], .22)  # el cuerpo de escorpión no sigue los bandazos de la cadera
-        mov = c.P - c.P[:1]
-        d.P[:, 1] += mov[:, 1] * (.25 if n not in ('burrow',) else 1.)
+        d.mueve(y=.25 * (c.M[:, 1] - c.M[0, 1]))
         t = d.n - 1
         f = max(1, round(t / 30 * (2.2 if n in ('corre', 'camina') else .5)))
         an = 15 if n in ('corre', 'camina') else 2.
@@ -762,7 +758,7 @@ def sekhara():
         if n in ('shout', 'cast_aoe', 'summon', 'enter'):
             d.cadena(cola[:4], x=golpe(d, (6, -10)))
         if n == 'burrow':
-            d.P[:, 1] = E.tl[kp][1] + K((0, 0), (.3, .06), (1, -2.6))(d.u)
+            d.altura(0).mueve(y=K((0, 0), (.3, .06), (1, -2.6)))
         if n == 'muere':
             for i, q in enumerate('abcd'):
                 for s, g in (('l', 1), ('r', -1)):
@@ -781,8 +777,22 @@ def _hacia(a, b, t):
     return qs(np.broadcast_to(a, b.shape), b, t)
 
 
+CICLOS = 'idle guardia corre camina trota posado salta vuela vuela_idle planea repta channel aturdido sienta dormido fly'.split()
+
+
+def _fin(f):
+    def g():
+        B = f()
+        for n, c in B.c.items():
+            b = n.split('@')[0]
+            c.ciclo = b in CICLOS or (b == 'charge' and c.imp is None) or (b == 'spin' and c.imp is None)
+        return B
+    return g
+
+
 LIBS = {'spider': arana, 'escorpion': escorpion, 'bird': ave, 'dragon': dragon, 'fox': lobo, 'horse': behemot, 'kaiju': kaiju, 'snake': serpiente, 'fijo': fijo, 'fatuo': fatuo, 'sapo': sapo, 'mosquito': mosquito, 'ojo': ojo, 'mimico': mimico, 'caravana': caravana,
         'torreta': torreta, 'leviatan': leviatan, 'hidra5': hidra(5), 'hidra7': hidra(7), 'gusano': gusano, 'kraken': kraken, 'devorador': devorador, 'sekhara': sekhara}
+LIBS = {k: _fin(f) for k, f in LIBS.items()}
 
 ESTILOS = {'bestia': dict(idle='idle', corre='corre'), 'vuelo': dict(idle='vuela_idle', corre='vuela', muere='muere'), 'serpiente': dict(idle='idle', corre='corre')}
 
