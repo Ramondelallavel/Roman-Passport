@@ -845,8 +845,8 @@ def rejilla(V, N, T, o, h, n, banda):
     lim = banda * h * .9
     fijo = np.abs(F) < lim
     ext = np.zeros((n[0], n[1], n[2]), np.bool_)
-    pila = [(0, 0, 0)]
-    ext[0, 0, 0] = True
+    pila = [(n[0] - 1, n[1] - 1, n[2] - 1)]  # esquina siempre libre: por encima del hombro o más allá de los dedos
+    ext[n[0] - 1, n[1] - 1, n[2] - 1] = True
     while pila:
         i, j, k = pila.pop()
         for a, b, c in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):

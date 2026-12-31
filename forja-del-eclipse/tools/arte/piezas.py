@@ -888,50 +888,85 @@ def sombrero(m, a, mt, borde, malla='yelmo', alto=.34, ala_=.2):
 
 
 def pelo(m, a, mt, estilo='corto', malla='pelo'):
-    """Peinados construidos con mechones."""
+    """Peinados construidos con mechones que siguen la curva del cráneo y luego caen."""
     e, c, r = a.e, a.cc, a.cr
-    p = m.parte(mt, malla=malla, hueso='head', s=.03, k=.02 * e)
+    p = m.parte(mt, malla=malla, hueso='head', s=.03, k=.012 * e)
     al = np.random.default_rng(5)
-    y = a.c.ojos['l'][0][1]
-    base = c + v3(0, .02, -.012) * e
-    R = v3(r[0] + .012 * e, r[1] - .010 * e, r[2] + .008 * e)
+    yo = a.c.ojos['l'][0][1]
+    base = c + v3(0, .022, -.012) * e
+    R = v3(r[0] + .008 * e, r[1] - .014 * e, r[2] + .003 * e)
     p.elipse(base, R)
-    p.elipse((0, y - .035 * e, c[2] + r[2]), v3(r[0] * .86, .075 * e, r[2] * .92), op='-', k=.012 * e)  # cara
-    p.plano((0, y - .03 * e, c[2]), (0, -1, .55), op='&', k=.01 * e)
+    p.elipse((0, yo - .028 * e, c[2] + r[2] * 1.02), v3(r[0] * .90, .082 * e, r[2] * .94), op='-', k=.012 * e)  # cara
+    p.plano((0, yo - .045 * e, c[2]), (0, -1, .62), op='&', k=.01 * e)
     if estilo == 'rapado':
-        p.cuerpo(.003 * e, 'cabeza', op='&') if False else None
         return p
-    n, largo, cae = {'corto': (46, .055, .35), 'melena': (54, .20, 1.), 'largo': (60, .34, 1.), 'coleta': (40, .05, .2), 'cresta': (0, 0, 0), 'mono': (40, .05, .2), 'trenzas': (40, .06, .4), 'salvaje': (64, .15, .5)}[estilo]
+    nuca = v3(0, .30, -.95)
+    F = {  # número, largo (vueltas al cráneo + caída), alza, grosor, desorden
+        'corto': (46, .075, .05, .017, .16), 'melena': (52, .23, .13, .023, .12), 'largo': (56, .40, .12, .023, .08), 'coleta': (46, .19, .05, .018, .05),
+        'mono': (46, .19, .05, .018, .05), 'trenzas': (44, .20, .06, .018, .06), 'salvaje': (60, .20, .34, .024, .5), 'cresta': (0, 0, 0, 0, 0)}[estilo]
+    n, largo, alza, gr, lio = F
+    recoge = estilo in ('coleta', 'mono', 'trenzas')
     for i in range(n):
         u = (i + .5) / n
-        fi = np.arccos(1 - u * 1.25)
-        th = i * 2.39996
-        d = v3(np.sin(fi) * np.sin(th), np.cos(fi), np.sin(fi) * np.cos(th))
-        if d[2] > .35 and d[1] < .55:
+        fi, th = np.arccos(1 - u * 1.22), i * 2.39996
+        q = v3(np.sin(fi) * np.sin(th), np.cos(fi), np.sin(fi) * np.cos(th))
+        if q[2] > .30 and q[1] < .42:
             continue
-        o = base + d * R * .96
-        fr = d[2] > .2
-        l = largo * (.75 + .5 * al.random()) * (.55 if fr else 1) * e
-        t = v3(d[0] * .9, -cae + (1 - cae) * d[1], (d[2] * .5 - .25) if not fr else .25) + (al.random(3) - .5) * (.35 if estilo != 'salvaje' else .9)
-        t /= np.linalg.norm(t)
-        p.tubo(o, o + (d * .35 + t * .35) * l, o + t * l * v3(.8, 1, .8), .021 * e, .003 * e, 1.2)
+        l, P, x = largo * (.8 + .4 * al.random()) * e, [], 0.
+        if q[2] > .45 and not recoge:
+            l = min(l, .10 * e)
+        rnd = (al.random(3) - .5) * 2 * lio
+        lado = 1. if q[0] >= 0 else -1.
+        o = base + q * R
+        N = 14
+        for k in range(N + 1):
+            t = k / N
+            P.append(o + q * alza * e * .16 * np.sin(np.pi * min(1, t * .8 + .1)) * (1 if q[1] > -.4 else .6))
+            if recoge:
+                d = nuca - q
+                if np.linalg.norm(d) < .12:
+                    break
+            else:  # raya al medio: hacia los lados y hacia atrás, después cae
+                d = v3(lado * (.9 if q[2] > .1 else .35), -.55, -.55 if q[2] < .45 else .15) + rnd
+            d = d - q * (d @ q) if (o[1] > yo - .02 * e or recoge) else v3(q[0] * .10, -1, q[2] * .10 - (.06 if q[2] < 0 else 0)) + rnd * .5
+            d = d / np.linalg.norm(d)
+            o = o + d * l / N
+            if o[1] > yo - .02 * e or recoge:
+                z = (o - base) / R
+                q = z / np.linalg.norm(z)
+                o = base + q * R
+        A, B, C = P[0], P[len(P) // 2], P[-1]
+        p.tubo(A, 2 * B - (A + C) / 2, C, gr * e, (.005 if not recoge else .012) * e, 1.3)
+    k = base + nuca / np.linalg.norm(nuca) * R
     if estilo == 'coleta':
-        o = c + v3(0, .055, -r[2] / e - .005) * e
-        p.elipse(o, .032 * e)
-        for i in range(5):
-            p.tubo(o, o + v3(.012 * (i - 2), .02, -.09) * e, o + v3(.02 * (i - 2), -.26 - .02 * (i % 2), -.09 - .01 * i) * e, .024 * e, .004 * e)
+        p.elipse(k, .030 * e)
+        for i in range(7):
+            f = i * .9
+            s = v3(np.cos(f) * .016, 0, np.sin(f) * .012) * (i > 0)
+            p.tubo(k + s * e, k + (s + v3(0, .035, -.105)) * e, k + (s * 1.6 + v3(0, -.27 - .02 * (i % 3), -.085)) * e, .021 * e, .005 * e, 1.4)
+        g = m.parte(mat('cuero', '#5a3a24'), malla=malla, hueso='head', s=.03)
+        g.toro(k + v3(0, .004, -.018) * e, .020 * e, .007 * e, (0, .3, -1))
     if estilo == 'mono':
-        p.elipse(c + v3(0, .10, -r[2] / e + .02) * e, v3(.045, .042, .045) * e)
+        o = k + v3(0, .025, -.012) * e
+        p.elipse(o, v3(.043, .040, .040) * e)
+        for i in range(4):
+            p.toro(o, (.030 - .004 * i) * e, .012 * e, rot(x=50 + 24 * i, z=30 * i) @ v3(0, 1, 0))
     if estilo == 'cresta':
-        for i in range(10):
-            t = np.radians(140 - 24 * i)
+        for i in range(13):
+            t = np.radians(158 - 17.5 * i)
             o = base + v3(0, np.sin(t), np.cos(t)) * R * .97
-            p.tubo(o, o + v3(0, np.sin(t) * .05, np.cos(t) * .05) * e, o + v3(0, np.sin(t) * .11, np.cos(t) * .09 - .03) * e, .022 * e, .004 * e)
+            h = (.085 + .05 * np.sin(np.pi * i / 12)) * e
+            d = v3(0, np.sin(t), np.cos(t))
+            p.tubo(o, o + d * h * .6, o + d * h + v3(0, 0, -.045) * e, .024 * e, .005 * e, 1.2)
     if estilo == 'trenzas':
-        q = m.parte(mt.de(frec=2, rel=1.5), malla=malla, hueso='head', sim=True, s=.05)
-        o = c + v3(r[0] / e, -.03, -.04) * e
-        for i in range(6):
-            q.elipse(o + v3(.004 * i, -.034 * i, .006 * i) * e, v3(.019, .023, .019) * e, k=.006, hueso='head' if i < 3 else 'spine_03')
+        q = m.parte(mt.de(frec=2, rel=1.2), malla=malla, hueso='head', sim=True, s=.05)
+        o = base + v3(.80, -.28, -.50) * R
+        for i in range(9):
+            w = .0065 * (-1) ** i
+            q.elipse(o + v3(.012 + w - .001 * i, -.026 * i, -.012 + .004 * i) * e, v3(.0165 - .0006 * i, .022, .0155 - .0006 * i) * e, rot(z=24 * (-1) ** i), k=.004 * e, hueso='head' if i < 3 else 'spine_03')
+        q.tubo(o + v3(.004, -.235, .022) * e, o + v3(.004, -.26, .022) * e, o + v3(.002, -.29, .024) * e, .011 * e, .003 * e, hueso='spine_03')
+        g = m.parte(mat('oro', '#a9803c'), malla=malla, hueso='spine_03', s=.03, sim=True)
+        g.toro(o + v3(.004, -.236, .022) * e, .011 * e, .005 * e)
     return p
 
 

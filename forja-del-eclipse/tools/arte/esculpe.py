@@ -46,7 +46,7 @@ class Material:
 
     def __init__(self, tipo, color=None, **o):
         b = BASE[tipo]
-        c = rgb(color or COLOR[tipo])
+        c = rgb(COLOR[tipo] if color is None else color)
         self.tipo, self.o = tipo, o
         f = np.zeros(32)
         esc = o.get('esc', 1.0)
@@ -211,7 +211,7 @@ class Modelo:
             return self._rl[liso]
         import hashlib
         c = self.c
-        clave = f'{CACHE}/rej_' + hashlib.md5(c.v[c.vc].round(4).tobytes() + repr((liso, 4)).encode()).hexdigest()[:16] + '.npz'
+        clave = f'{CACHE}/rej_' + hashlib.md5(c.v[c.vc].round(4).tobytes() + repr((liso, 5)).encode()).hexdigest()[:16] + '.npz'
         if os.path.exists(clave):
             d = np.load(clave)
             r = (d['F'], d['lo'], float(d['h']), d['n'])
@@ -462,7 +462,9 @@ class Modelo:
     # ───────── pesos ─────────
     def _piel(self, m, partes):
         V, E = m['V'], m['E']
-        n, hs = len(V), self.rig.h if self.rig else ['raiz']
+        if not self.rig:
+            return np.zeros((len(V), 4), np.int64), np.tile([1., 0, 0, 0], (len(V), 1)), np.zeros((len(V), 4))
+        n, hs = len(V), self.rig.h
         W = np.zeros((n, len(hs)))
         C = np.zeros((n, 4))
         dq, _ = nu.duenos(V, E)

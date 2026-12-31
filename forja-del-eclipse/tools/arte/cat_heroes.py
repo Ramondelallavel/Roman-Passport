@@ -1,0 +1,111 @@
+"""Catálogo de héroes: pieles, peinados, barbas y equipos de las diez clases."""
+import inspect, os
+import numpy as np
+import clases, personas
+from clases import CLASES, CUERPOS, PAR, cuerpo
+from cuerpo import adapta
+from esculpe import tangentes
+from fabrica_base import guarda, archiva, recupera
+from fabrica import SAL
+from piezas import Anat
+
+USA = ('piezas', 'personas', 'fabrica_base')
+
+
+def fuente(fn, args):
+    g = ''
+    if fn == 'equipo':
+        g = inspect.getsource(CLASES[args[0]]) + repr([CUERPOS[x] for x in PAR[args[0]]])
+    elif fn == 'piel_de':
+        g = repr(CUERPOS[args[0]]) + repr(personas.ROSTROS)
+    return inspect.getsource(globals()[fn]) + g
+
+
+def piel_de(d, nombre, f, rapido=False):
+    m, a = personas.piel_cuerpo(nombre, f, 512, 5200)
+    from visor import dibuja
+    v = np.concatenate([dibuja(m, 200, 20, 8, alto=300), dibuja(m, 200, 24, 4, alto=300, zoom=5, centro=a.cc)], 1)
+    archiva(m, d + '.npz')
+    return guarda(m, d, {'marcha': a.c.marcha, 'cabeza': [*a.cc.round(4).tolist(), *a.cr.round(4).tolist()], 'alto': round(float(a.V[:, 1].max()), 3)}, v)
+
+
+def pelo_de(d, sexo, h, rapido=False):
+    m, a = personas.peinado(sexo, h) if h < 20 else personas.barba_(h - 20)
+    from visor import dibuja
+    archiva(m, d + '.npz')
+    return guarda(m, d, {'cabeza': [*a.cc.round(4).tolist(), *a.cr.round(4).tolist()]}, dibuja(m, 200, 30, 8, alto=200))
+
+
+def tapadas(m, a):
+    """Regiones de piel que cada pieza cubre por completo; «pelo» y «barba» si el yelmo los esconde."""
+    import nucleo as nu
+    E, V = m.campo(), a.V
+    r = personas.region(a, V)
+    yo = a.c.ojos['l'][0][1]
+    zonas = {n: V[r == i] for i, n in enumerate(personas.REGIONES)}
+    ca = zonas['cabeza']
+    zonas['pelo'] = ca[ca[:, 1] > yo + .045 * a.e]
+    zonas['barba'] = ca[(ca[:, 1] < yo - .07 * a.e) & (ca[:, 2] > a.cc[2])]
+    o, gr = {}, {}
+    for p in m.partes:
+        gr.setdefault(p.malla, []).append(p.n)
+    for g, ps in gr.items():
+        Eg = m._sub(E, ps)
+        l = []
+        for n, P in zonas.items():
+            if len(P) and ((nu.duenos(P.astype(np.float64), Eg)[1] < .0015).mean() > (.97 if n not in ('pelo', 'barba') else .8)):
+                l.append(n)
+        o[g] = l
+    return o
+
+
+def equipo(d, cls, t, rapido=False):
+    from esculpe import Modelo
+    from visor import dibuja
+    c = cuerpo(PAR[cls][0])
+    a = Anat(c)
+    m = Modelo(f'{cls}_{t}', cuerpo=c, semilla=t)
+    CLASES[cls](m, a, t)
+    m.construye(tris=7600 + 500 * t, tex=512 if rapido else 1024, densidad={'yelmo': 1.5, 'hombreras': 1.15})
+    ta = tapadas(m, a)
+    meta = {'cubre': ta, 'cuerpo': PAR[cls][0], 'otro': PAR[cls][1]}
+    # segunda complexión: misma malla adaptada al otro cuerpo
+    B = cuerpo(PAR[cls][1])
+    G = [q['V'].copy() for q in m.mallas]
+    rg = m.rig
+    vis = None
+    for lado, (nom, cu) in enumerate((('', c), ('_b', B))):
+        if lado:
+            for q, V in zip(m.mallas, G):
+                q['V'] = adapta(V, c, B)
+                f = np.cross(q['V'][q['T'][:, 1]] - q['V'][q['T'][:, 0]], q['V'][q['T'][:, 2]] - q['V'][q['T'][:, 0]])
+                q['TG'] = tangentes(q['V'], q['N'], q['UV'], q['T'])
+            m.rig = B.rig
+        p = f'{SAL}/piel/{PAR[cls][lado]}_{t % 3}.npz'
+        capas = [m]
+        if os.path.exists(p):
+            s = recupera(p)
+            fuera = {x for l in ta.values() for x in l}
+            s.mallas = [q for q in s.mallas if q['nombre'] not in fuera]
+            s.tinte = (.95, .86, .78)
+            capas.append(s)
+        v = dibuja(capas, 230, 26 if not lado else 206, 10, clip='fighting-idle', f=.3, alto=330)
+        vis = v if vis is None else np.concatenate([vis, v], 1)
+        if lado:
+            import json
+            m2 = d + '_b'
+            guarda(m, m2)
+            for x in ('_c.png', '_n.png'):
+                os.remove(m2 + x)
+        else:
+            r = guarda(m, d, meta)
+            archiva(m, d + '.npz')
+    from PIL import Image
+    Image.fromarray(vis).save(d + '.jpg', quality=90)
+    return r
+
+
+CATALOGO = {f'piel/{n}_{f}': (__name__, 'piel_de', (n, f)) for n in CUERPOS for f in range(3)}
+CATALOGO.update({f'pelo/{"mh"[s]}{h}': (__name__, 'pelo_de', (s, h)) for s in (0, 1) for h in range(9)})
+CATALOGO.update({f'pelo/b{h}': (__name__, 'pelo_de', (1, 20 + h)) for h in range(3)})
+CATALOGO.update({f'heroe/{c}_{t}': (__name__, 'equipo', (c, t)) for c in CLASES for t in range(1, 6)})
