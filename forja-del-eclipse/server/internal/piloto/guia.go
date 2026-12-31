@@ -20,6 +20,7 @@ type Guia struct {
 	hasta  map[int]float64 // no volver a intentarlo antes de…
 	visto  map[int]bool    // celdas de 8 m exploradas
 	malas  map[int]float64
+	lejos  map[int]int // veces que no se ha podido llegar a cada objeto
 	meta   V
 	metaT  float64
 	hayM   bool
@@ -41,7 +42,7 @@ func NuevaGuia(p *Piloto) *Guia {
 
 // Reinicia olvida lo explorado (mapa nuevo).
 func (g *Guia) Reinicia() {
-	g.usado, g.hasta, g.visto, g.malas = map[int]int{}, map[int]float64{}, map[int]bool{}, map[int]float64{}
+	g.usado, g.hasta, g.visto, g.malas, g.lejos = map[int]int{}, map[int]float64{}, map[int]bool{}, map[int]float64{}, map[int]int{}
 	g.hayM, g.metaT = false, 0
 }
 
@@ -162,7 +163,11 @@ func (g *Guia) Piensa() sim.Input {
 	in := p.Piensa()
 	// atasco: si no avanza, cambia de meta
 	if v.T-g.ultT > 3 {
-		if v.Goal != nil && me.P.Dist(g.ultP) < 1.2 {
+		if quieto := me.P.Dist(g.ultP) < 1.2; quieto && best != nil && bs > best.R+1.3 { // todavía no hay camino hasta él
+			g.Atasco++
+			g.lejos[best.ID]++
+			g.hasta[best.ID] = v.T + math.Min(60, 10*float64(g.lejos[best.ID]))
+		} else if quieto && v.Goal != nil {
 			g.Atasco++
 			g.malas[g.celda] = v.T + 60
 			g.hayM = false

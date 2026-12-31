@@ -231,6 +231,56 @@ func (w *World) SetSheet(u *Unit, s *Sheet) {
 	w.recalc(u)
 	u.P.cdDirty = true
 	w.evAll("sh", u.ID, u.Lvl, u.MaxHP, Raw(s.Look), s.Name)
+	w.evHab(u)
+}
+
+// evHab describe al cliente las acciones de su héroe con talentos, mejoras y equipo ya aplicados. Las usa para
+// dibujar los botones y adelantar la animación; la decisión sigue siendo del servidor.
+func (w *World) evHab(u *Unit) {
+	ficha := func(a *content.Action, slot int) any {
+		if a == nil {
+			return nil
+		}
+		tarde := 0.0 // último golpe propio que retiene al héroe (véase start)
+		for _, s := range a.Steps {
+			if (s.K == content.KHit || s.K == content.KProj) && s.O != content.OAim && !s.Mark && s.At < 0.75 && a.Ch == 0 {
+				tarde = math.Max(tarde, s.At+float64(s.Rep-1)*s.Every)
+			}
+		}
+		mv := a.Mv
+		if mv == 0 && a.Ch == 0 && !a.Ult {
+			mv = 0.3
+		}
+		cd := a.CD
+		if slot > 0 {
+			cd = w.cdOf(u, a, slot)
+		}
+		var mov any // desplazamiento inmediato: el cliente lo adelanta con estas mismas medidas
+		if a.Cast == 0 {
+			for _, s := range a.Steps {
+				if s.At > 0 {
+					continue
+				}
+				switch {
+				case s.K == content.KDash:
+					mov = []any{"dash", s.Dist * (1 + u.Cur[content.DashAdd]/100), s.Spd, s.DirBack}
+				case s.K == content.KLeap:
+					mov = []any{"leap", s.Rng, s.Dur, false}
+				case s.K == content.KBlink && !s.Behind && !s.Away:
+					mov = []any{"blink", s.Rng, 0.0, false}
+				}
+			}
+		}
+		return []any{a.ID, a.Cost, cd, a.Rng, a.Charges, a.Cast, a.Rec, a.Ch, mv, tarde, mov}
+	}
+	sl, ba := []any{}, []any{}
+	for i, a := range u.P.S.Slots {
+		sl = append(sl, ficha(a, i+1))
+	}
+	for _, a := range u.P.S.Basic {
+		ba = append(ba, ficha(a, 0))
+	}
+	w.evTo(u, "hab", sl, ba, []any{DodgeMax + int(u.Cur[content.DodgeAdd]), u.Cur[content.DashAdd], w.dodgeCD(u), u.Cur[content.AS]})
 }
 
 // Leave marca a un héroe como desconectado; conserva su sitio.

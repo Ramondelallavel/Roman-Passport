@@ -117,7 +117,7 @@ func TestCortes(t *testing.T) {
 		t.Errorf("puede volver a una partida abandonada: %v %v", e, err)
 	}
 	if !m.acaban(900, l[:3]...) {
-		t.Fatalf("la mazmorra no termina: %v", p.W.Depura())
+		t.Fatalf("la mazmorra no termina:\n%s", strings.Join(p.W.Depura(), "\n"))
 	}
 	m.reposa()
 	for _, j := range l[:3] {

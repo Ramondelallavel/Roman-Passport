@@ -5,6 +5,7 @@ extends Node
 const FICHEROS := ["clases", "codice", "economia", "enemigos", "estados", "jefes", "misiones", "objetos", "regiones"]
 const ELEM := ["fis", "fue", "hie", "ray", "som", "luz", "nat"]
 const ELEM_N := {"fis": "Físico", "fue": "Fuego", "hie": "Hielo", "ray": "Rayo", "som": "Sombra", "luz": "Sagrado", "nat": "Naturaleza"}
+const CLASE_C := {"barbaro": Color("e2482d"), "caballero": Color("d8b04a"), "asesino": Color("c9d14a"), "mago": Color("3f7dff"), "cazador": Color("5fc36a"), "paladin": Color("ffd76a"), "nigromante": Color("6fe0b0"), "druida": Color("86d94f"), "forjarrunas": Color("ff9a2e"), "segador": Color("c06bff")}
 const ELEM_C := [Color("ffe6c8"), Color("ff7a2a"), Color("7fd4ff"), Color("8fb0ff"), Color("a45cff"), Color("ffe07a"), Color("7de05a")]
 
 var bruto := {}

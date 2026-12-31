@@ -125,6 +125,7 @@ func (w *World) Sync(u *Unit) []Ev {
 		}
 	}
 	if u.P != nil {
+		w.evHab(u)
 		w.sendCD(u)
 	}
 	if s, ok := w.Mode.(interface{ Sincroniza(*World, *Unit) }); ok {

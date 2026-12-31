@@ -75,7 +75,7 @@ func _laminas() -> void:
 	P = _json("ui")
 	tx = Arte.textura("res://arte/ui/ui.res")
 	tx_gli = Arte.textura("res://arte/ui/glifos.res")
-	for n in ["glifos", "retratos", "objetos", "iconos"]:
+	for n in ["glifos", "retratos", "objetos", "iconos", "clases"]:
 		var j := _json(n)
 		if j.is_empty():
 			continue

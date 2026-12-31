@@ -42,10 +42,14 @@ var levanta := {}          ## salto en curso {t, dur, alto}
 var srv := Vector2.ZERO    ## última posición conocida
 var dir := 0.0
 var rapidez := 0.0
+var corte := 0             ## sube cada vez que se interrumpe una acción: lo que estaba previsto ya no ocurre
+var canal_fx: Array = []   ## [nodo, caduca] del efecto de la acción canalizada
 var _h: Array = []         ## [t, x, y, dir, mueve]
 var _fx := {}
 var _dir_v := 0.0
-var _sale := -1.0
+var _muertes := 0
+var _disuelta := false     ## el cadáver ya se ha deshecho
+var _suelta := false       ## la partida ya no la cuenta
 var _entra := 0.0
 var _efectos: Efectos
 var _alza := 0.0
@@ -193,12 +197,6 @@ func desplaza(t: float, clase: String, a: Vector2, b: Vector2, dur: float, retra
 
 ## Coloca la figura en el instante `t` (los demás) o donde diga la predicción (el propio).
 func actualiza(d: float, t: float, pp: Variant, yv: float) -> void:
-	if _sale >= 0.0:
-		_sale -= d
-		fig.vela(1.0 - clampf(_sale / .4, 0.0, 1.0))
-		if _sale <= 0.0:
-			queue_free()
-		return
 	var p: Vector2
 	var dd := dir
 	var mv := false
@@ -313,28 +311,75 @@ func aturdido() -> bool:
 	return false
 
 
-func actua(accion: Dictionary, d: float, cast: float, bloqueo: float, canal: float) -> void:
+## Segundos desde que empieza una acción hasta su primer golpe.
+static func golpe_en(accion: Dictionary, cast: float, vel := 1.0) -> float:
+	for s in accion.get("steps", []):
+		if s.get("k") in ["hit", "proj", "dash", "leap", "zone", "beam", "summon", "blink"]:
+			var at: Variant = s.get("at", 0.0)
+			var g := float(at[0]) if at is Array else float(at)
+			if s.k == "leap":
+				g += float(s.get("dur", .5))
+			return cast + g / maxf(.2, vel)
+	return cast
+
+
+func actua(accion: Dictionary, d: float, cast: float, bloqueo: float, canal: float, vel := 1.0) -> void:
 	dir = d
 	_dir_v = lerp_angle(_dir_v, d, .7)
 	var n: String = accion.get("anim", "cast_a")
 	if canal > 0.0:
 		fig.accion(n, cast, canal, true)
 	else:
-		var g := cast
-		if g <= 0.02:
-			for s in accion.get("steps", []):
-				if s.get("k") in ["hit", "proj", "dash", "leap"]:
-					var at: Variant = s.get("at", 0.0)
-					g = maxf(.04, float(at[0]) if at is Array else float(at))
-					if s.k == "leap":
-						g = float(s.get("dur", .5))
-					break
-		fig.accion(n, maxf(g, .06), maxf(.12, bloqueo - g))
+		var g := maxf(golpe_en(accion, cast, vel), .06)
+		fig.accion(n, g, maxf(.12, bloqueo - g))
 
 
-func muere(asesino := 0) -> void:
+## Interrumpe la acción en curso y lo que quedaba de ella.
+func corta(efx: Efectos) -> void:
+	corte += 1
+	fig.detiene()
+	if not canal_fx.is_empty() and efx.reloj < canal_fx[1]:
+		efx.quita(canal_fx[0])
+	canal_fx = []
+
+
+## Voltereta de esquiva.
+func rueda(a: float, efx: Efectos) -> void:
+	corta(efx)
+	dir = a
+	_dir_v = a
+	fig.accion("rueda", .05, .30)
+	efx.humo(position, .7, Color(.62, .58, .52, .45), 6, .5)
+
+
+## Velocidad aparente (m/s) según las dos últimas noticias del servidor.
+func velocidad() -> Vector2:
+	if _h.size() < 2 or not _h[-1][4]:
+		return Vector2.ZERO
+	var a: Array = _h[-2]
+	var b: Array = _h[-1]
+	var dt: float = b[0] - a[0]
+	if a[0] < 0.0 or dt <= .02 or dt > .4:
+		return Vector2.ZERO
+	return (Vector2(b[1] - a[1], b[2] - a[2]) / dt).limit_length(9.0)
+
+
+## Ha subido de nivel o cambiado de equipo.
+func cambia_ficha(lv: int, vida: float, f: Variant, nom: String) -> void:
+	nivel = lv
+	hpmax = maxf(1.0, vida)
+	nombre = nom
+	if f is Dictionary and JSON.stringify(f.get("eq")) + JSON.stringify(f.get("l")) + str(f.get("au", "")) != JSON.stringify(ficha.get("eq")) + JSON.stringify(ficha.get("l")) + str(ficha.get("au", "")):
+		ficha = f
+		_viste()
+	elif f is Dictionary:
+		ficha = f
+
+
+func muere(_asesino := 0) -> void:
 	muerto = true
 	hp = 0.0
+	_muertes += 1
 	for id in estados.keys():
 		quita_estado(id)
 	fig.congela(false)
@@ -346,32 +391,50 @@ func muere(asesino := 0) -> void:
 		esp = 3.4
 	elif datos.get("model", "") in ["barril", "cristal", "huevo", "totem", "pira", "torreta"]:
 		esp = .05
+	var vez := _muertes
 	_efectos.tras(esp, func() -> void:
-		if is_instance_valid(self):
+		if is_instance_valid(self) and muerto and _muertes == vez:
 			var t := create_tween()
 			t.tween_method(fig.disuelve, 0.0, 1.0, .9 if not jefe else 1.8)
-			t.tween_callback(queue_free))
+			t.tween_callback(_deshecha.bind(vez)))
+
+
+func _deshecha(vez: int) -> void:
+	if vez != _muertes or not muerto:
+		return
+	_disuelta = true
+	visible = false
+	if _suelta:
+		queue_free()
 
 
 func revive(p: Vector2, vida: float, t: float) -> void:
 	muerto = false
 	caido = false
 	hp = vida
+	_muertes += 1
+	_disuelta = false
+	visible = not oculto
 	salta(t, p)
 	fig.disuelve(0.0)
 	fig.revive()
 
 
-## Desaparece sin morir (se aleja, se va de la partida…).
+## La partida deja de contarla: se deshace o se desvanece por su cuenta.
 func marcha(por: String) -> void:
-	if muerto and por in ["fin", "lejos"]:
+	_suelta = true
+	if muerto and tipo != JUGADOR and por in ["fin", "lejos"]:
+		if _disuelta:
+			queue_free()
 		return
 	if por in ["clon", "luz"]:
 		_efectos.chispas(centro(), 18, Color(.7, .5, 1) if por == "clon" else Color(1, .9, .6), .6, {"dib": 0, "v": 3.5, "g": -1, "t": .3})
 	for id in _fx.keys():
 		_efectos.quita(_fx[id])
 	_fx.clear()
-	_sale = .4
+	var tw := create_tween()
+	tw.tween_method(fig.vela, 0.0, 1.0, .4)
+	tw.tween_callback(queue_free)
 
 
 func _exit_tree() -> void:

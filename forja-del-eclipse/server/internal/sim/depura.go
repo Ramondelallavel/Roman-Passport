@@ -10,6 +10,24 @@ func (w *World) Depura() []string {
 			out = append(out, fmt.Sprintf("puerta %d %s %d,%d %dx%d", i, d.Kind, d.X, d.Y, d.W, d.H))
 		}
 	}
+	for _, u := range w.Players {
+		out = append(out, fmt.Sprintf("héroe %s (%.1f, %.1f) vida %.0f/%.0f caído=%v muerto=%v ausente=%v listo=%v reanima=%d", u.Name, u.Pos.X, u.Pos.Y, u.HP, u.MaxHP, u.Down, u.Dead, u.P.Gone, u.P.Ready, u.P.Revives))
+	}
+	if m, ok := w.Mode.(*ModoMazmorra); ok {
+		for i, s := range m.s {
+			d := w.M.Salas[i]
+			l := fmt.Sprintf("sala %d %s [%d,%d %dx%d] est=%d ola=%d/%d falta=%d", i, d.Kind, d.X, d.Y, d.W, d.H, s.est, s.ola, s.olas, s.falta)
+			for _, u := range s.us {
+				if !u.Dead {
+					l += fmt.Sprintf(" | %s (%.1f, %.1f) %.0f oculto=%v", u.Name, u.Pos.X, u.Pos.Y, u.HP, u.Hidden)
+				}
+			}
+			for _, p := range s.props {
+				l += fmt.Sprintf(" | %s:%d on=%v (%.1f, %.1f)", p.K, p.St, p.On, p.P.X, p.P.Y)
+			}
+			out = append(out, l)
+		}
+	}
 	for _, z := range w.zones {
 		out = append(out, fmt.Sprintf("zona %d (%.1f, %.1f) r=%.1f equipo=%d queda=%.1f", z.ID, z.P.X, z.P.Y, z.S.R, z.E.U.Team, z.Until-w.T))
 	}

@@ -124,6 +124,7 @@ func _toma(k: String, malla: Mesh, padre: Node3D = null) -> MeshInstance3D:
 func quita(n: Node3D) -> void:
 	if not is_instance_valid(n) or n.is_queued_for_deletion():
 		return
+	suelta_hijos(n)
 	if n.get_parent():
 		n.get_parent().remove_child(n)
 	var k: String = n.get_meta("k", "")
@@ -561,6 +562,19 @@ func _abanico(p: Vector3, dir: float, ang: float, r: float, n: int, e: float, re
 	return l
 
 
+## Programa algo que hace un cuerpo; no ocurre si para entonces ya no está o se ha interrumpido.
+func _con(u: Node3D, s: float, f: Callable) -> void:
+	var q: int = u.corte if u is Unidad else 0
+	tras(s, func() -> void:
+		if is_instance_valid(u) and (not u is Unidad or u.corte == q):
+			f.call())
+
+
+func _pega_canal(u: Node3D, n: Node3D, dura: float) -> void:
+	if u is Unidad:
+		u.canal_fx = [n, reloj + dura - .05]
+
+
 ## Adorno propio de cada habilidad de clase. `g`: segundos hasta el primer golpe.
 func habilidad(u: Node3D, fx: String, dir: float, aim: Vector3, g: float, canal: float) -> void:
 	var o := u.position
@@ -569,35 +583,34 @@ func habilidad(u: Node3D, fx: String, dir: float, aim: Vector3, g: float, canal:
 	match fx:
 		# ── bárbaro ──
 		"onda_suelo":
-			tras(g, func() -> void:
+			_con(u, g, func() -> void:
 				brota("roca", _abanico(u.position, dir, 1.1, 5.0, 13, .55, .16), Color(.9, .82, .74), .7, .6)
 				tiembla.emit(.45))
 		"torbellino", "cosecha":
 			var c := C1[FIS] if fx == "torbellino" else C1[SOM]
 			var t := 0.0
 			while t < maxf(canal, .6):
-				tras(t + .05, func() -> void:
-					if is_instance_valid(u):
-						tajo(u.position + Vector3(0, randf_range(.7, 1.3), 0), randf() * TAU, TAU * .85, 3.0 if fx == "torbellino" else 5.6, c, .34, 1.0, randf_range(-.08, .08), .45)
-						if fx == "torbellino":
-							humo(u.position, 1.6, Color(.6, .54, .47, .5), 6, .6))
+				_con(u, t + .05, func() -> void:
+					tajo(u.position + Vector3(0, randf_range(.7, 1.3), 0), randf() * TAU, TAU * .85, 3.0 if fx == "torbellino" else 5.6, c, .34, 1.0, randf_range(-.08, .08), .45)
+					if fx == "torbellino":
+						humo(u.position, 1.6, Color(.6, .54, .47, .5), 6, .6))
 				t += .17
 		"grito", "provocar":
 			var c := Color(1, .55, .22) if fx == "grito" else Color(1, .28, .2)
 			for i in 3:
-				tras(.12 + i * .14, func() -> void: zona(CIRCULO, u.position, 0, 9.0 if fx == "grito" else 7.5, 0, 0, Color(c, .8 - i * .2), ONDA, .7))
-			tras(.12, func() -> void:
+				_con(u, .12 + i * .14, func() -> void: zona(CIRCULO, u.position, 0, 9.0 if fx == "grito" else 7.5, 0, 0, Color(c, .8 - i * .2), ONDA, .7))
+			_con(u, .12, func() -> void:
 				chispas(u.position + Vector3(0, 1.5, 0), 20, c, .6, {"dib": 1, "modo": 6, "v": 11, "g": 2, "t": .06, "largo": 5.0, "r": .5, "c2": Color(.7, .1, .05)})
 				tiembla.emit(.3))
 		"salto":
 			humo(o, 1.5)
-			tras(g, func() -> void:
+			_con(u, g, func() -> void:
 				brota("roca", _corro(aim, 2.2, 9, .6, .0), Color(.9, .82, .74), .7, .7)
 				tiembla.emit(.6))
 		"aura_sangre", "ira":
 			var c := Color(1, .16, .12)
 			chispas(o + alto * .3, 24, c, .8, {"dib": 0, "modo": 2, "v": 1, "g": 0, "t": .16, "r": 3.0, "c2": Color(.4, 0, 0)})
-			tras(.3, func() -> void:
+			_con(u, .3, func() -> void:
 				zona(CIRCULO, u.position, 0, 3.0, 0, 0, c, ONDA, .6)
 				chispas(u.position, 30, c, 1.0, {"dib": 1, "modo": 1, "v": 5, "g": 0, "t": .07, "largo": 4.0, "r": 1.0, "c2": Color(.5, 0, .05)})
 				if fx == "ira":
@@ -607,27 +620,27 @@ func habilidad(u: Node3D, fx: String, dir: float, aim: Vector3, g: float, canal:
 		"ejecucion", "golpe_maestro", "destino":
 			var c: Color = Color(1, .25, .15) if fx == "ejecucion" else (C1[FUE] if fx == "golpe_maestro" else C1[SOM])
 			chispas(o + Vector3(0, 2.3, 0), 18, c, g, {"dib": 0, "modo": 2, "v": 1, "g": 0, "t": .14, "r": 1.8, "c2": c.darkened(.5)})
-			tras(g - .08, func() -> void:
+			_con(u, g - .08, func() -> void:
 				var q := u.position + d * 1.4
 				cinta(q + Vector3(0, 5, 0), q + d * 1.2, 1.1, c, 5, .3)
 				tiembla.emit(.55))
 		"cataclismo":
 			for i in 3:
-				tras(g + [0.0, .45, .9][i], func() -> void:
+				_con(u, g + [0.0, .45, .9][i], func() -> void:
 					var r: float = [2.8, 5.2, 8.2][i]
 					brota("lava" if i == 2 else "roca", _corro(u.position, r, [8, 13, 18][i], [.7, .85, 1.1][i], .05), Color.WHITE, .8, .5)
 					tiembla.emit([.5, .65, .9][i]))
 		# ── caballero ──
 		"golpe_escudo":
-			tras(g, func() -> void:
+			_con(u, g, func() -> void:
 				var q := u.position + d * 1.2 + alto
 				chispas(q, 1, Color(1, .95, .75), .2, {"dib": 4, "v": 0, "g": 0, "t": 1.6, "r": 0})
 				tajo(q - d * .4, dir, 1.9, 2.4, Color(1, .88, .6), .22, 1, 0, .7))
 		"estocada":
-			tras(g - .03, func() -> void: cinta(u.position + alto, u.position + alto + d * 4.9, .9, Color(1, .95, .8), 5, .22))
+			_con(u, g - .03, func() -> void: cinta(u.position + alto, u.position + alto + d * 4.9, .9, Color(1, .95, .8), 5, .22))
 		"muro":
-			var n := burbuja(o + alto * .9, 1.35, Color(1, .85, .5, .8), maxf(canal, .5))
-			n.reparent(u, true)
+			var n := burbuja(alto * .9, 1.35, Color(1, .85, .5, .8), maxf(canal, .5), 0.0, u)
+			_pega_canal(u, n, canal)
 		"contra":
 			burbuja(o + alto * .9, 1.2, Color(1, .95, .8, .9), .9)
 		"juicio", "mil_cortes", "filos":
@@ -635,12 +648,11 @@ func habilidad(u: Node3D, fx: String, dir: float, aim: Vector3, g: float, canal:
 			var t := g
 			var paso := .11 if fx == "mil_cortes" else .13
 			while t < maxf(canal, .75):
-				tras(t, func() -> void:
-					if is_instance_valid(u):
-						tajo(u.position + Vector3(0, randf_range(.6, 1.5), 0), dir + randf_range(-.35, .35), 2.0, randf_range(2.3, 3.1), c, .18, 1.0 if randf() < .5 else -1.0, randf_range(-.6, .6), .3))
+				_con(u, t, func() -> void:
+					tajo(u.position + Vector3(0, randf_range(.6, 1.5), 0), dir + randf_range(-.35, .35), 2.0, randf_range(2.3, 3.1), c, .18, 1.0 if randf() < .5 else -1.0, randf_range(-.6, .6), .3))
 				t += paso
 		"legion":
-			tras(g - .15, func() -> void:
+			_con(u, g - .15, func() -> void:
 				var s := Vector3(-d.z, 0, d.x)
 				for i in 4:
 					var q := u.position + s * (i - 1.5) * 2.2 - d * 1.5
@@ -649,7 +661,7 @@ func habilidad(u: Node3D, fx: String, dir: float, aim: Vector3, g: float, canal:
 					cinta(q + alto, q + d * 15 + alto, 1.7, Color(.6, .8, 1, .7), 5, .8))
 		# ── asesino ──
 		"punalada":
-			tras(g - .02, func() -> void: cinta(u.position + alto, u.position + alto + d * 2.5, .5, Color(1, .4, .4), 5, .18))
+			_con(u, g - .02, func() -> void: cinta(u.position + alto, u.position + alto + d * 2.5, .5, Color(1, .4, .4), 5, .18))
 		"sombra_paso", "parpadeo", "velo":
 			var c := C1[SOM] if fx != "parpadeo" else Color(.45, .65, 1)
 			chispas(o + alto, 22, c, .5, {"dib": 0, "v": 3, "g": -1, "t": .26, "r": .4, "c2": c.darkened(.6)})
@@ -659,7 +671,7 @@ func habilidad(u: Node3D, fx: String, dir: float, aim: Vector3, g: float, canal:
 		"aura_veneno", "eclipse", "temporada", "temple", "aura_solar", "forja_viva", "transformar", "avatar", "armadura_huesos":
 			var c: Color = {"aura_veneno": C1[NAT], "eclipse": C1[SOM], "temporada": Color(1, .7, .25), "temple": Color(1, .6, .2), "aura_solar": C1[LUZ], "forja_viva": C1[FUE], "transformar": C1[NAT], "avatar": C1[NAT], "armadura_huesos": Color(.9, .86, .74)}[fx]
 			chispas(o, 26, c, .9, {"dib": 5 if fx in ["transformar", "avatar"] else 0, "modo": 5, "v": 5, "g": 2.4, "t": .17, "r": 1.2, "c2": c.darkened(.5)})
-			tras(.25, func() -> void:
+			_con(u, .25, func() -> void:
 				zona(CIRCULO, u.position, 0, 2.4, 0, 0, c, ONDA, .55)
 				luz(u.position, c, 7, .7, .6)
 				if fx in ["eclipse", "avatar", "forja_viva", "temporada"]:
@@ -674,7 +686,7 @@ func habilidad(u: Node3D, fx: String, dir: float, aim: Vector3, g: float, canal:
 				chispas(Vector3(aim.x, _y(aim), aim.z), 26, Color(.3, .1, .5, .9), 1.3, {"dib": 3, "modo": 1, "v": 1.6, "g": 0, "t": .8, "r": 4.5, "humo": .7, "c2": Color(.08, .02, .14)})
 		# ── mago ──
 		"nova_hielo":
-			tras(g, func() -> void:
+			_con(u, g, func() -> void:
 				brota("hielo", _corro(u.position, 2.2, 9, .8) + _corro(u.position, 4.2, 15, 1.1, .1), Color.WHITE, .9, .4)
 				tiembla.emit(.3))
 		"barrera", "escudo_luz":
@@ -682,7 +694,7 @@ func habilidad(u: Node3D, fx: String, dir: float, aim: Vector3, g: float, canal:
 		"meteoro":
 			var b := Vector3(aim.x, _y(aim), aim.z)
 			zona(CIRCULO, aim, 0, 6, 0, 0, Color(1, .5, .15, .5), PUNTERO, g)
-			tras(maxf(0.0, g - .7), func() -> void:
+			_con(u, maxf(0.0, g - .7), func() -> void:
 				var n := solido("meteoro", Transform3D(Basis.from_scale(Vector3.ONE * 1.9), b))
 				chispas(Vector3.ZERO, 32, C1[FUE], .45, {"dib": 0, "modo": 1, "v": 5, "g": 0, "t": .7, "r": .6, "bucle": true, "c2": C2[FUE]}, n)
 				_lanza_con_hijos(n, b + Vector3(5, 14, 3), b, .7, 5.0, 0.0, func() -> void:
@@ -694,14 +706,14 @@ func habilidad(u: Node3D, fx: String, dir: float, aim: Vector3, g: float, canal:
 			var b := Vector3(aim.x, _y(aim) + 1.2, aim.z)
 			chispas(b, 48, c, 3.0, {"dib": 1, "modo": 2, "v": 1, "g": 0, "t": .07, "largo": 3.0, "r": 6.0, "bucle": false, "c2": C2[SOM]})
 			for i in 5:
-				tras(i * .55, func() -> void: chispas(b, 24, c, .7, {"dib": 0, "modo": 2, "v": 1, "g": 0, "t": .16, "r": 5.0, "c2": C2[SOM]}))
+				_con(u, i * .55, func() -> void: chispas(b, 24, c, .7, {"dib": 0, "modo": 2, "v": 1, "g": 0, "t": .16, "r": 5.0, "c2": C2[SOM]}))
 			var n := burbuja(b, .9, Color(c, 1.0), 3.0, .05)
 			n.set_meta("k", "burbuja")
 		# ── cazador ──
 		"salto_atras":
 			humo(o, 1.0)
 		"halcon":
-			tras(maxf(0, g - .25), func() -> void:
+			_con(u, maxf(0, g - .25), func() -> void:
 				var a := u.position - d * 3 + Vector3(0, 2.6, 0)
 				var n := solido("halcon", Transform3D(Basis.from_scale(Vector3.ONE * 2.2), a))
 				var ho := chispas(Vector3.ZERO, 32, C1[SOM], .5, {"dib": 0, "modo": 1, "v": .6, "g": 0, "t": .5, "r": .5, "bucle": true, "c2": C2[SOM]}, n)
@@ -730,43 +742,42 @@ func habilidad(u: Node3D, fx: String, dir: float, aim: Vector3, g: float, canal:
 		"cadenas_luz":
 			for i in 7:
 				var a := TAU * i / 7
-				tras(g, func() -> void: cinta(u.position + alto, u.position + Vector3(cos(a) * 6.8, .3, sin(a) * 6.8), .28, C1[LUZ], 4, .55))
+				_con(u, g, func() -> void: cinta(u.position + alto, u.position + Vector3(cos(a) * 6.8, .3, sin(a) * 6.8), .28, C1[LUZ], 4, .55))
 		"juicio_final":
 			chispas(o + Vector3(0, 3.5, 0), 40, C1[LUZ], g, {"dib": 0, "modo": 2, "v": 1, "g": 0, "t": .2, "r": 6.0, "c2": C2[LUZ]})
-			tras(g, func() -> void:
+			_con(u, g, func() -> void:
 				for i in 9:
 					var a := TAU * i / 9
-					tras(i * .035, columna.bind(u.position + Vector3(cos(a), 0, sin(a)) * (3.0 if i % 2 else 6.8), C1[LUZ], 1.3, 11, .8))
+					_con(u, i * .035, columna.bind(u.position + Vector3(cos(a), 0, sin(a)) * (3.0 if i % 2 else 6.8), C1[LUZ], 1.3, 11, .8))
 				columna(u.position, Color(1, .97, .85), 2.6, 13, 1.0)
 				luz(u.position, C1[LUZ], 16, 1.0, .9)
 				tiembla.emit(.9))
 		# ── nigromante ──
 		"explosion_huesos":
-			tras(g, func() -> void: brota("hueso", _corro(aim, 1.9, 9, .9), Color.WHITE, .6, .7))
+			_con(u, g, func() -> void: brota("hueso", _corro(aim, 1.9, 9, .9), Color.WHITE, .6, .7))
 		"jaula_huesos":
-			tras(maxf(0, g - .1), func() -> void: brota("hueso", _corro(aim, 2.5, 14, 1.35, .12), Color.WHITE, 2.4, .1))
+			_con(u, maxf(0, g - .1), func() -> void: brota("hueso", _corro(aim, 2.5, 14, 1.35, .12), Color.WHITE, 2.4, .1))
 		"segar":
-			tras(g - .25, func() -> void:
+			_con(u, g - .25, func() -> void:
 				tajo(u.position + Vector3(0, .9, 0), dir, TAU * .95, 8.0, C1[SOM], .5, 1.0, 0, .55)
 				tiembla.emit(.4))
 		# ── druida ──
 		"zarzas":
-			tras(maxf(0, g - .15), func() -> void: brota("espina", _fila(u.position, dir, 1.0, 8.0, 18, .8, 1.0, .22), Color.WHITE, .9, .5))
+			_con(u, maxf(0, g - .15), func() -> void: brota("espina", _fila(u.position, dir, 1.0, 8.0, 18, .8, 1.0, .22), Color.WHITE, .9, .5))
 		"espinas_suelo":
 			for i in 3:
-				tras(g + i * .3, func() -> void: brota("espina", _corro(u.position, [1.6, 4.2, 6.7][i], [7, 13, 19][i], 1.0), Color.WHITE, .7, .5))
+				_con(u, g + i * .3, func() -> void: brota("espina", _corro(u.position, [1.6, 4.2, 6.7][i], [7, 13, 19][i], 1.0), Color.WHITE, .7, .5))
 		"esporas":
 			for i in 2:
-				tras(g + i * .7, func() -> void: chispas(Vector3(aim.x, _y(aim) + .2, aim.z), 32, Color(.62, .85, .25, .85), 1.4, {"dib": 3, "modo": 6, "v": 2.6, "g": .5, "t": 1.0, "r": .6, "humo": .6, "c2": Color(.25, .38, .08)}))
+				_con(u, g + i * .7, func() -> void: chispas(Vector3(aim.x, _y(aim) + .2, aim.z), 32, Color(.62, .85, .25, .85), 1.4, {"dib": 3, "modo": 6, "v": 2.6, "g": .5, "t": 1.0, "r": .6, "humo": .6, "c2": Color(.25, .38, .08)}))
 		"terremoto":
 			for i in 8:
-				tras(i * .5, func() -> void:
-					if is_instance_valid(u):
-						brota("roca", _corro(u.position, randf_range(2.5, 8.0), 7, .6, .1), Color(.85, .82, .7), .7, .7)
-						tiembla.emit(.35))
+				_con(u, i * .5, func() -> void:
+					brota("roca", _corro(u.position, randf_range(2.5, 8.0), 7, .6, .1), Color(.85, .82, .7), .7, .7)
+					tiembla.emit(.35))
 		# ── forjarrunas ──
 		"impacto_fuego":
-			tras(g, func() -> void:
+			_con(u, g, func() -> void:
 				brota("lava", _abanico(u.position, dir, 1.5, 3.2, 8, .6, .06), Color.WHITE, .7, .5)
 				tiembla.emit(.35))
 		"yunque":
@@ -777,22 +788,20 @@ func habilidad(u: Node3D, fx: String, dir: float, aim: Vector3, g: float, canal:
 				solido("yunque", Transform3D(Basis(Vector3.UP, randf() * TAU), b), Color.WHITE, 1.2)
 				brota("roca", _corro(b, 1.8, 8, .5), Color(.9, .82, .74), .7, .7)})
 		"chorro_fuego":
-			var n := chispas(Vector3(0, 1.0, 0), 64, C1[FUE], .55, {"dib": 0, "modo": 4, "v": 12, "g": 1.5, "t": .55, "r": .5, "ab": .32, "bucle": true, "c2": C2[FUE]}, u)
-			n.position = Vector3(0, 1.0, 0)
-			n.set_meta("canal", true)
+			# cuelga de la figura (que gira con el héroe): su frente es +Z
+			var n := chispas(Vector3(0, 1.0, 0), 64, C1[FUE], .55, {"dib": 0, "modo": 4, "v": 12, "g": 1.5, "t": .55, "r": .5, "ab": .32, "bucle": true, "c2": C2[FUE]}, (u as Unidad).fig)
+			n.transform = Transform3D(Basis(Vector3.UP, -PI / 2), Vector3(0, 1.0, .5))
 			_caduca(n, maxf(canal, .4))
-			n.set_meta("dir", true)
-		"golpe_igneo":
-			pass
+			_pega_canal(u, n, maxf(canal, .4))
 		# ── segador ──
 		"siega_luna":
-			tras(g - .06, func() -> void: tajo(u.position + Vector3(0, .95, 0), dir, 3.1, 4.4, Color(.78, .55, 1), .34, 1, .06, .55))
+			_con(u, g - .06, func() -> void: tajo(u.position + Vector3(0, .95, 0), dir, 3.1, 4.4, Color(.78, .55, 1), .34, 1, .06, .55))
 		"paso_ocaso":
 			cinta(o + alto, o + alto + d * 7.5, 1.2, C1[SOM], 5, .45)
 		"corona", "totalidad":
 			var c := C1[SOM]
 			chispas(o + Vector3(0, 2.8, 0), 32, c, .8, {"dib": 0, "modo": 2, "v": 1, "g": 0, "t": .2, "r": 4.0, "c2": C2[SOM]})
-			tras(.4, func() -> void:
+			_con(u, .4, func() -> void:
 				zona(ANILLO, u.position, 0, 7.5 if fx == "totalidad" else 3.6, 3.0 if fx == "totalidad" else 1.5, 0, c, ONDA, .8)
 				if fx == "totalidad":
 					columna(u.position, Color(1, .8, .4), 2.0, 13, 1.3)
@@ -801,7 +810,7 @@ func habilidad(u: Node3D, fx: String, dir: float, aim: Vector3, g: float, canal:
 		"fin_dias":
 			zona(LINEA, o + d * 9, dir, 9, 2, 0, Color(.8, .4, 1, .6), PUNTERO, g)
 			chispas(o + Vector3(0, 3, 0), 40, C1[SOM], g, {"dib": 0, "modo": 2, "v": 1, "g": 0, "t": .22, "r": 5.0, "c2": C2[SOM]})
-			tras(g, func() -> void:
+			_con(u, g, func() -> void:
 				cinta(u.position + alto * .4, u.position + alto * .4 + d * 18, 4.5, Color(1, .75, .45), 0, .5)
 				tiembla.emit(1.0)
 				luz(u.position + d * 8, Color(1, .7, .4), 16, 1.0, .7))

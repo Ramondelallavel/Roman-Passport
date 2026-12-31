@@ -26,7 +26,7 @@ var esquiva_mas := 0.0     ## % de distancia de esquiva
 var forz := {}             ## {ax, ay, bx, by, dur, t, tipo}
 var error := Vector2.ZERO  ## diferencia visual que se va absorbiendo
 
-var _pend: Array = []      ## controles enviados sin confirmar: [seq, mx, my, slot, dir, dist, bloqueo, mvmul]
+var _pend: Array = []      ## controles enviados sin confirmar: [seq, mx, my, slot, dir, dist, bloqueo, mvmul, desplazamiento]
 var _acum := 0.0
 var _servidor := false
 
@@ -59,7 +59,7 @@ func avanza(d: float, mv: Vector2, pide: Callable) -> Array:
 		n += 1
 		seq = (seq + 1) & 0xffff
 		var q: Dictionary = pide.call()
-		var i := [seq, roundf(clampf(mv.x, -1, 1) * 127) / 127.0, roundf(clampf(mv.y, -1, 1) * 127) / 127.0, int(q.get("slot", 255)), float(q.get("dir", dir)), float(q.get("dist", 0.0)), float(q.get("bloqueo", 0.0)), float(q.get("mvmul", 1.0))]
+		var i := [seq, roundf(clampf(mv.x, -1, 1) * 127) / 127.0, roundf(clampf(mv.y, -1, 1) * 127) / 127.0, int(q.get("slot", 255)), float(q.get("dir", dir)), float(q.get("dist", 0.0)), float(q.get("bloqueo", 0.0)), float(q.get("mvmul", 1.0)), q.get("mov")]
 		px = x
 		py = y
 		_paso(i)
@@ -121,6 +121,8 @@ func _paso(i: Array) -> void:
 		bloqueo = i[6]
 		mvmul = i[7]
 		dir = i[4]
+		if i[8] is Array and forz.is_empty() and not (st & (ATURDIDO | MIEDO)):
+			_embiste(i[8], i[4], i[5])
 
 
 func _esquiva(a: float) -> void:
@@ -130,10 +132,32 @@ func _esquiva(a: float) -> void:
 	forz = {"ax": x, "ay": y, "bx": b.x, "by": b.y, "dur": ESQUIVA_T, "t": 0.0, "tipo": "dodge"}
 
 
+## Embestida, salto o parpadeo propios: [tipo, distancia, velocidad o duración, hacia atrás]
+func _embiste(m: Array, a: float, dist: float) -> void:
+	var o := Vector2(x, y)
+	if m[0] == "dash":
+		var b := plano.barrido(o, a + (PI if m[3] else 0.0), m[1], RADIO * .9)
+		forz = {"ax": x, "ay": y, "bx": b.x, "by": b.y, "dur": maxf(.05, b.distance_to(o) / maxf(1.0, m[2])), "t": 0.0, "tipo": "dash"}
+		if m[3]:
+			dir = a
+		return
+	var b := o + Vector2.from_angle(a) * (minf(m[1], dist) if m[0] == "leap" else float(m[1]))
+	if not plano.libre(b, RADIO * .9) or not plano.ve(o, b):
+		return  # el punto de caída lo decide el servidor
+	if m[0] == "leap":
+		forz = {"ax": x, "ay": y, "bx": b.x, "by": b.y, "dur": m[2], "t": 0.0, "tipo": "leap"}
+	else:
+		x = b.x
+		y = b.y
+		px = x
+		py = y
+
+
 ## Movimiento impuesto por el servidor (embestida, salto, empujón…).
 func impuesto(tipo: String, a: Vector2, b: Vector2, dur: float) -> void:
-	if tipo == "dodge" and not forz.is_empty() and forz.tipo == "dodge":
-		return  # ya predicha
+	if not forz.is_empty() and forz.tipo == tipo and dur > 0.0:
+		forz.merge({"ax": a.x, "ay": a.y, "bx": b.x, "by": b.y, "dur": dur}, true)  # ya predicho: solo se ajusta
+		return
 	if dur <= 0.0:
 		var antes := pos()
 		x = b.x
@@ -169,14 +193,8 @@ func corrige(ack: int, sx: float, sy: float, e: Dictionary) -> void:
 		var l2 := ab.length_squared()
 		var k := clampf(Vector2(sx - forz.ax, sy - forz.ay).dot(ab) / l2, 0.0, 1.0) if l2 > 1e-6 else 1.0
 		forz.t = k * forz.dur
-	elif not forz.is_empty():
-		var propia := false  # ¿la esquiva predicha sigue sin confirmar?
-		for i in _pend:
-			propia = propia or i[3] == 6
-		if not propia:
-			forz = {}
-		else:
-			forz = {}
+	else:
+		forz = {}  # si la esquiva predicha aún no está confirmada, se rehace al repetir los controles
 	x = sx
 	y = sy
 	px = x
