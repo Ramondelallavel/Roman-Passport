@@ -89,11 +89,16 @@ func kitRar(l int) int {
 	return 4
 }
 
-// Naked: hoja de un personaje recién creado con el equipo inicial de su clase.
+// Starter: el equipo con el que nace un héroe de esa clase.
 func Starter(g *Gen, rng *rand.Rand, c *content.Class) []*Item {
 	var its []*Item
 	for _, s := range []string{"arma", "secundaria", "pecho", "pantalones", "botas"} {
-		it := g.Item(rng, 0, 1, s, c, "bosque")
+		var it *Item
+		if d := g.base(rng, s, c.Weapons[0], 1); s == "arma" && d != nil { // siempre el arma con la que se presenta la clase
+			it = g.Make(rng, d, 0, 1)
+		} else {
+			it = g.Item(rng, 0, 1, s, c, "bosque")
+		}
 		it.Eq, it.Q, it.New = s, 10, false
 		its = append(its, it)
 	}

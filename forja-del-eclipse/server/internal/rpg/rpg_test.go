@@ -220,3 +220,20 @@ func TestCobertura(t *testing.T) {
 		}
 	}
 }
+
+// El arma inicial es la que cada clase enseña al elegirla.
+func TestArmaInicial(t *testing.T) {
+	g := NewGen(ct)
+	rng := rand.New(rand.NewSource(5))
+	for id, c := range ct.Classes {
+		for i := 0; i < 40; i++ {
+			l := Starter(g, rng, c)
+			if len(l) != 5 || l[0].Eq != "arma" {
+				t.Fatalf("%s: equipo inicial incompleto", id)
+			}
+			if d := ct.Items.Defs[l[0].Def]; d == nil || d.Type != c.Weapons[0] {
+				t.Fatalf("%s nace con %s", id, l[0].Def)
+			}
+		}
+	}
+}

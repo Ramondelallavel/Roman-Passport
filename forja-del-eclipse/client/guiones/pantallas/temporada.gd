@@ -95,6 +95,7 @@ func _pinta(centra: bool) -> void:
 	f.add_child(bs)
 	c.add_child(Ui.panel("", f))
 	var h := Ui.fil(8)
+	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for i in S.tiers.size():
 		h.add_child(Peldano.new(i, S.tiers[i], niv, d.c.has(i), func() -> void: _cobra(i)))
 	_des = Ui.desliza(h, true)

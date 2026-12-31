@@ -196,6 +196,12 @@ def _desvio(V, T, v, t, n=3000):
     return np.quantile(cKDTree(P).query(V[al.integers(0, len(V), n)])[0], .995) / np.linalg.norm(np.ptp(V, axis=0))
 
 
+def _dos_pies(m, h):
+    """Quita los triángulos que unen una bota con la otra (al andar se estirarían como una banda)."""
+    f = np.array([1 if x.endswith('_l') else 2 if x.endswith('_r') else 0 for x in h])[m['J'][np.arange(len(m['J'])), m['W'].argmax(1)]][m['T']]
+    return m['T'][~((f == 1).any(1) & (f == 2).any(1))]
+
+
 def simplifica(V, T, q, u=1.):
     """Simplifica a q triángulos; si la forma se estropea (una caja que pierde una esquina), concede algunos más."""
     for _ in range(4):
@@ -655,7 +661,8 @@ class Modelo:
                 at['WEIGHTS_0'] = g.acceso(cuatro(m['W']).astype(np.float32), 'VEC4', 34962)
             if m['C'].any():
                 at['COLOR_0'] = g.acceso(m['C'].astype(np.float32), 'VEC4', 34962)
-            ix = m['T'].astype(np.uint16 if len(m['V']) < 65535 else np.uint32).reshape(-1)
+            T = _dos_pies(m, self.rig.h) if self.rig and m['nombre'] == 'botas' else m['T']
+            ix = T.astype(np.uint16 if len(m['V']) < 65535 else np.uint32).reshape(-1)
             me = g.pon('meshes', {'name': m['nombre'], 'primitives': [{'attributes': at, 'indices': g.acceso(ix, 'SCALAR', 34963), 'material': mt}]})
             n = {'name': m['nombre'], 'mesh': me}
             if sk is not None:
