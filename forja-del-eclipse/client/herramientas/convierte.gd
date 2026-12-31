@@ -5,7 +5,7 @@ extends SceneTree
 const Mod := preload("res://guiones/arte/modelo.gd")
 ## grupo → [lado del color, lado del pack, niveles de detalle]
 const GRUPOS := {
-	"piel": [512, 256, true], "pelo": [256, 256, true], "heroe": [1024, 512, true], "bicho": [512, 512, true], "pnj": [1024, 512, true],
+	"piel": [1024, 512, true], "pelo": [1024, 512, true], "heroe": [1024, 512, true], "bicho": [512, 512, true], "pnj": [1024, 512, true],
 	"jefe": [1024, 512, true], "arma": [256, 256, true], "sec": [256, 256, true], "joya": [128, 128, false], "mundo": [1024, 512, true],
 }
 var sal := ""
@@ -31,6 +31,9 @@ func _init() -> void:
 		for f in d.get_files():
 			if f.ends_with(".glb") and _entra(a, g + "/" + f.get_basename()):
 				_modelo(g, f.get_basename())
+	if _entra(a, "pelo/hebras") and FileAccess.file_exists(sal + "/pelo/hebras_c.png"):   # mechones comunes a todos los peinados
+		_textura(sal + "/pelo/hebras_c.png", "res://arte/pelo/hebras_c.res", 1024, false)
+		_textura(sal + "/pelo/hebras_n.png", "res://arte/pelo/hebras_n.res", 512, true)
 	for f in DirAccess.get_files_at(sal + "/anim"):
 		if f.ends_with(".json") and f != "estilos.json" and _entra(a, "anim/" + f.get_basename()):
 			_anim(f.get_basename())
@@ -81,8 +84,8 @@ func _guarda(r: Resource, ruta: String) -> void:
 	assert(e == OK, ruta)
 
 
-func _textura(png: String, destino: String, lado: int, alfa: bool, sharp := false) -> void:
-	if not _cambia([png], destino, str(lado)):
+func _textura(png: String, destino: String, lado: int, alfa: bool, perfil := Image.COMPRESS_PROFILE_MAX_COMPRESSION) -> void:
+	if not _cambia([png], destino, str(lado) + ("" if perfil == Image.COMPRESS_PROFILE_MAX_COMPRESSION else str(perfil))):
 		return
 	var im := Image.load_from_file(png)
 	if im.get_width() != lado:
@@ -90,7 +93,7 @@ func _textura(png: String, destino: String, lado: int, alfa: bool, sharp := fals
 	if not alfa:
 		im.convert(Image.FORMAT_RGB8)
 	im.generate_mipmaps()
-	im.compress_from_channels(Image.COMPRESS_ASTC, Image.USED_CHANNELS_RGBA if alfa else Image.USED_CHANNELS_RGB, Image.COMPRESS_PROFILE_MAX_QUALITY if sharp else Image.COMPRESS_PROFILE_MAX_COMPRESSION)
+	im.compress_from_channels(Image.COMPRESS_ASTC, Image.USED_CHANNELS_RGBA if alfa else Image.USED_CHANNELS_RGB, perfil)
 	_guarda(im, destino)
 
 
@@ -173,8 +176,8 @@ func _modelo(g: String, n: String) -> void:
 		base = n.trim_suffix("_b")
 	var lados: Array = GRUPOS[g]
 	var u: int = 2 if n == "comun" else 1
-	if base == n:
-		_textura(o + "_c.png", d + "_c.res", lados[0] * u, false)
+	if base == n and g != "pelo":
+		_textura(o + "_c.png", d + "_c.res", lados[0] * u, false, Image.COMPRESS_PROFILE_COMPRESSED if g == "piel" else Image.COMPRESS_PROFILE_MAX_COMPRESSION)   # las caras, más nítidas
 		_textura(o + "_n.png", d + "_n.res", lados[1] * u, true)
 	var meta := {}
 	var fj := o + ".json"
@@ -187,8 +190,9 @@ func _modelo(g: String, n: String) -> void:
 	_lee(o + ".glb")
 	var m := Mod.new()
 	m.meta = meta
-	m.color = "res://arte/%s/%s_c.res" % [g, base]
-	m.pack = "res://arte/%s/%s_n.res" % [g, base]
+	var tex: String = meta.get("tex", "%s/%s" % [g, base])
+	m.color = "res://arte/%s_c.res" % tex
+	m.pack = "res://arte/%s_n.res" % tex
 	m.rig = meta.get("rig", "human" if g in ["piel", "pelo", "heroe", "pnj"] else "")
 	m.marcha = meta.get("marcha", 1.0)
 	var reposos := []

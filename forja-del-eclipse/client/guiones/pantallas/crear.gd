@@ -170,6 +170,8 @@ func _aspecto() -> void:
 	_vit.luz = col
 	_vit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_vit.giro = .32
+	_vit.con_lupa()
+	ra.mira.connect(func(c: bool) -> void: _vit.cara = c)
 	f.add_child(_vit)
 	_viste()
 	# derecha: clase y nombre

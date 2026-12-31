@@ -691,11 +691,17 @@ func _aspecto() -> void:
 	_vit = Vitrina.new()
 	_vit.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_vit.luz = Datos.CLASE_C.get(h.cls, Ui.ORO)
+	_vit.con_lupa()
 	ce.add_child(_vit)
 	_sep = {"yelmo": true}
-	ce.add_child(Ui.casilla("Ver con el yelmo puesto", true, func(v: bool) -> void:
+	var ye := Ui.casilla("Ver con el yelmo puesto", true, func(v: bool) -> void:
 		_sep.yelmo = v
-		_ve_aspecto()))
+		_ve_aspecto())
+	ce.add_child(ye)
+	ra.mira.connect(func(c: bool) -> void:   # para elegir rostro o peinado hay que verlos
+		_vit.cara = c
+		if c and _sep.yelmo:
+			ye.button_pressed = false)
 	(ce.get_child(-1) as Control).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	f.add_child(ce)
 	_der = Ui.col(6)

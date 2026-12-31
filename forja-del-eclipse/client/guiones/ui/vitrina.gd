@@ -9,10 +9,13 @@ var giro := .35
 var alto := 2.15               ## metros visibles en vertical
 var centro := .50              ## altura del centro, en partes de la estatura
 var gira := true               ## se puede girar con el dedo
+var cara := false              ## primer plano del rostro
 var luz := Color("#ffb45a")    ## halo de fondo
 var _g := .35
 var _ancho := 0.0              ## envergadura de una criatura ancha: se aleja la cámara para que quepa
 var _ve := 0.0
+var _ce := .50
+var _pc := 0.0
 var _arr := false
 var _piso: MeshInstance3D
 
@@ -33,7 +36,7 @@ func _init(gira_ := true) -> void:
 	cam.environment = e
 	cam.fov = 24
 	vp.add_child(cam)
-	for q in [[Vector3(-.55, .75, .62), Color(1, .90, .74), 1.55], [Vector3(.9, .25, -.55), Color(.55, .72, 1.0), 1.1]]:
+	for q in [[Vector3(-.55, .75, .62), Color(1, .90, .74), 1.55], [Vector3(.9, .25, -.55), Color(.55, .72, 1.0), 1.1], [Vector3(.62, .18, .80), Color(1, .88, .80), .42]]:
 		var s := DirectionalLight3D.new()
 		s.look_at_from_position(q[0], Vector3.ZERO)
 		s.light_color = q[1]
@@ -62,6 +65,14 @@ func _mide() -> void:
 	var t := Vector2i((size * clampf(k, .5, 2.0)).ceil())
 	if t.x > 1 and t.y > 1 and vp.size != t:
 		vp.size = t
+
+
+## Botón redondo en la esquina para alternar cuerpo entero y primer plano.
+func con_lupa() -> void:
+	var b := Ui.bi("g:lupa", func() -> void: cara = not cara, 50)
+	b.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
+	add_child(b)
+	b.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
 
 
 func _figura() -> Figura:
@@ -134,12 +145,22 @@ func _process(d: float) -> void:
 	_g = lerp_angle(_g, giro, minf(1.0, d * 12))
 	if fig:
 		fig.rotation.y = _g
-		var ob := Vector3(0, fig.altura * centro + fig.vuelo, 0)
 		var ve := maxf(alto, _ancho * .90 / maxf(.2, size.x / maxf(1.0, size.y)))
-		if not is_equal_approx(ve, _ve):
-			_ve = ve
+		var ce := centro
+		if cara:
+			ve = fig.altura * .33
+			ce = .895
+		if absf(ve - _ve) > .002 or absf(ce - _ce) > .001:
+			var k := 1.0 if _ve == 0.0 else minf(1.0, d * 7)
+			_ve = lerpf(_ve, ve, k)
+			_ce = lerpf(_ce, ce, k)
 			queue_redraw()
-		var di := ve / 2 / tan(deg_to_rad(cam.fov / 2))
+		var ob := Vector3(0, fig.altura * _ce + fig.vuelo, 0)
+		_pc = move_toward(_pc, 1.0 if cara else 0.0, d * 5) if _ve != ve or _pc > 0.0 or cara else 0.0
+		if _pc > 0.0:   # sigue a la cabeza, esté agachado o erguido
+			ob = ob.lerp(fig.transform * fig.cabeza(), smoothstep(0.0, 1.0, _pc))
+			fig.desarma(_pc > .5)
+		var di := _ve / 2 / tan(deg_to_rad(cam.fov / 2))
 		cam.look_at_from_position(ob + Vector3(0, .10, 1).normalized() * di, ob)
 		cam.near = maxf(.05, di - 6)
 		cam.far = di + 12
@@ -160,8 +181,8 @@ func _draw() -> void:
 		var r := minf(size.x, size.y) * .72
 		Ui.dibuja(self, "brillo", Rect2(c - Vector2(r, r), Vector2(r, r) * 2), Color(luz.r, luz.g, luz.b, luz.a * .22))
 	# sombra en el suelo
-	var v := maxf(alto, _ve)
-	var y := size.y * (.5 + (centro * (fig.altura if fig else 1.8)) / v)
+	var v := _ve if _ve > 0.0 else alto
+	var y := size.y * (.5 + (_ce * (fig.altura if fig else 1.8)) / v)
 	var w := size.y / v * maxf(.75, _ancho * .42)
 	if y < size.y + 20:
 		draw_set_transform(Vector2(size.x / 2, y), 0, Vector2(1, .20))

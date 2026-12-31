@@ -12,28 +12,52 @@ from piezas import Anat
 USA = ('piezas', 'personas', 'fabrica_base')
 
 
+def _texto(*n):
+    return ''.join(open(f'{os.path.dirname(os.path.abspath(__file__))}/{x}.py').read() for x in n)
+
+
 def fuente(fn, args):
     g = ''
     if fn == 'equipo':
         g = inspect.getsource(CLASES[args[0]]) + repr([CUERPOS[x] for x in PAR[args[0]]])
     elif fn == 'piel_de':
-        g = repr(CUERPOS[args[0]]) + repr(personas.ROSTROS)
+        g = repr(CUERPOS[args[0]]) + repr(personas.ROSTROS) + _texto('cabezas')
+    elif fn in ('pelo_de', 'hebras'):
+        g = _texto('cabezas', 'peinados')
     return inspect.getsource(globals()[fn]) + g
 
 
 def piel_de(d, nombre, f, rapido=False):
-    m, a = personas.piel_cuerpo(nombre, f, 512, 5200)
+    import cabezas
     from visor import dibuja
+    m, a = cabezas.piel_cuerpo(nombre, f)
+    visto, m.color = m.color, cabezas.tenida(m)
     v = np.concatenate([dibuja(m, 200, 20, 8, alto=300), dibuja(m, 200, 24, 4, alto=300, zoom=5, centro=a.cc)], 1)
+    m.color = visto
     archiva(m, d + '.npz')
     return guarda(m, d, {'marcha': a.c.marcha, 'cabeza': [*a.cc.round(4).tolist(), *a.cr.round(4).tolist()], 'alto': round(float(a.V[:, 1].max()), 3)}, v)
 
 
+def hebras(d, rapido=False):
+    """Atlas de mechones que comparten todos los peinados y barbas."""
+    import peinados
+    from PIL import Image
+    c, k = peinados.textura()
+    Image.fromarray(c).save(d + '_c.png')
+    Image.fromarray(k).save(d + '_n.png')
+    return 'mechones'
+
+
 def pelo_de(d, sexo, h, rapido=False):
-    m, a = personas.peinado(sexo, h) if h < 20 else personas.barba_(h - 20)
+    import peinados
     from visor import dibuja
-    archiva(m, d + '.npz')
-    return guarda(m, d, {'cabeza': [*a.cc.round(4).tolist(), *a.cr.round(4).tolist()]}, dibuja(m, 200, 30, 8, alto=200))
+    m, a = peinados.genera(sexo, h)
+    m.mallas[0]['VC'] = np.repeat(m.mallas[0]['C'][:, :1], 3, 1)
+    m.color, m.pack = np.full((8, 8, 3), 128, np.uint8), np.full((8, 8, 4), 128, np.uint8)
+    r = guarda(m, d, {'cabeza': [*a.cc.round(4).tolist(), *a.cr.round(4).tolist()], 'tex': 'pelo/hebras'}, dibuja(m, 200, 30, 8, alto=200))
+    for x in ('_c.png', '_n.png'):
+        os.remove(d + x)
+    return r
 
 
 def tapadas(m, a):
@@ -135,6 +159,7 @@ def equipo(d, cls, t, rapido=False):
 
 
 CATALOGO = {f'piel/{n}_{f}': (__name__, 'piel_de', (n, f)) for n in CUERPOS for f in range(3)}
-CATALOGO.update({f'pelo/{"mh"[s]}{h}': (__name__, 'pelo_de', (s, h)) for s in (0, 1) for h in range(9)})
+CATALOGO['pelo/hebras'] = (__name__, 'hebras', ())
+CATALOGO.update({f'pelo/{"mh"[s]}{h}': (__name__, 'pelo_de', (s, h)) for s in (0, 1) for h in range(1, 9)})     # el 0, al ras, va pintado en la piel
 CATALOGO.update({f'pelo/b{h}': (__name__, 'pelo_de', (1, 20 + h)) for h in range(3)})
 CATALOGO.update({f'heroe/{c}_{t}': (__name__, 'equipo', (c, t)) for c in CLASES for t in range(1, 6)})

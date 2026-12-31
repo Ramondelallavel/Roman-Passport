@@ -67,6 +67,7 @@ func _http(metodo: int, ruta: String, aut: String, cuerpo: Variant, plazo := 15.
 	var h := HTTPRequest.new()
 	h.timeout = plazo
 	h.accept_gzip = true
+	h.use_threads = true  # no depende de los fotogramas: va igual de rápido mientras el juego carga
 	add_child(h)
 	var cab := PackedStringArray(["Content-Type: application/json"])
 	if aut != "":

@@ -4,8 +4,8 @@ extends Node3D
 
 signal lista
 
-const TONOS := [Color(1.0, .90, .82), Color(.98, .82, .70), Color(.90, .70, .55), Color(.74, .53, .39), Color(.56, .38, .27), Color(.38, .25, .18), Color(.78, .84, .80), Color(.70, .66, .82)]
-const CABELLOS := [Color(.10, .08, .08), Color(.24, .15, .09), Color(.42, .25, .13), Color(.62, .38, .18), Color(.86, .66, .34), Color(.93, .88, .76), Color(.62, .17, .09), Color(.72, .72, .75), Color(.35, .08, .12), Color(.14, .26, .44), Color(.30, .14, .42), Color(.16, .38, .28)]
+const TONOS := [Color(1.0, .90, .82), Color(.98, .82, .70), Color(.90, .70, .55), Color(.73, .55, .43), Color(.53, .39, .30), Color(.34, .25, .20), Color(.78, .84, .80), Color(.70, .66, .82)]
+const CABELLOS := [Color(.10, .08, .08), Color(.24, .15, .09), Color(.42, .25, .13), Color(.56, .37, .21), Color(.80, .64, .42), Color(.84, .77, .64), Color(.52, .19, .11), Color(.66, .66, .70), Color(.35, .08, .12), Color(.14, .26, .44), Color(.30, .14, .42), Color(.16, .38, .28)]
 const PIEZAS := ["yelmo", "hombreras", "pecho", "guantes", "pantalones", "botas"]
 const ARRIBA := ["spine_01", "spine_02", "spine_03", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r", "neck_01", "head", "hombro_l", "hombro_r", "capa_1", "capa_2", "capa_3"]
 const EN_MANO := Transform3D(Basis(Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0)), Vector3.ZERO)
@@ -93,8 +93,11 @@ func viste(clase: String, look: Dictionary, eq: Dictionary, arma_: Array, sec: A
 		@warning_ignore("integer_division")
 		var barba: int = f / 3 if g == 0 else 0
 		var piel := "piel/%s_%d" % [suf[0], cara]
-		var pelo := "pelo/%s%d" % ["m" if g else "h", int(look.get("h", 0)) % 9]
-		var r := [piel, pelo]
+		var h := int(look.get("h", 0)) % 9
+		var pelo := "pelo/%s%d" % ["m" if g else "h", h] if h else ""     # el 0, al ras, va pintado en la piel
+		var r := [piel]
+		if h:
+			r.append(pelo)
 		if barba:
 			r.append("pelo/b%d" % ((barba - 1) % 3))
 		for n in niveles:
@@ -135,12 +138,13 @@ func _monta_jugador(piel: String, pelo: String, barba: int, suf: String, eq: Dic
 			_malla(mm.mallas[p], mm.enlace, Arte.material(base, tinte))
 	var tono: Color = TONOS[int(_look.get("s", 1)) % TONOS.size()]
 	var mp := Arte.material(m, Color(1, 1, 1, 0), 1.0).duplicate() as ShaderMaterial
+	var cab: Color = CABELLOS[int(_look.get("hc", 1)) % CABELLOS.size()]
 	mp.set_shader_parameter("piel", tono)
+	mp.set_shader_parameter("pelo", Arte.lineal(cab))
 	for k in m.mallas:
 		if not tapa.has(k):
 			_malla(m.mallas[k], m.enlace, mp)
-	var cab: Color = CABELLOS[int(_look.get("hc", 1)) % CABELLOS.size()]
-	var ph := Arte.modelo(pelo)
+	var ph := Arte.modelo(pelo) if pelo != "" else null
 	if ph and not tapa.has("pelo"):
 		_pelo(ph, cab)
 	if barba and not tapa.has("barba"):
@@ -159,8 +163,7 @@ func _monta_jugador(piel: String, pelo: String, barba: int, suf: String, eq: Dic
 
 
 func _pelo(m: Modelo, c: Color) -> void:
-	var mt := Arte.material(m, Color(1, 1, 1, 0), 1.0).duplicate() as ShaderMaterial
-	mt.set_shader_parameter("piel", c * 1.5)
+	var mt := Arte.cabello(m, c)
 	# los peinados se esculpen para la cabeza de referencia: se ajustan a la de este cuerpo
 	var b: Array = Arte.modelo("piel/%s" % _nombre_piel()).meta.cabeza
 	var a: Array = m.meta.cabeza
@@ -296,6 +299,20 @@ func _anclaje(hueso: String) -> BoneAttachment3D:
 		esq.add_child(a)
 		a.bone_name = hueso
 	return a
+
+
+## Altura y posición de la cabeza en el espacio de la figura (para los primeros planos).
+func cabeza() -> Vector3:
+	var i := esq.find_bone("head") if esq else -1
+	return esq.transform * (esq.get_bone_global_pose(i) * Vector3(0, .085, 0)) if i >= 0 else Vector3(0, altura * .9, 0)
+
+
+## Esconde lo que lleva en las manos y a la espalda.
+func desarma(si: bool) -> void:
+	if esq:
+		for n in esq.get_children():
+			if n is BoneAttachment3D and n.name != "ancla_head":
+				(n as Node3D).visible = not si
 
 
 func _agarre(lado: String) -> Transform3D:

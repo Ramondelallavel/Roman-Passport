@@ -47,7 +47,7 @@ def pose(rig, clip, f):
 
 
 @njit(cache=True, fastmath=True)
-def _pinta(P, N, TG, UV, T, C, K, img, zb, cam, ox, oy, W, H, t, pers):
+def _pinta(P, N, TG, UV, T, C, K, img, zb, cam, ox, oy, W, H, t, pers, VC):
     th, tw = C.shape[0], C.shape[1]
     kl = np.array([-.45, .72, .53])
     kl /= np.sqrt((kl ** 2).sum())
@@ -91,7 +91,7 @@ def _pinta(P, N, TG, UV, T, C, K, img, zb, cam, ox, oy, W, H, t, pers):
                 m = g * nx + b * ny + n * nz
                 m = m / np.sqrt((m ** 2).sum())
                 ru, me, em = s[5], max(0., (.5 - s[6]) * 2), max(0., (s[6] - .5) * 2)
-                lin = s[:3] ** 2.2
+                lin = (s[:3] ** 2.2) * (b0 * VC[i0] + b1 * VC[i1] + b2 * VC[i2])
                 dif = np.zeros(3)
                 esp = np.zeros(3)
                 f0 = .04 * (1 - me) + lin * me
@@ -151,7 +151,8 @@ def dibuja(ms, tam=420, giro=30, cabeceo=18, clip=None, f=0., zoom=1., centro=No
         t = getattr(m, 'tinte', None)
         if t is not None:
             col = (col * np.asarray(t)).clip(0, 255).astype(np.uint8)
-        _pinta(P, N, TG, q['UV'], q['T'], col, m.pack, img, zb, 0, 0, 0, W, H, 0, 0)
+        vc = q['VC'] if 'VC' in q else np.ones((len(V), 3))
+        _pinta(P, N, TG, q['UV'], q['T'], col, m.pack, img, zb, 0, 0, 0, W, H, 0, 0, np.asarray(vc, float))
     return (img * 255).astype(np.uint8)
 
 

@@ -4,6 +4,7 @@ extends VBoxContainer
 
 signal cambia(look: Dictionary)
 signal azar
+signal mira(cara: bool)          ## conviene ver de cerca el rostro o el cuerpo entero
 
 var look := {"g": 0, "s": 1, "h": 1, "hc": 1, "f": 0}
 
@@ -32,6 +33,7 @@ func pon(l: Dictionary) -> void:
 func _da(k: String, v: int) -> void:
 	look[k] = v
 	cambia.emit(look)
+	mira.emit(k != "g")
 
 
 func pinta() -> void:
@@ -58,6 +60,7 @@ func pinta() -> void:
 		look = al_azar(int(look.get("g", 0)))
 		pinta()
 		cambia.emit(look)
+		mira.emit(false)
 		azar.emit(), 18, "g:dados"))
 
 

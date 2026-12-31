@@ -2,6 +2,7 @@ extends Node
 ## Carga de recursos de arte con caché y peticiones en segundo plano.
 
 const FIGURA := preload("res://sombreadores/personaje.gdshader")
+const CABELLO := preload("res://sombreadores/cabello.gdshader")
 
 var _res := {}        ## ruta → Resource
 var _tex := {}        ## ruta → ImageTexture
@@ -102,6 +103,24 @@ func material(m: Modelo, tinte := Color(1, 1, 1, 0), mate := 0.0) -> ShaderMater
 		s.set_shader_parameter("pack", textura(m.pack))
 		s.set_shader_parameter("tinte", tinte)
 		s.set_shader_parameter("mate", mate)
+		_mat[k] = s
+	return _mat[k]
+
+
+static func lineal(c: Color) -> Vector3:
+	var l := c.srgb_to_linear()
+	return Vector3(l.r, l.g, l.b)
+
+
+## Mechones de peinados y barbas, del color pedido.
+func cabello(m: Modelo, c: Color) -> ShaderMaterial:
+	var k := "pelo|" + c.to_html()
+	if not _mat.has(k):
+		var s := ShaderMaterial.new()
+		s.shader = CABELLO
+		s.set_shader_parameter("color", textura(m.color))
+		s.set_shader_parameter("pack", textura(m.pack))
+		s.set_shader_parameter("pelo", lineal(c))
 		_mat[k] = s
 	return _mat[k]
 

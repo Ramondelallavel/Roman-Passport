@@ -94,6 +94,15 @@ func _sigue() -> void:
 				var ex := Expression.new()
 				var er := ex.parse(r, ["Sesion", "Datos", "Ui", "Red", "Grupo", "Config", "Charla"])
 				print("ROBOT x ", r, " = ", ex.get_error_text() if er != OK else str(ex.execute([Sesion, Datos, Ui, Red, Grupo, Config, Charla], self)).left(4000))
+			"cp":  # cp,<archivo> guarda lo copiado con un botón «Copiar»
+				FileAccess.open(r, FileAccess.WRITE).store_string(DisplayServer.clipboard_get())
+			"cf":  # cf,<n>,<archivo> escribe en el campo n lo que dice un archivo (espera a que exista)
+				var ar := r.get_slice(",", 1)
+				for _i in 60:
+					if FileAccess.file_exists(ar):
+						break
+					await get_tree().create_timer(.5).timeout
+				_campo(r.get_slice(",", 0).to_int(), FileAccess.get_file_as_string(ar).strip_edges())
 			"k":   # k,W+D,1.5 mantiene pulsadas las teclas ese tiempo
 				var te: Array = Array(r.get_slice(",", 0).split("+"))
 				for v in [true, false]:
