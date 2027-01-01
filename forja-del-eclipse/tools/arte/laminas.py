@@ -154,8 +154,21 @@ def iconos_app():
     guarda(np.ones_like(c), np.clip(al * 1.2, 0, 1), CL + "/arte/app/mono.png", 432)
 
 
+def arranque(im):
+    """Lo primero que se ve al abrir la aplicación, mientras carga: la portada con el mismo encuadre que le da portada.gd."""
+    w, h = round(1280 * 1.035), round(720 * 1.035)
+    a = im.resize((w, h), Image.LANCZOS)
+    x, y = (w - 1280) // 2, round((h - 720) * .42)
+    a = np.asarray(a.crop((x, y, x + 1280, y + 720)), np.float32) / 255
+    v = (np.arange(720, dtype=np.float32) + .5) / 720
+    o = np.where(v < .8, np.clip((v - .58) / .22, 0, 1) * .26, .26 + np.clip((v - .8) / .2, 0, 1) * .54)[:, None, None]
+    a = a * (1 - o) + np.array([.01, .005, .02], np.float32) * o
+    Image.fromarray((a.clip(0, 1) * 255 + .5).astype(np.uint8)).save(CL + "/arranque.png", optimize=True)   # el motor solo admite PNG aquí
+
+
 def pinturas(f):
     im = Image.open(f).convert("RGB")
+    arranque(im)
     im.resize((2048, 1152), Image.LANCZOS).save(UI + "portada.jpg", quality=95)
     # fondo de las pantallas: castillo y cielo, desenfocado y oscuro
     a = im.crop((0, 0, 2048, 1000)).resize((960, 540), Image.LANCZOS).filter(ImageFilter.GaussianBlur(9))

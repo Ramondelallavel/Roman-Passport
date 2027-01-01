@@ -118,6 +118,9 @@ Autocargas útiles para tocar cosas: `Ui.abre("inventario")`, `Ui.opera("vender"
 **Calidad**: tres niveles (baja, media, alta) más uno automático según el teléfono; 30, 45 o 60 imágenes por segundo; modo de
 ahorro de batería; escala de resolución.
 
+**Apertura**: mientras el motor carga se ve `client/arranque.png` (la portada con el mismo encuadre que le da `ui/portada.gd`; la
+crea `tools/arte/laminas.py`), así que no hay pantalla negra ni salto al aparecer el título.
+
 **Fluidez automática** (`nucleo/ritmo.gd`): durante la partida se cuentan las imágenes que salen de verdad. Si faltan, baja la
 nitidez del mundo 3D (nunca la de la interfaz); si eso no ayuda, lo que falta es procesador y limita las imágenes por segundo para
 que salgan regulares. Cuando sobra fuerza vuelve a subir, y lo aprendido se recuerda. Solo toca lo que esté en «Automática».

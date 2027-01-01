@@ -42,7 +42,7 @@ El servidor de pruebas es el mismo que se entrega: Nakama 3.43.1 con el módulo 
 | **Clasificaciones** | Nivel, poder, logros, Fosa, arenas, tiempos de mazmorra, Coliseo, gremios | Correcto |
 | **Rendimiento** | Coste de procesador por cuadro; carga del servidor | Ver [Rendimiento](#rendimiento) |
 | **Batería** | Límite de imágenes por segundo, modo ahorro, menús que no redibujan | **Sin medir**: hace falta un teléfono |
-| **Compatibilidad Android** | Android 7 o posterior, 32 y 64 bits; instalación en Android 13 emulado | @ANDR@ |
+| **Compatibilidad Android** | Android 7 o posterior, 32 y 64 bits; instalación en Android 13 emulado. Las pantallas, en tres formatos: tableta (4:3), normal (16:9) y muy alargada (21:9) | @ANDR@ |
 | **Seguridad** | Ver [Seguridad](#seguridad) | Sin fallos abiertos |
 
 ---
@@ -149,8 +149,15 @@ Medido con el piloto, que juega bien pero no es una persona:
 
 - **Ritmo**: unas 41 horas de juego del piloto hasta el nivel 100; estimamos entre 50 y 65 para una persona. El nivel 20 se alcanza
   antes de la primera hora y el 50 hacia la octava.
-- **Mazmorras a cuatro** (48 intentos por dificultad): se superan 48 en Normal, 45 en Difícil, 33 en Pesadilla, 28 en Infernal y
-  18 en Apocalipsis.
+- **Mazmorras**, las 24 a solas y a cuatro, con equipo del nivel de cada una:
+
+  | | Normal | Difícil | Pesadilla | Infernal | Apocalipsis |
+  |---|---|---|---|---|---|
+  | A solas | 24 de 24 | 22 | 13 | 6 | 1 |
+  | A cuatro | 24 de 24 | 24 | 24 | 23 | 18 |
+  | Duración media a cuatro | 3:18 | 4:13 | 5:13 | 7:38 | 8:54 |
+
+  Así debe ser: Normal está al alcance de cualquiera y las dos últimas piden grupo, buen equipo y saber qué hace cada jefe.
 - **Coliseo**: entre pilotos, cada clase gana entre el 35 % y el 65 % de sus duelos contra las otras nueve. Cada clase lleva una
   corrección propia que solo actúa entre jugadores (`tools/contenido/economia.py`, apartado `pvp`): es lo primero que convendrá
   retocar cuando haya duelos entre personas, y no exige publicar una aplicación nueva.
@@ -158,7 +165,8 @@ Medido con el piloto, que juega bien pero no es una persona:
   en Difícil, 92 en Pesadilla, 70 en Infernal y 43 en Apocalipsis. Los dos de Normal son jefes mundiales que no cayeron en los siete
   minutos que dura la prueba; en el juego hay media hora.
 - **Nadie se queda atascado por su clase**: las diez, en solitario, contra los ocho jefes que abren cada región. Con reflejos normales
-  ganan 393 de 400 combates; con reflejos lentos (seis décimas de segundo), 355.
+  ganan 393 de 400 combates; con reflejos lentos (seis décimas de segundo), 355. Contra los 24 jefes de mazmorra, 960 de 960 y 948 de
+  960.
 
 ---
 

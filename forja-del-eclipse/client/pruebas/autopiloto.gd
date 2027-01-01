@@ -388,7 +388,10 @@ func paso(d: float) -> void:
 		pa.mando.mv = Vector2.ZERO
 		pa.mando.ataca = false
 		if pa.caido:
-			caidas += 0 if _estaba else 1
+			if not _estaba:
+				caidas += 1
+				var sala: Variant = pa.salas.find_key(1) if pa.salas is Dictionary else "-"
+				print("ROBOT cae en %s, sala %s, a manos %s; lleva %s" % [pa.pos_heroe().round(), sala, pa.hud._suelo._por, pa.u_yo.estados.keys() if pa.u_yo else []])
 			_estaba = true
 			if pa.ac.reanima > 0 and _uso_t <= 0.0:
 				_uso_t = 1.0
@@ -403,6 +406,20 @@ func paso(d: float) -> void:
 		_decide()
 	pa.mando.mv = _mv
 	pa.mando.ataca = _ata
+
+
+## Con la marea alta solo se está a salvo en las plataformas: la más cercana, o INF si aquí no hay ninguna.
+func _seco(p: Vector2) -> Vector2:
+	var mejor := Vector2.INF
+	var menos := 16.0
+	for y in range(int(p.y) - 15, int(p.y) + 16):
+		for x in range(int(p.x) - 15, int(p.x) + 16):
+			if pa.plano.celda(x, y) == 8:
+				var d := p.distance_to(Vector2(x + .5, y + .5))
+				if d < menos and not pa.plano.bloq(x, y):
+					menos = d
+					mejor = Vector2(x + .5, y + .5)
+	return mejor
 
 
 func _decide() -> void:
@@ -432,7 +449,10 @@ func _decide() -> void:
 	# destino
 	var usa: Objeto = null
 	var pref := .3
-	if amigo and quieto < 90.0:
+	var seco := _seco(p) if pa._agua_o > 0.0 else Vector2.INF
+	if seco != Vector2.INF:
+		meta = seco
+	elif amigo and quieto < 90.0:
 		meta = amigo.srv
 		pref = 1.0
 		if amigo.srv.distance_to(p) < 2.3 and String(pa.mando.uso.get("txt", "")).begins_with("Reanimar") and _uso_t <= 0.0:

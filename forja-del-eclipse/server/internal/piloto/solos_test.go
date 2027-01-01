@@ -14,7 +14,7 @@ import (
 	"forja/internal/sim"
 )
 
-// TestSolos: cuántas veces gana cada clase, en solitario, a los jefes que hay que vencer para avanzar (SOLOS=intentos, DIF, JEFE,
+// TestSolos: cuántas veces gana cada clase, en solitario, a los jefes que hay que vencer para avanzar (SOLOS=intentos, DIF, JEFE=identificador o tipo,
 // REACCION, ATAQUE, DOT, VEL).
 func TestSolos(t *testing.T) {
 	n, _ := strconv.Atoi(os.Getenv("SOLOS"))
@@ -43,7 +43,7 @@ func TestSolos(t *testing.T) {
 	}
 	t.Log(cab)
 	for _, b := range ct.BossL {
-		if s := os.Getenv("JEFE"); s == "" && b.Kind != "region" || s != "" && !strings.Contains(b.ID, s) {
+		if s := os.Getenv("JEFE"); s == "" && b.Kind != "region" || s != "" && s != b.Kind && !strings.Contains(b.ID, s) {
 			continue
 		}
 		if v, err := strconv.ParseFloat(os.Getenv("ATAQUE"), 64); err == nil { // para probar otro valor sin tocar los datos

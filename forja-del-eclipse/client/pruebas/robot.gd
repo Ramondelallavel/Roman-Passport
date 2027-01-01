@@ -30,6 +30,16 @@ func _ready() -> void:
 	_sigue()
 
 
+## Memoria que el sistema cuenta al proceso (solo en Linux), en MB.
+static func _rss() -> float:
+	var f := FileAccess.open("/proc/self/status", FileAccess.READ)
+	while f and not f.eof_reached():
+		var l := f.get_line()
+		if l.begins_with("VmRSS"):
+			return l.replace("VmRSS:", "").strip_edges().to_int() / 1024.0
+	return 0.0
+
+
 func _dibuja(v: bool) -> void:
 	if _dib and arg.get("dibuja", "") != "siempre":  # «siempre»: para medir la fluidez de verdad
 		RenderingServer.render_loop_enabled = v
@@ -145,6 +155,9 @@ func _sigue() -> void:
 					await Grupo.sal()
 				Ui.cierra_todo()
 				print("ROBOT libre")
+			"mem":  # mem,<nombre>: memoria y objetos vivos, para buscar fugas en sesiones largas
+				var mo := func(x: int) -> float: return Performance.get_monitor(x)
+				print("ROBOT memoria %s: %.1f MB · proceso %.0f MB · objetos %d · nodos %d · huérfanos %d · recursos %d · texturas %.1f MB · mallas %.1f MB" % [r, mo.call(Performance.MEMORY_STATIC) / 1048576, _rss(), mo.call(Performance.OBJECT_COUNT), mo.call(Performance.OBJECT_NODE_COUNT), mo.call(Performance.OBJECT_ORPHAN_NODE_COUNT), mo.call(Performance.OBJECT_RESOURCE_COUNT), mo.call(Performance.RENDER_TEXTURE_MEM_USED) / 1048576, mo.call(Performance.RENDER_BUFFER_MEM_USED) / 1048576])
 			"est":
 				print("ROBOT estado: pila=", Ui.pila.map(func(p: Pantalla) -> String: return p.nombre), " dlg=", Ui._dialogos.size(), " red=", Red.estado, " heroe=", Sesion.heroe().get("name", "-"), " nodos=", Performance.get_monitor(Performance.OBJECT_NODE_COUNT), " huérfanos=", Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 			"fin":
