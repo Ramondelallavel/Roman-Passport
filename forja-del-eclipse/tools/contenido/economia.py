@@ -407,7 +407,7 @@ PVP = {
               {"r": 1700, "name": "Diamante", "color": "#7ab8ff"}, {"r": 1900, "name": "Eclipse", "color": "#b04dff"}, {"r": 2100, "name": "Corona Negra", "color": "#ff9a1f"}],
     "honor": {"win": 60, "loss": 20}, "norm": {"lvl": 100, "dmg": 0.13, "heal": 0.3, "cc": 0.6},
     # Ajuste por clase solo en combates entre jugadores: [daño causado, daño recibido]
-    "clase": {"barbaro": [0.98, 1.02], "caballero": [0.96, 1.04], "asesino": [0.87, 1.16], "mago": [1.18, 0.86], "cazador": [1.20, 0.84], "paladin": [0.84, 1.18], "nigromante": [1.20, 0.83], "druida": [0.87, 1.16], "forjarrunas": [1.07, 0.94], "segador": [0.90, 1.10]},
+    "clase": {"barbaro": [0.98, 1.03], "caballero": [0.94, 1.06], "asesino": [0.84, 1.20], "mago": [1.43, 0.69], "cazador": [1.37, 0.73], "paladin": [0.73, 1.35], "nigromante": [1.39, 0.72], "druida": [0.74, 1.34], "forjarrunas": [1.21, 0.83], "segador": [0.76, 1.29]},
 }
 
 FOSA = {"start": 1, "per": {"hp": 1.055, "dmg": 1.040}, "boss_every": 5, "chest_every": 5, "time": 180, "keyfloor": 30, "lvl": 20,

@@ -434,6 +434,46 @@ func cura(a *content.Action) bool {
 	return false
 }
 
+// frenado indica si un rival no puede perseguir bien.
+func frenado(u *U) bool {
+	for _, k := range []string{"aturdido", "congelado", "enraizado", "derribado", "ralentizado", "miedo", "frio"} {
+		if _, ok := u.St[k]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+// despega elige lo que usaría una persona con un guerrero encima: un salto para alejarse o algo que lo frene.
+// Devuelve la ranura (o -1) y hacia dónde usarla.
+func (p *Piloto) despega(d, hacia float64, c cand) (int, float64) {
+	v := p.V
+	freno, frenoDir := -1, hacia
+	for i := 1; i <= 4; i++ {
+		a := p.S.Slots[i-1]
+		if a == nil || p.Res < a.Cost || (a.Charges > 1 && v.Ch[i] <= 0) || (a.Charges <= 1 && v.T < v.CD[i]) {
+			continue
+		}
+		for _, s := range a.Steps {
+			switch {
+			case s.K == content.KBlink || (s.K == content.KDash || s.K == content.KLeap) && s.DirBack:
+				dir := hacia
+				if s.K == content.KBlink {
+					dir = hacia + math.Pi
+				}
+				return i, dir
+			case d < math.Max(1.2, alcance(a)*0.9):
+				for _, e := range s.St {
+					if e.St != nil && e.St.Bad && (e.St.CC || e.St.ID == "ralentizado" || e.St.ID == "frio") {
+						freno = i
+					}
+				}
+			}
+		}
+	}
+	return freno, frenoDir
+}
+
 // Piensa decide el siguiente paquete de control (llamar cada 50 ms).
 func (p *Piloto) Piensa() sim.Input {
 	v := p.V
@@ -616,6 +656,16 @@ func (p *Piloto) Piensa() sim.Input {
 		return in
 	}
 	d := in.Dist - tg.R
+	if tg.Kind == int(sim.KPlayer) && p.Pref > 4 && d < 4.2 && !frenado(tg) {
+		if s, dir := p.despega(d, in.Dir, best); s >= 0 {
+			in.Slot, in.Dir = s, dir
+			p.next = v.T + 0.12
+			return in
+		}
+		if !best.stop && (v.M == nil || v.M.Barrido(me.P, in.Dir+math.Pi, 1.4, 0.4, false).Dist(me.P) > 0.9) {
+			return in // corre sin atacar hasta despegarse; si está acorralado, pelea
+		}
+	}
 	boss := tg.Boss || tg.Elite
 	for _, i := range []int{5, 1, 2, 3, 4} {
 		a := p.S.Slots[i-1]

@@ -339,6 +339,9 @@ func TestAjustePvP(t *testing.T) {
 	if it == 0 {
 		t.Skip()
 	}
+	if v, err := strconv.ParseFloat(os.Getenv("CURA"), 64); err == nil {
+		ct.Pvp.Norm.Heal = v
+	}
 	n := len(ct.ClassL)
 	k := map[string][2]float64{}
 	for _, c := range ct.ClassL {
@@ -348,6 +351,9 @@ func TestAjustePvP(t *testing.T) {
 		}
 	}
 	sem := 3
+	if v, _ := strconv.Atoi(os.Getenv("SEMILLAS")); v > 0 {
+		sem = v
+	}
 	for q := 0; q < it; q++ {
 		ct.Pvp.Clase = map[string][2]float64{}
 		for a, b := range k {
@@ -371,6 +377,9 @@ func TestAjustePvP(t *testing.T) {
 			j := js[i]
 			md := &sim.ModoDuelo{Asigna: map[string]int{}, Equipos: 2, Meta: 2}
 			p := monta(mapa.Duelo("bosque", 2, int64(3+j.s)), md, 0, int64(5+j.s*31), true, []string{ct.ClassL[j.a].ID, ct.ClassL[j.b].ID}, 100)
+			for _, l := range p.ls { // reflejos de una persona con un teléfono: las flechas rara vez se esquivan andando
+				l.P.V.Reac = 0.55
+			}
 			p.juega(900)
 			mu.Lock()
 			r := float64(md.Marc[0] + md.Marc[1])
