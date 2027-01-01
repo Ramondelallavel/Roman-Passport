@@ -28,6 +28,7 @@ var jefes := {}                         ## uid → {def, fase, nf, nom, eng}
 var salas := {}                         ## sala → 1 en combate, 2 limpia
 var u_yo: Unidad
 var canal := 0.0                        ## progreso de la interacción
+var _canal_t := 0                       ## cuándo llegó ese progreso
 var caido := false
 var caido_t := 0.0
 var acabada := false
@@ -784,6 +785,8 @@ func ranura(s: int) -> Dictionary:
 
 ## Botón contextual: aliado caído, o el objeto útil más cercano.
 func _busca_uso() -> void:
+	if canal > 0.0 and Time.get_ticks_msec() - _canal_t > 1500:
+		canal = 0.0   # el servidor lo cuenta cinco veces por segundo: si calla, ya no hay tarea
 	var antes: Dictionary = mando.uso
 	var nuevo := {}
 	if puede_mandar() and canal <= 0.0:
@@ -1494,6 +1497,7 @@ func _ev_no(a: Array, _v: bool) -> void:
 
 func _ev_ch(a: Array, _v: bool) -> void:
 	canal = float(a[0])
+	_canal_t = Time.get_ticks_msec()
 	if u_yo and canal > 0.0 and not u_yo.fig.ocupada() and not caido:
 		u_yo.fig.accion("g_ayuda" if mando.uso.get("ic", "") == "revive" else "recoge", .2, .5)
 

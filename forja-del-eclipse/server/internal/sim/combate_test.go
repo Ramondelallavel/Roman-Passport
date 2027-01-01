@@ -144,3 +144,71 @@ func TestHabilidades(t *testing.T) {
 		}
 	}
 }
+
+// TestTareaInterrumpida comprueba que toda tarea que se corta (abrir un cofre, reanimar) se comunica a quien la veía
+// avanzar, y que después se puede volver a empezar.
+func TestTareaInterrumpida(t *testing.T) {
+	canal := func(w *sim.World, u *sim.Unit, v float64) float64 { // último progreso comunicado a «u»
+		for _, e := range w.Out {
+			if e.K == "ch" && e.To == u {
+				v = e.A[0].(float64)
+			}
+		}
+		w.Out = w.Out[:0]
+		return v
+	}
+	for _, c := range []struct {
+		n     string
+		corta func(w *sim.World, u *sim.Unit, in *sim.Input)
+	}{
+		{"moverse", func(w *sim.World, u *sim.Unit, in *sim.Input) { in.MX = -1 }},
+		{"atacar", func(w *sim.World, u *sim.Unit, in *sim.Input) { in.Slot = sim.SlotBasic }},
+		{"esquivar", func(w *sim.World, u *sim.Unit, in *sim.Input) { in.Slot = sim.SlotDodge }},
+		{"habilidad", func(w *sim.World, u *sim.Unit, in *sim.Input) { in.Slot = 1 }},
+		{"golpe", func(w *sim.World, u *sim.Unit, in *sim.Input) { w.Golpea(u) }},
+		{"caer", func(w *sim.World, u *sim.Unit, in *sim.Input) { w.Derriba(u) }},
+		{"desconexión", func(w *sim.World, u *sim.Unit, in *sim.Input) { w.Leave(u) }},
+		{"objeto retirado", func(w *sim.World, u *sim.Unit, in *sim.Input) { w.SetProp(w.Props[0], 1, false) }},
+		{"acabar", nil},
+	} {
+		w, _ := mundo(3, 0)
+		u := heroe(w, "caballero", 30, 1)
+		u.P.Ready = true
+		w.AddProp(&sim.Prop{K: "cofre", Name: "Cofre", P: u.Pos.Add(sim.V{X: 1}), R: 0.8, Hold: 2.5, Key: "madera"})
+		seq, v, visto := uint16(0), 0.0, 0.0
+		paso := func(in sim.Input) {
+			seq++
+			in.Seq = seq
+			w.Push(u, in)
+			w.Step()
+			v = canal(w, u, v)
+			visto = math.Max(visto, v)
+		}
+		paso(sim.Input{Slot: sim.SlotUse})
+		for i := 0; i < 20; i++ {
+			paso(sim.Input{Slot: -1})
+		}
+		if visto < 0.2 {
+			t.Fatalf("%s: la tarea no avanza (%v)", c.n, visto)
+		}
+		// repetir la pulsación no la reinicia
+		antes := v
+		paso(sim.Input{Slot: sim.SlotUse})
+		for i := 0; i < 4; i++ {
+			paso(sim.Input{Slot: -1})
+		}
+		if v < antes {
+			t.Errorf("%s: pulsar otra vez la reinicia (%v → %v)", c.n, antes, v)
+		}
+		for i := 0; i < 60; i++ {
+			in := sim.Input{Slot: -1}
+			if c.corta != nil && (i == 0 || c.n == "moverse") {
+				c.corta(w, u, &in)
+			}
+			paso(in)
+		}
+		if v != 0 {
+			t.Errorf("%s: el teléfono se queda creyendo que la tarea sigue al %.0f %%", c.n, v*100)
+		}
+	}
+}

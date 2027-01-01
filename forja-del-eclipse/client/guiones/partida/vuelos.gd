@@ -55,7 +55,7 @@ func aviso(a: Array, viejo := false) -> void:
 	var dur := maxf(.1, float(a[12]) - (Red.latencia if mal else 0.0))
 	var q := _v3(Vector2(a[2], a[3]))
 	var sh := int(a[1])
-	avisos[id] = {"n": p.efx.aviso(sh, q, a[4], a[5], a[6], a[7], a[8], a[9], int(a[10]), int(a[11]) == 1, dur, int(a[13]), mal), "fin": p.efx.reloj + dur}
+	avisos[id] = {"n": p.efx.aviso(sh, q, a[4], a[5], a[6], a[7], a[8], a[9], int(a[10]), int(a[11]) == 1, dur, int(a[13]), mal), "fin": p.efx.reloj + dur, "a": a}
 	if viejo:
 		return
 	if sh == 0:
@@ -213,7 +213,7 @@ func zona(a: Array) -> void:
 	var c: Color = Efectos.CA[el] if mal else Color(Efectos.C1[el], .42)
 	if tipo == 1 and not mal:
 		c = Color(.45, 1, .55, .45)
-	var z := {"p": o, "v": Vector2.from_angle(a[3]) * float(a[12]), "sig": int(a[11]), "nodos": [], "t": p.efx.reloj, "fin": p.efx.reloj + dur, "r": r, "raiz": Node3D.new(), "sh": sh}
+	var z := {"p": o, "v": Vector2.from_angle(a[3]) * float(a[12]), "sig": int(a[11]), "nodos": [], "t": p.efx.reloj, "fin": p.efx.reloj + dur, "r": r, "raiz": Node3D.new(), "sh": sh, "a": a}
 	p.capa.add_child(z.raiz)
 	z.raiz.position = _v3(o)
 	var modo := Efectos.ZONA if mal or tipo & 2 else Efectos.REFUGIO

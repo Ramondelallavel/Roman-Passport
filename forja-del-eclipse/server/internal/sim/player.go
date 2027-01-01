@@ -153,9 +153,24 @@ func (p *Player) reset(slot int, w *World) {
 	p.cdDirty = true
 }
 
-func (p *Player) interrupt(w *World) {
-	if p.ch != nil && p.ch.prop != nil && p.ch.prop.Hold > 0.6 {
-		p.ch = nil
+// interrupt corta la tarea larga que un golpe estropea (reanimar a un aliado, no).
+func (w *World) interrupt(u *Unit) {
+	if c := u.P.ch; c != nil && c.prop != nil && c.prop.Hold > 0.6 {
+		w.sueltaCanal(u)
+	}
+}
+
+// sueltaCanal corta la tarea que un héroe tenga entre manos y se lo dice a quien la veía avanzar: sin ese aviso su
+// teléfono creería que sigue ocupado y no volvería a ofrecerle el botón de usar.
+func (w *World) sueltaCanal(u *Unit) {
+	c := u.P.ch
+	if c == nil {
+		return
+	}
+	u.P.ch = nil
+	w.evTo(u, "ch", 0.0)
+	if c.ally != nil {
+		w.evTo(c.ally, "ch", 0.0)
 	}
 }
 
@@ -290,7 +305,7 @@ func (w *World) Leave(u *Unit) {
 	}
 	u.P.Gone, u.P.GoneAt = true, w.T
 	u.P.In = nil
-	u.P.ch = nil
+	w.sueltaCanal(u)
 	u.Untarget = true
 	u.Moving = false
 	w.evAll("gn", u.ID, true)
@@ -523,7 +538,7 @@ func (w *World) stepInput(u *Unit, in *Input) {
 				u.Dir = mv.Ang()
 			}
 			if p.ch != nil && u.Pos.Dist(p.ch.start) > 0.6 {
-				p.ch = nil
+				w.sueltaCanal(u)
 			}
 		}
 	}
@@ -646,7 +661,7 @@ func (w *World) act(u *Unit, slot int, dir, dist float64) string {
 	w.start(e)
 	p.LockClk = p.Clk + (u.LockUntil - w.T)
 	p.Last = e
-	p.ch = nil
+	w.sueltaCanal(u)
 	w.fireEv(u, "habilidad", "", t)
 	w.fireEv(u, "habilidad_n", "", t)
 	if slot == SlotUlt {
@@ -763,7 +778,7 @@ func (w *World) basic(u *Unit, dir, dist float64) {
 	}
 	p.LockClk = p.Clk + (u.LockUntil - w.T)
 	p.ComboAt = u.LockUntil
-	p.ch = nil
+	w.sueltaCanal(u)
 	w.fireEv(u, "basico", "", t)
 	if last {
 		w.fireEv(u, "remate", "", t)
@@ -794,7 +809,7 @@ func (w *World) dodge(u *Unit, dir float64) string {
 	p.Combo = 0
 	p.buf.slot = -1
 	p.LockClk = p.Clk
-	p.ch = nil
+	w.sueltaCanal(u)
 	p.cdDirty = true
 	b := w.M.Barrido(u.Pos, dir, DodgeDist*(1+u.Cur[content.DashAdd]/100), PlayerR, false)
 	u.Dir = dir
@@ -915,6 +930,10 @@ func (w *World) use(u *Unit) string {
 		}
 	}
 	if best != nil {
+		if p.ch != nil && p.ch.ally == best { // repetir la pulsación no hace empezar de nuevo
+			return ""
+		}
+		w.sueltaCanal(u)
 		p.ch = &channel{ally: best, need: w.C.Prog.ReviveTime / (1 + u.Cur[content.Revive]/100), start: u.Pos}
 		return ""
 	}
@@ -933,26 +952,27 @@ func (w *World) use(u *Unit) string {
 		}
 		return ""
 	}
+	if p.ch != nil && p.ch.prop == pr {
+		return ""
+	}
+	w.sueltaCanal(u)
 	p.ch = &channel{prop: pr, need: pr.Hold, start: u.Pos}
 	return ""
 }
 
 func (w *World) channelTick(u *Unit) {
-	p, c := u.P, u.P.ch
+	c := u.P.ch
 	if w.T < u.LockUntil || u.Stunned() || !u.Alive() {
-		p.ch = nil
-		w.evTo(u, "ch", 0.0)
+		w.sueltaCanal(u)
 		return
 	}
 	if c.ally != nil {
 		if !c.ally.Down || c.ally.Pos.Dist(u.Pos) > 3 {
-			p.ch = nil
-			w.evTo(u, "ch", 0.0)
+			w.sueltaCanal(u)
 			return
 		}
 	} else if !c.prop.On || c.prop.P.Dist(u.Pos) > c.prop.R+1.8 {
-		p.ch = nil
-		w.evTo(u, "ch", 0.0)
+		w.sueltaCanal(u)
 		return
 	}
 	c.prog += DT
@@ -963,8 +983,7 @@ func (w *World) channelTick(u *Unit) {
 		}
 	}
 	if c.prog >= c.need {
-		p.ch = nil
-		w.evTo(u, "ch", 0.0)
+		w.sueltaCanal(u)
 		if c.ally != nil {
 			w.reviveUnit(c.ally, u, 0.45)
 		} else if w.Mode != nil {
@@ -979,7 +998,7 @@ func (w *World) downPlayer(u, by *Unit) {
 	u.HP = 0
 	w.cancelAct(u, true)
 	u.Forced = nil
-	p.ch = nil
+	w.sueltaCanal(u)
 	p.buf.slot = -1
 	p.N.Deaths++
 	for i := 0; i < len(u.Effs); i++ {

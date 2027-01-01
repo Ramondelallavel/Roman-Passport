@@ -98,7 +98,7 @@ func (q maquina) pide(o string, ahora time.Time) error {
 
 // mira reúne lo que enseña el panel.
 func (q maquina) mira(ahora time.Time) map[string]any {
-	v := map[string]any{"lista": q.lista(), "ocupada": q.ocupada(ahora), "trabajo": q.trabajo()}
+	v := map[string]any{"version": Version, "lista": q.lista(), "ocupada": q.ocupada(ahora), "trabajo": q.trabajo()}
 	if b, err := os.ReadFile(filepath.Join(q.Hecho, "registro.txt")); err == nil {
 		if len(b) > 6000 {
 			b = b[len(b)-6000:]

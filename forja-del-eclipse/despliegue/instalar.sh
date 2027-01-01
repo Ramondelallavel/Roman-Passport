@@ -2,8 +2,9 @@
 # Instala el servidor de Forja del Eclipse en una máquina nueva con Ubuntu o Debian. Se puede repetir sin peligro:
 # conserva las contraseñas, el progreso y las copias que ya existan.
 #   curl -fsSL <dirección de este archivo> | sudo bash
-# Opciones (variables o archivo /root/forja.conf): NOMBRE, CLAVE_PANEL, DOMINIO, CONTACTO, FUENTE
+# Opciones (variables o archivo /root/forja.conf): NOMBRE, CLAVE_PANEL, DOMINIO, CONTACTO, SMTP_*, IP_PUBLICA, FUENTE
 set -euo pipefail
+umask 022
 di() { printf '\033[1;33m▸ %s\033[0m\n' "$*"; }
 mal() { printf '\033[1;31m✘ %s\033[0m\n' "$*" >&2; exit 1; }
 [ "$(id -u)" = 0 ] || mal "Ejecútalo como administrador (sudo)"
@@ -17,7 +18,7 @@ command -v apt-get >/dev/null || mal "Hace falta Ubuntu o Debian"
 apt-get update -qq; apt-get install -y -qq curl ca-certificates tar openssl >/dev/null
 if ! docker compose version >/dev/null 2>&1; then
 	di "Instalando Docker"
-	apt-get install -y -qq docker.io docker-compose-v2 >/dev/null 2>&1 || { curl -fsSL https://get.docker.com -o /tmp/docker.sh; sh /tmp/docker.sh >/dev/null; }
+	apt-get install -y -qq docker.io docker-compose-v2 docker-buildx >/dev/null 2>&1 || { curl -fsSL https://get.docker.com -o /tmp/docker.sh; sh /tmp/docker.sh >/dev/null; }
 	systemctl enable --now docker >/dev/null 2>&1 || true
 fi
 docker compose version >/dev/null 2>&1 || mal "No se ha podido instalar Docker"
@@ -42,16 +43,15 @@ if [ ! -f .env ]; then
 	di "Generando contraseñas"
 	q() { printf "%s='%s'\n" "$1" "${2//\'/}"; }
 	a() { openssl rand -hex "${1:-24}"; }
-	umask 077
 	CLAVE_PANEL=${CLAVE_PANEL:-}; case $CLAVE_PANEL in ''|*cambia*) CLAVE_PANEL=$(openssl rand -base64 15 | tr '+/' 'xz');; esac
-	{
+	(umask 077; {
 		q FORJA_NOMBRE "${NOMBRE:-Ardehm}"; q FORJA_CONTACTO "${CONTACTO:-}"; q FORJA_URL "https://${DOMINIO:-$IP}"; q FORJA_APK /descargas/forja-del-eclipse.apk
-		q DOMINIO "${DOMINIO:-}"; q IP_PUBLICA "$IP"; q FORJA_ADMIN_CLAVE "$CLAVE_PANEL"
+		q DOMINIO "${DOMINIO:-}"; q IP_PUBLICA "$IP"; q CERTIFICADO "${CERTIFICADO:-publico}"; q FORJA_ADMIN_CLAVE "$CLAVE_PANEL"
 		q FORJA_SMTP_HOST "${SMTP_HOST:-}"; q FORJA_SMTP_PUERTO "${SMTP_PUERTO:-587}"; q FORJA_SMTP_USUARIO "${SMTP_USUARIO:-}"; q FORJA_SMTP_CLAVE "${SMTP_CLAVE:-}"; q FORJA_SMTP_DE "${SMTP_DE:-}"
 		q CLAVE_BD "$(a)"; q CLAVE_SESION "$(a 32)"; q CLAVE_RENOVACION "$(a 32)"; q CLAVE_HTTP "$(a)"; q CLAVE_CONSOLA "$(a 16)"; q CLAVE_FIRMA "$(a 32)"
 		q BD_MEMORIA "$(free -m | awk '/Mem/ {m=int($2/5); if (m<96) m=96; if (m>2048) m=2048; print m "MB"}')"
 		q FUENTE "$FUENTE"
-	} > .env
+	} > .env)
 fi
 if command -v ufw >/dev/null && grep -q active <<< "$(ufw status)"; then ufw allow 80/tcp >/dev/null; ufw allow 443 >/dev/null; fi
 

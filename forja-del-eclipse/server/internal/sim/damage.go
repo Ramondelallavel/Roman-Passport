@@ -286,7 +286,7 @@ func (w *World) hurt(u, t *Unit, h Hit) (float64, bool) {
 		t.P.N.Taken += real
 		w.gain(t, t.P.S.Class.Res.Hurt)
 		if !h.Dot && !(h.E != nil && h.E.A == trampaAct) { // el veneno y las trampas duelen, pero no cortan la tarea
-			t.P.interrupt(w)
+			w.interrupt(t)
 		}
 	}
 	if t.AI != nil {
@@ -628,7 +628,7 @@ func (w *World) setEff(u, t *Unit, st *content.Status, dur float64, n int) {
 			t.Forced = nil
 		}
 		if t.P != nil {
-			t.P.interrupt(w)
+			w.interrupt(t)
 		}
 	}
 	sid := 0

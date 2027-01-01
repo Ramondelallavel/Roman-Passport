@@ -20,7 +20,7 @@ th,td{border-bottom:1px solid #3a2d1c;padding:.35rem .5rem;text-align:left;verti
 pre{background:#0e0b12;border:1px solid #4a3820;border-radius:8px;padding:.7rem .9rem;max-height:20rem;overflow:auto;white-space:pre-wrap;word-break:break-word;font:.85rem/1.5 ui-monospace,Consolas,monospace}
 pre:empty{display:none}
 </style></head><body><main>
-<h1>Panel de administración</h1><p class="sub">Servidor «{{nombre}}» · versión {{version}}</p>
+<h1>Panel de administración</h1><p class="sub">Servidor «{{nombre}}» · versión <span id="ver">{{version}}</span></p>
 <form id="entra" class="caja"><label for="cl">Contraseña del panel</label><input id="cl" type="password" autocomplete="current-password" required><p><button>Entrar</button></p></form>
 <div id="todo" hidden>
 <nav id="nav"></nav>
@@ -64,13 +64,13 @@ function manda(o){return pide({que:'maquina',v:o}).then(pintaMq)}
 function pintaMq(q){var w=q.trabajo,n=w?MQ[w.que.split(':')[0]]||w.que:'';
  $('mqno').hidden=q.lista;$('mqsi').hidden=!q.lista;
  if(mqOcupada&&!q.ocupada&&w)di(n+(w.ok?': terminado':': ha fallado'),!w.ok);
- mqOcupada=q.ocupada;
+ mqOcupada=q.ocupada;if(q.version)$('ver').textContent=q.version;
  $('mqest').textContent=q.ocupada?(w&&!w.fin?n+'…':'Orden enviada…'):w?n+': '+(w.ok?'terminado':'ha fallado')+' · '+new Date(w.fin*1000).toLocaleString('es'):'';
  var l=$('mqlog'),bajo=l.scrollTop+l.clientHeight>l.scrollHeight-30;if(l.textContent!==(q.registro||'')){l.textContent=q.registro||'';if(bajo)l.scrollTop=l.scrollHeight}
  document.querySelectorAll('#s-maquina button').forEach(function(b){b.disabled=q.ocupada});
  var k=q.copias.map(function(c){return c.archivo}).join();if($('r-copias').getAttribute('data-k')!==k+q.lista){$('r-copias').setAttribute('data-k',k+q.lista);
-  pinta('r-copias',q.copias.map(function(c){return{Copia:c.archivo.replace('.dump',''),Fecha:new Date(c.at*1000).toLocaleString('es'),'Tamaño':(c.bytes/1048576).toFixed(2)+' MB',f:c.archivo}}).map(function(c){Object.defineProperty(c,'f',{enumerable:false,value:c.f});return c}),function(c){var d=document.createElement('div'),a=document.createElement('a');a.className='boton mini';a.href='/copias/'+c.f;a.textContent='Descargar';a.setAttribute('download','');d.appendChild(a);
-   if(q.lista){var b=document.createElement('button');b.className='mini';b.textContent='Restaurar';b.style.marginLeft='.4rem';b.onclick=function(){if(prompt('TODO el progreso volverá a como estaba en esta copia ('+c.Fecha+'). Antes se guarda una copia de lo actual. Escribe SI para continuar')!=='SI')return;manda('restaurar:'+c.f).catch(function(e){di(e.message,1)})};d.appendChild(b)}return d})}}
+  pinta('r-copias',q.copias.map(function(c){return{Copia:c.archivo.replace('.dump',''),Guardada:new Date(c.at*1000).toLocaleString('es',{dateStyle:'short',timeStyle:'short'})+' · '+(c.bytes/1048576).toFixed(1)+' MB',f:c.archivo}}).map(function(c){Object.defineProperty(c,'f',{enumerable:false,value:c.f});return c}),function(c){var d=document.createElement('div'),a=document.createElement('a');a.className='boton mini';a.href='/copias/'+c.f;a.textContent='Descargar';a.setAttribute('download','');d.appendChild(a);
+   if(q.lista){var b=document.createElement('button');b.className='mini';b.textContent='Restaurar';b.style.marginLeft='.4rem';b.onclick=function(){if(prompt('TODO el progreso volverá a como estaba en esta copia ('+c.Guardada+'). Antes se guarda una copia de lo actual. Escribe SI para continuar')!=='SI')return;manda('restaurar:'+c.f).catch(function(e){di(e.message,1)})};d.appendChild(b)}return d})}}
 function vigila(){clearTimeout(mqT);if(!$('s-maquina').classList.contains('on'))return;pide({que:'maquina'}).then(pintaMq).catch(function(e){$('mqest').textContent=mqOcupada?'El servidor se está reiniciando…':e.message}).then(function(){mqT=setTimeout(vigila,mqOcupada?2500:15000)})}
 function consulta(que,donde){return function(){return pide({que:que,a:v('qn')}).then(function(l){pinta(donde,l)})}}
 var F={
@@ -91,7 +91,7 @@ var F={
  mqReinicia:function(){if(!confirm('¿Reiniciar el juego ahora? El progreso se guarda antes de apagar.'))return;return manda('reiniciar')},
  mqVuelve:function(){if(!confirm('Volverá la versión del servidor anterior a la última actualización. El progreso no se toca. ¿Continuar?'))return;return manda('volver')},
  sospechas:consulta('sospechas','r-vigilancia'),auditoria:consulta('auditoria','r-vigilancia')};
-document.addEventListener('click',function(e){var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(!f)return;e.preventDefault();var p=F[f]();if(p)p.then(function(){if(f!=='regala')di('Hecho')}).catch(function(e){di(e.message,1)})});
+document.addEventListener('click',function(e){var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(!f)return;e.preventDefault();var p=F[f]();if(p)p.then(function(){if(f!=='regala')di(f.slice(0,2)==='mq'?'Orden enviada':'Hecho')}).catch(function(e){di(e.message,1)})});
 [['estado','Estado'],['jugador','Jugadores'],['regalos','Regalos'],['avisos','Avisos'],['denuncias','Denuncias'],['vigilancia','Vigilancia'],['maquina','Servidor']].forEach(function(p){var b=document.createElement('button');b.textContent=p[1];b.onclick=function(){document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id==='s-'+p[0])});document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x===b)});if(p[0]==='denuncias')F.denuncias();if(p[0]==='estado')estado();if(p[0]==='maquina')vigila()};$('nav').appendChild(b)});
 function abre(){return estado().then(function(){return pide({que:'catalogo'})}).then(function(c){lista('rc',c.cur);lista('rm',c.mat);lista('rh',c.cofre);sessionStorage.setItem('clave',clave);$('entra').hidden=true;$('todo').hidden=false;document.querySelector('nav button').click()})}
 $('entra').onsubmit=function(e){e.preventDefault();clave=$('cl').value;abre().catch(function(x){di(x.message,1)})};

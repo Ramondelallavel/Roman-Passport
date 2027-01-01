@@ -158,7 +158,7 @@ func (w *World) Puerta(i int, cerrada bool) {
 func (w *World) Teleporta(u *Unit, p V) {
 	w.cancelAct(u, true)
 	u.Forced = nil
-	u.P.ch = nil
+	w.sueltaCanal(u)
 	u.Pos = w.M.Cercano(p, PlayerR+0.05, false)
 	u.P.LastPos = u.Pos
 	w.evAll("tp", u.ID, u.Pos)

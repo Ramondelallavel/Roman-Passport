@@ -248,6 +248,8 @@ func _process(d: float) -> void:
 				_mide()
 			if s == WebSocketPeer.STATE_CLOSED or _silencio > 16.0:
 				_cae()
+	elif estado == EN_LINEA:
+		_cae()
 	if estado == EN_LINEA and Time.get_ticks_msec() / 1000.0 > _caduca - 120.0:
 		_caduca += 300.0
 		renueva()

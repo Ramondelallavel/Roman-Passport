@@ -50,6 +50,8 @@ func _sigue() -> void:
 				await _toca(Vector2(r.get_slice(",", 0).to_float(), r.get_slice(",", 1).to_float()))
 			"T":
 				await _toca_texto(r)
+			"TT":   # TT,<texto>[,s]: pulsa el botón en cuanto esté activo
+				await _toca_en_cuanto(r.get_slice(",", 0), r.get_slice(",", 1).to_float() if r.contains(",") else 30.0)
 			"w":
 				await _espera(r)
 			"c":
@@ -242,7 +244,7 @@ func _auto(seg: float, cada: float) -> void:
 	if is_instance_valid(pa) and pa.mando:
 		pa.mando.mv = Vector2.ZERO
 		pa.mando.ataca = false
-	print("ROBOT juega ", snappedf(t, .1), " s en ", act, ": habilidades ", pl.habs, " usos ", pl.usos, " vida ", snappedf(pa.u_yo.hp, 1) if is_instance_valid(pa) and pa.u_yo else -1.0)
+	print("ROBOT juega ", snappedf(t, .1), " s en ", act, ": habilidades ", pl.habs, " usos ", pl.usos, " atascos ", pl.atascos, " esquivas ", pl.esquivas, " caídas ", pl.caidas, " salas ", pa.salas if is_instance_valid(pa) else {}, " vida ", snappedf(pa.u_yo.hp, 1) if is_instance_valid(pa) and pa.u_yo else -1.0)
 
 
 var _rec: AudioEffectRecord
@@ -363,6 +365,19 @@ func _toca_texto(r: String) -> void:
 			await _toca(q.get_center() * 1.0)
 			return
 	print("ROBOT ✘ no encuentra el botón «", t, "»; ve: ", _ve().left(500))
+
+
+func _toca_en_cuanto(t: String, tope: float) -> void:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < tope * 1000:
+		for z in _raices():
+			var l := []
+			_todos(z, func(c: Node) -> bool: return c is BaseButton and not c.disabled and _junta(c).findn(t) >= 0, l)
+			if not l.is_empty():
+				await _toca_texto(t)
+				return
+		await get_tree().create_timer(.25).timeout
+	print("ROBOT ✘ no se activa el botón «", t, "»; ve: ", _ve().left(700))
 
 
 ## Texto de un botón, incluidos los rótulos que lleva dentro.
