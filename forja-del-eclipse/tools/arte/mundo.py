@@ -457,7 +457,7 @@ def desierto():
 def pantanos():
     K = Kit(4)
     co, ho = mat('corteza', '#3e3a2c', luz='#6e6a4a', sombra='#14140c'), mat('pluma', '#4a5e2e', esc=1.4, luz='#8fa850', sombra='#1a2410', rel=1.4)
-    mu, li = mat('limo', '#5a6e2e', rug=.9, luz='#a0b454', sombra='#222c10'), mat('limo', '#3a5030', rug=.3, luz='#7aa05a')
+    mu, li = mat('limo', '#4c5f2a', rug=.9, luz='#7d9148', sombra='#1e270e'), mat('limo', '#3a5030', rug=.3, luz='#7aa05a')
     ro, ma, hi = mat('roca', '#4e5248', luz='#7e8672'), mat('madera', '#5a4c38', sucio=1), mat('hierro', '#5a4a3c', sucio=1)
     m = K('arbol_a', 'bloque', 700, 6, r=1.1, peso=4)  # sauce de lamentos
     a, T = tronco(m, co, 4.0, .40, .8, 6, 5, raices=7, rama_l=1.7, sube=.35)
@@ -504,7 +504,9 @@ def pantanos():
     tablas(m, ma, (0, 1.75, -1.0), (1.0, .75, .05), 6)
     tablas(m, ma, (-1.0, 1.75, 0), (.05, .75, 1.0), 6, eje=2)
     tablas(m, ma, (1.0, 1.75, 0), (.05, .75, 1.0), 6, eje=2)
-    m.parte(mat('pelambre', '#7a6a42', esc=1.2, luz='#b8a468')).caja((0, 3.0, 0), (1.55, .75, 1.55), .05, tx=-.85, tz=-.85)
+    # paja vieja y empapada: más clara parece una lona iluminada en mitad del pantano
+    m.parte(mat('pelambre', '#4a452c', esc=1.2, luz='#746c42', sombra='#17150c')).caja((0, 3.0, 0), (1.55, .75, 1.55), .05, tx=-.85, tz=-.85)
+    m.parte(mu, k=.07).elipse((-.80, 2.98, .78), (.50, .13, .40)).elipse((.62, 3.20, -.52), (.44, .13, .38)).elipse((1.02, 2.70, .80), (.36, .11, .34)).elipse((-.35, 3.42, -.20), (.34, .11, .30))
     farol(m, (.6, 2.0, 1.15), hi, luz('#ffb45a', 1.), 1.3)
     m = K('barca', 'bajo', 300, 2.6, r=1., peso=.6)
     p = m.parte(ma)

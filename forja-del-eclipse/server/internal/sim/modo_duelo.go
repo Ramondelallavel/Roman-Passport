@@ -196,6 +196,7 @@ func (m *ModoDuelo) lucha(w *World) {
 					p.Pos = m.Spawn(w, p)
 					w.reviveUnit(p, nil, 1)
 					w.Teleporta(p, p.Pos)
+					w.evTo(p, "ob-", "vuelta")
 				}
 			}
 		}

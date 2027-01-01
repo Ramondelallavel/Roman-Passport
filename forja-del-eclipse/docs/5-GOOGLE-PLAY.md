@@ -55,6 +55,9 @@ BUNDLETOOL=bundletool.jar tools/entrega/aab.sh ~/firma tienda.apk tienda.aab
    destacado (`grafico-destacado.png`) y ocho capturas de la partida (`captura-1-jefe.jpg` … `captura-8-mapa.jpg`).
 6. **Solicitar acceso a producción** y publicar.
 
+El `.aab` ya cumple los requisitos técnicos que comprueba la consola: versión de 64 bits, nivel de API 36 y páginas de memoria de
+16 KB (obligatorias en los juegos para Android 15 o posterior).
+
 ---
 
 ## 4. Respuestas a los formularios

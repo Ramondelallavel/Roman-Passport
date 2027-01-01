@@ -291,7 +291,7 @@ func TestDuelos(t *testing.T) {
 	}
 	jobs = append(jobs, job{4, 2, false, []string{"caballero", "mago", "asesino", "paladin"}}, job{4, 2, false, []string{"barbaro", "cazador", "nigromante", "druida"}},
 		job{4, 4, true, []string{"barbaro", "cazador", "segador", "mago"}})
-	out, mal := make([]string, len(jobs)), make([]bool, len(jobs))
+	out, mal, avisos := make([]string, len(jobs)), make([]bool, len(jobs)), make([]string, len(jobs))
 	gana, pierde := map[string]int{}, map[string]int{}
 	tot, rondas := 0.0, 0.0
 	var mu sync.Mutex
@@ -304,6 +304,11 @@ func TestDuelos(t *testing.T) {
 		p := monta(mapa.Duelo("bosque", j.eq, 3), md, 0, 5, true, j.g, 100)
 		f := p.juega(900)
 		mal[i] = f == nil || f.Team < 0
+		for k, l := range p.ls { // quien ya ha vuelto al combate no puede seguir viendo la cuenta atrás de su regreso
+			if u := p.w.Players[k]; j.ffa && u.Alive() && l.P.V.Obs["vuelta"] != "" {
+				avisos[i] = "«Vuelves al combate» sigue en pantalla de " + u.Name
+			}
+		}
 		if f == nil {
 			f = &sim.Fin{Why: "sin terminar"}
 		} else if j.n == 2 {
@@ -323,6 +328,9 @@ func TestDuelos(t *testing.T) {
 		}
 		if mal[i] {
 			t.Errorf("duelo %d sin resolver", i)
+		}
+		if avisos[i] != "" {
+			t.Errorf("duelo %d: %s", i, avisos[i])
 		}
 	}
 	for _, c := range ct.ClassL {
