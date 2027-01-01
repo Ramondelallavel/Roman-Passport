@@ -5,6 +5,7 @@ extends Node
 var a := {}
 var pa: Partida
 var _m: Array = []
+var _ms: Array[float] = []   ## lo que tarda cada cuadro en el procesador, sin dibujar
 
 
 func _ready() -> void:
@@ -52,7 +53,9 @@ func _ready() -> void:
 					await get_tree().process_frame
 		var ya := Time.get_ticks_usec()
 		await get_tree().process_frame
-		peor = maxf(peor, (Time.get_ticks_usec() - ya) / 1000.0)
+		var ms := (Time.get_ticks_usec() - ya) / 1000.0
+		peor = maxf(peor, ms)
+		_ms.append(ms)
 		t += get_process_delta_time()
 		if not fotos.is_empty() and t >= fotos[0]:
 			fotos.pop_front()
@@ -62,7 +65,10 @@ func _ready() -> void:
 			for k in 4:
 				await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("%s/f%d.png" % [a.get("sal", "."), nf])
+			print("DIBUJO %.0f s · llamadas %d · triángulos %d k · objetos %d · texturas %d MB · mallas %d MB · unidades %d" % [t, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576, pa.unidades.size()])
 			RenderingServer.render_loop_enabled = false
 			Engine.time_scale = vel
+	_ms.sort()
+	print("cuadros %d · medio %.2f ms · p95 %.2f · p99 %.2f" % [_ms.size(), _ms.reduce(func(x: float, y: float) -> float: return x + y, 0.0) / maxi(1, _ms.size()), _ms[int(_ms.size() * .95)], _ms[int(_ms.size() * .99)]])
 	print("%s: %.0f s · unidades %d · nodos %d · efectos %d · peor cuadro %.0f ms" % [String(a.bin).get_file(), t, pa.unidades.size(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), pa.efx.get_child_count(), peor])
 	get_tree().quit()

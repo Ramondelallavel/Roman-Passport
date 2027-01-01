@@ -86,9 +86,18 @@ func _sal() -> void:
 	var p := Novedades.yo.partida
 	if p == null:
 		return
-	var libre: bool = p.destino.get("modo", "") == "region"
-	var t := "Volverás al campamento. Todo lo que has conseguido está guardado." if libre else "Si abandonas ahora, perderás la recompensa final. Lo que ya has recogido es tuyo."
-	if await Ui.pregunta("Salir de la partida", t, ["Salir", "Seguir jugando"], ["rojo", "oro"]) == 0:
+	var t := "Si abandonas ahora, perderás la recompensa final. Lo que ya has recogido es tuyo."
+	var b := "Salir"
+	match String(p.destino.get("modo", "")):
+		"region":
+			t = "Volverás al campamento. Todo lo que has conseguido está guardado."
+		"arena":
+			t = "Se guardará tu marca: cuentan las oleadas completas. Todo lo que has recogido es tuyo."
+			b = "Retirarme"
+		"fosa":
+			t = "Se guardará tu marca: cuenta el último piso superado. Todo lo que has recogido es tuyo."
+			b = "Retirarme"
+	if await Ui.pregunta("Salir de la partida", t, [b, "Seguir jugando"], ["rojo", "oro"]) == 0:
 		Ui.cierra_todo()
 		if is_instance_valid(p):
 			p.sal()

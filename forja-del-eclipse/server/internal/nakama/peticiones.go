@@ -308,11 +308,20 @@ func vuelve(c *llamada) (any, error) {
 }
 
 // salir abandona la partida y devuelve la cuenta con todo lo ganado ya guardado.
+// Quien deja una arena o la Fosa recibe además el resumen de la marca conseguida.
 func salir(c *llamada) (any, error) {
-	if err := c.m.A.Abandona(c.ctx, c.uid); err != nil {
+	marca, err := c.m.A.Retirada(c.ctx, c.uid)
+	if err != nil {
 		return nil, err
 	}
-	return c.m.J.Entra(c.ctx, c.uid)
+	e, err := c.m.J.Entra(c.ctx, c.uid)
+	if err != nil {
+		return nil, err
+	}
+	return struct {
+		*juego.Estado
+		Fin json.RawMessage `json:"fin,omitempty"`
+	}{e, marca}, nil
 }
 
 // ---- Salas ----

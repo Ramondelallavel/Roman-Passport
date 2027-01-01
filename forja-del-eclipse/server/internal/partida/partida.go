@@ -61,6 +61,7 @@ type hueco struct {
 	aviso   bool    // ya se le ha avisado de su inactividad
 	recarga bool    // su equipo ha cambiado fuera de la partida
 	final   []byte  // resumen final, por si vuelve a conectarse
+	marca   []byte  // resumen de quien se retira de un modo sin final
 	cubo    float64 // caudal de órdenes disponible
 	cuboAt  float64
 	chat    float64
@@ -274,7 +275,8 @@ func (p *Partida) Cae(uid string) {
 }
 
 // Abandona retira a un jugador de la partida para siempre.
-func (p *Partida) Abandona(uid string) {
+// En los modos sin final devuelve el resumen de lo conseguido.
+func (p *Partida) Abandona(uid string) json.RawMessage {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.res[uid] != nil {
@@ -285,12 +287,21 @@ func (p *Partida) Abandona(uid string) {
 	if h := p.hs[uid]; h != nil {
 		p.Red.Echa(uid)
 		p.quita(h, true)
+		return h.marca
 	}
+	return nil
 }
 
 func (p *Partida) quita(h *hueco, huye bool) {
 	if p.hs[h.uid] != h {
 		return
+	}
+	var fin *Final
+	if c, ok := p.W.Mode.(sim.ConMarca); ok && h.l != nil && p.W.End == nil && !p.cerrada {
+		if f, ok := c.Marca(p.W); ok {
+			p.R.Retira(h.u, f)
+			fin = p.final(h, &f)
+		}
 	}
 	delete(p.hs, h.uid)
 	for i, x := range p.orden {
@@ -302,6 +313,9 @@ func (p *Partida) quita(h *hueco, huye bool) {
 	if h.l != nil {
 		if l, x, seq := p.R.Sale(h.u); l != nil {
 			uid := h.uid
+			if fin != nil {
+				h.marca = red.JSON(fin)
+			}
 			p.A.G.Manda(&juego.Guardado{UID: uid, Run: p.Run, H: h.f.H, P: p.P, Seq: seq, Lote: x, Fin: func(v *juego.Vuelto) {
 				if v.S != nil { // ya no está en la partida: los cambios le llegan como aviso
 					p.A.J.Ext.Avisa(uid, juego.AvDatos, "datos", v.S)
@@ -666,8 +680,7 @@ type Companero struct {
 	Yo    bool    `json:"yo,omitempty"`
 }
 
-func (p *Partida) final(h *hueco) *Final {
-	f := p.W.End
+func (p *Partida) final(h *hueco, f *sim.Fin) *Final {
 	x := &Final{Ok: f.Ok, Why: f.Why, T: math.Round(f.T*10) / 10, Medal: f.Medal, Score: f.Score, Modo: p.P.Modo, Ref: p.P.Ref, Dif: p.P.Dif, Lvl: h.u.Lvl}
 	if h.l != nil {
 		x.Tot, x.Lvl = &h.l.Tot, h.l.Lvl
@@ -706,7 +719,7 @@ func (p *Partida) termina() {
 		h := h
 		x, seq := p.R.Toma(h.l)
 		x.Vac = false
-		fin := p.final(h)
+		fin := p.final(h, p.W.End)
 		h.vuelo++
 		p.A.G.Manda(&juego.Guardado{UID: h.uid, Run: p.Run, H: h.f.H, P: p.P, Seq: seq, Lote: x, Fin: func(v *juego.Vuelto) {
 			p.encola(func() {
@@ -766,7 +779,7 @@ func (p *Partida) terminaJcj() {
 		p.encola(func() {
 			for _, h := range p.orden {
 				h.vuelo--
-				f := p.final(h)
+				f := p.final(h, p.W.End)
 				f.Riv, f.Eq = l, p.P.Eq[h.uid]
 				f.Ok = f.Eq == p.W.End.Team
 				p.despide(h, f)

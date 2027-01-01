@@ -100,7 +100,7 @@ func _cara() -> void:
 		_vit.luz = Color("#ff8a4a")
 		_izq.add_child(Ui.t(a.name, 23, Ui.ORO, Ui.titular, 1))
 		_izq.add_child(Ui.t(Datos.reg[a.reg].name, 16, Ui.SUAVE, null, 1))
-		var p := Ui.parrafo("Oleadas sin fin, cada vez más duras. Cada cinco aparece un campeón; entre oleada y oleada eliges un don para el resto del combate.", 16, Ui.TXT)
+		var p := Ui.parrafo("Cincuenta oleadas, cada una más dura que la anterior. Cada cinco viene un campeón y cada diez, un jefe. Cada tres eliges un don para el resto del combate. Retírate cuando quieras: tu marca se guarda.", 16, Ui.TXT)
 		p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_izq.add_child(p)
 		return

@@ -1,7 +1,7 @@
 extends Pantalla
 ## Final de una partida: desenlace, marca, botín y actuación de cada uno. En el Coliseo, el podio y la valoración.
 
-const MOTIVO := {"tiempo": "El tiempo se ha agotado", "caidos": "Todo el grupo ha caído", "victoria": "", "abandono": "El rival se ha retirado", "puntos": "", "limite": "El tiempo se ha agotado"}
+const MOTIVO := {"tiempo": "El tiempo se ha agotado", "caidos": "Todo el grupo ha caído", "victoria": "", "abandono": "El rival se ha retirado", "puntos": "", "limite": "El tiempo se ha agotado", "retirada": "Te has retirado"}
 const MEDALLA := ["", "Medalla de bronce", "Medalla de plata", "Medalla de oro"]
 const MED_C := [Color.WHITE, Color("#d08a52"), Color("#cfd8e6"), Color("#ffd24a")]
 

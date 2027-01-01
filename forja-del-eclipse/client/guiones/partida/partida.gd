@@ -231,7 +231,7 @@ func _cierra(motivo: String) -> void:
 	termina.emit(motivo)
 
 
-## Abandona la partida por decisión del jugador.
+## Abandona la partida por decisión del jugador. Quien se retira de una arena o de la Fosa ve la marca que se lleva.
 func sal() -> void:
 	if _saliendo:
 		return
@@ -239,7 +239,12 @@ func sal() -> void:
 	var x := await Red.llama("salir")
 	Ui.ocupa(-1)
 	if x.ok and x.r is Dictionary:
+		var fin: Variant = x.r.get("fin")
+		x.r.erase("fin")
 		Sesion.pon(x.r)
+		if fin is Dictionary and not _saliendo:
+			_final(fin, .1)
+			return
 	elif not x.ok and Red.vivo():
 		Ui.aviso(x.e, "error")
 		return
@@ -305,14 +310,13 @@ func _aviso(j: Dictionary) -> void:
 				Sonido.toca("aviso")
 
 
-func _final(f: Dictionary) -> void:
+func _final(f: Dictionary, espera := 1.6) -> void:
 	acabada = true
 	Red.en_partida = ""
 	Sesion.partida = null
 	mando.suelta_todo()
 	carga.fuera()
-	var espera := 1.6 if u_yo else .1
-	await get_tree().create_timer(espera).timeout
+	await get_tree().create_timer(espera if u_yo else .1).timeout
 	if _saliendo:
 		return
 	Ui.cierra_todo()

@@ -305,9 +305,14 @@ func (m *ModoArena) Tick(w *World) {
 	w.Ob("ola", "Siguiente oleada", 0, 0, m.next, "ola")
 }
 
-func (m *ModoArena) termina(w *World, why string) {
+func (m *ModoArena) termina(w *World, why string) { m.acaba(w, m.desenlace(why), 2) }
+
+// Marca es lo que se lleva quien se retira: las oleadas completas.
+func (m *ModoArena) Marca(w *World) (Fin, bool) { return m.marca(w, m.desenlace("retirada")) }
+
+func (m *ModoArena) desenlace(why string) Fin {
 	o := m.Ola
-	if why != "victoria" {
+	if m.estado == 1 { // la oleada a medias no cuenta
 		o--
 	}
 	md := 0
@@ -319,7 +324,7 @@ func (m *ModoArena) termina(w *World, why string) {
 	case o >= 10:
 		md = 1
 	}
-	m.acaba(w, Fin{Ok: o > 0, Why: why, Score: max(0, o), Medal: md}, 2)
+	return Fin{Ok: o > 0, Why: why, Score: max(0, o), Medal: md}
 }
 
 func (m *ModoArena) Killed(*World, *Unit, *Unit)   {}
@@ -534,7 +539,12 @@ func (m *ModoFosa) Tick(w *World) {
 	}
 }
 
-func (m *ModoFosa) termina(w *World, why string) {
+func (m *ModoFosa) termina(w *World, why string) { m.acaba(w, m.desenlace(why), 2) }
+
+// Marca es lo que se lleva quien se retira: el último piso superado.
+func (m *ModoFosa) Marca(w *World) (Fin, bool) { return m.marca(w, m.desenlace("retirada")) }
+
+func (m *ModoFosa) desenlace(why string) Fin {
 	n := m.Piso
 	if !m.hecho {
 		n--
@@ -542,7 +552,7 @@ func (m *ModoFosa) termina(w *World, why string) {
 	if n < m.Ini {
 		n = 0 // ni un piso completado en este descenso
 	}
-	m.acaba(w, Fin{Ok: n > 0, Why: why, Score: n, Medal: min(3, n/10)}, 2)
+	return Fin{Ok: n > 0, Why: why, Score: n, Medal: min(3, n/10)}
 }
 
 func (m *ModoFosa) Killed(w *World, u, by *Unit) {

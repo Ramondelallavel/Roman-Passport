@@ -12,7 +12,7 @@ import (
 // Fin es el resultado de una partida.
 type Fin struct {
 	Ok     bool
-	Why    string // victoria, caidos, tiempo, abandono, equipo
+	Why    string // victoria, caidos, tiempo, abandono, equipo, retirada
 	T      float64
 	Medal  int // 0 ninguna, 1 bronce, 2 plata, 3 oro
 	Score  int
@@ -181,6 +181,23 @@ func (b *base) acaba(w *World, f Fin, espera float64) {
 		f.Deaths += p.P.N.Deaths
 	}
 	b.fin, b.finAt = &f, w.T+espera
+}
+
+// ConMarca lo cumplen los modos sin final (arena y Fosa): quien se marcha conserva lo que ha conseguido.
+type ConMarca interface {
+	Marca(w *World) (Fin, bool)
+}
+
+// marca completa el desenlace de quien se marcha de un modo sin final.
+func (b *base) marca(w *World, f Fin) (Fin, bool) {
+	if b.fin != nil {
+		return *b.fin, b.fin.Ok
+	}
+	f.T = w.T - b.t0
+	for _, p := range w.Players {
+		f.Deaths += p.P.N.Deaths
+	}
+	return f, f.Ok
 }
 
 func (b *base) cierra(w *World) bool {

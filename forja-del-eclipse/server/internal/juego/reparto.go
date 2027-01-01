@@ -784,7 +784,6 @@ func (r *Reparto) Acaba() {
 	r.acabado = true
 	f := r.W.End
 	n := len(r.L)
-	lv := r.P.Lvl + r.df.Lvl
 	hizo := 0.0
 	if m, ok := r.W.Mode.(*sim.ModoJefe); ok && r.P.Modo == MGremio {
 		hizo = 1 - m.Vida()
@@ -794,48 +793,61 @@ func (r *Reparto) Acaba() {
 		if l == nil {
 			continue
 		}
-		c := &Cierre{Ok: f.Ok, Why: f.Why, T: f.T, Medal: f.Medal, Score: f.Score, Deaths: f.Deaths, N: n, Kills: p.P.N.Kills, Dano: math.Round(p.P.N.Dmg), Cura: math.Round(p.P.N.Healed), Clase: p.P.S.Class.ID, Lvl: l.Lvl}
-		l.L.Fin = c
-		coop := n > 1
-		switch r.P.Modo {
-		case MMazmorra:
-			if !f.Ok {
-				coop = false
-				break
-			}
-			l.hecho(Hecho{T: "dungeon", ID: r.P.Ref, N: 1, Dif: r.P.Dif, Reg: r.reg.ID})
-			if f.T < 360 {
-				suma64(&l.L.St, "dun_rapidas", 1)
-			}
-			if f.Deaths == 0 {
-				suma64(&l.L.St, "dun_sin_muertes", 1)
-			}
-			r.kXP(l, lv, 60+15*float64(f.Medal))
-			r.entrega(l, &rpg.Drops{Gold: r.oro(l, lv, 22+5*float64(f.Medal))}, "final", p.Pos)
-		case MArena:
-			coop = coop && f.Score >= 5
-		case MFosa:
-			coop = coop && f.Ok
-		case MGremio:
-			coop = coop && hizo > 0.05
-			if hizo > 0.02 {
-				l.hecho(Hecho{T: "guildboss", ID: r.P.Ref, N: 1})
-				b := r.J.C.Bosses[r.P.Ref]
-				d := r.tira(l, func(pt *rpg.Pity) *rpg.Drops {
-					return r.J.G.Kill(r.rng, &rpg.Src{Rule: "gremio", Lvl: l.nivelBotin(lv), Reg: r.region(lv).ID, Class: p.P.S.Class, MF: l.mf(r), Gold: p.P.S.Base[content.Gold], Boss: b.ID, Share: math.Max(0.25, math.Min(1, hizo))}, pt)
-				})
-				r.entrega(l, d, "jefe", p.Pos)
-			}
-		default:
-			coop = coop && f.Ok
+		r.remata(p, l, f, n, hizo)
+	}
+}
+
+// Retira cierra las cuentas de quien se marcha de un modo sin final: conserva su marca.
+func (r *Reparto) Retira(p *sim.Unit, f sim.Fin) {
+	if l := r.L[p]; l != nil && !r.acabado {
+		r.remata(p, l, &f, len(r.L), 0)
+	}
+}
+
+// remata apunta el desenlace de un jugador y le da lo que corresponda.
+func (r *Reparto) remata(p *sim.Unit, l *Libro, f *sim.Fin, n int, hizo float64) {
+	lv := r.P.Lvl + r.df.Lvl
+	c := &Cierre{Ok: f.Ok, Why: f.Why, T: f.T, Medal: f.Medal, Score: f.Score, Deaths: f.Deaths, N: n, Kills: p.P.N.Kills, Dano: math.Round(p.P.N.Dmg), Cura: math.Round(p.P.N.Healed), Clase: p.P.S.Class.ID, Lvl: l.Lvl}
+	l.L.Fin = c
+	coop := n > 1
+	switch r.P.Modo {
+	case MMazmorra:
+		if !f.Ok {
+			coop = false
+			break
 		}
-		if coop {
-			l.hecho(Hecho{T: "coop", N: 1})
+		l.hecho(Hecho{T: "dungeon", ID: r.P.Ref, N: 1, Dif: r.P.Dif, Reg: r.reg.ID})
+		if f.T < 360 {
+			suma64(&l.L.St, "dun_rapidas", 1)
 		}
-		if l.dxp > 0 {
-			r.W.Para(l.U, "xp", l.dxp, l.Lvl, l.XP)
-			l.dxp = 0
+		if f.Deaths == 0 {
+			suma64(&l.L.St, "dun_sin_muertes", 1)
 		}
+		r.kXP(l, lv, 60+15*float64(f.Medal))
+		r.entrega(l, &rpg.Drops{Gold: r.oro(l, lv, 22+5*float64(f.Medal))}, "final", p.Pos)
+	case MArena:
+		coop = coop && f.Score >= 5
+	case MFosa:
+		coop = coop && f.Ok
+	case MGremio:
+		coop = coop && hizo > 0.05
+		if hizo > 0.02 {
+			l.hecho(Hecho{T: "guildboss", ID: r.P.Ref, N: 1})
+			b := r.J.C.Bosses[r.P.Ref]
+			d := r.tira(l, func(pt *rpg.Pity) *rpg.Drops {
+				return r.J.G.Kill(r.rng, &rpg.Src{Rule: "gremio", Lvl: l.nivelBotin(lv), Reg: r.region(lv).ID, Class: p.P.S.Class, MF: l.mf(r), Gold: p.P.S.Base[content.Gold], Boss: b.ID, Share: math.Max(0.25, math.Min(1, hizo))}, pt)
+			})
+			r.entrega(l, d, "jefe", p.Pos)
+		}
+	default:
+		coop = coop && f.Ok
+	}
+	if coop {
+		l.hecho(Hecho{T: "coop", N: 1})
+	}
+	if l.dxp > 0 {
+		r.W.Para(l.U, "xp", l.dxp, l.Lvl, l.XP)
+		l.dxp = 0
 	}
 }
 

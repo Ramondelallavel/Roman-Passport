@@ -12,7 +12,11 @@ var gira := true               ## se puede girar con el dedo
 var cara := false              ## primer plano del rostro
 var luz := Color("#ffb45a")    ## halo de fondo
 var _g := .35
-var _ancho := 0.0              ## envergadura de una criatura ancha: se aleja la cámara para que quepa
+var _pts := PackedVector3Array()   ## puntos del cuerpo de una criatura, para encuadrarla entera desde cualquier lado
+var _ancho := 0.0              ## lo que ocupa en horizontal vista desde donde está la cámara
+var _medio := 0.0              ## y dónde queda el centro de ese ancho
+var _cx := 0.0
+var _g_m := 1e9                ## giro para el que está medido
 var _ve := 0.0
 var _ce := .50
 var _pc := 0.0
@@ -96,34 +100,47 @@ func heroe(a: Dictionary) -> void:
 
 func criatura(ruta: String, alto_ := 2.0, tinte := Color(1, 1, 1, 0)) -> void:
 	_ancho = 0.0
+	_medio = 0.0
+	_pts.clear()
 	var f := _figura()
 	f.lista.connect(func() -> void:
 		await get_tree().process_frame   # con la animación ya aplicada
 		await get_tree().process_frame
 		if is_instance_valid(f) and f == fig:
-			_ancho = _envergadura(f), CONNECT_ONE_SHOT)
+			_pts = _puntos(f)
+			_g_m = 1e9, CONNECT_ONE_SHOT)
 	f.criatura(ruta, alto_, tinte)
 
 
-## Lo que mide en horizontal con la postura que tiene ahora: por los huesos si los hay; si no, por las mallas.
-func _envergadura(f: Figura) -> float:
-	var caja := AABB()
-	var hay := false
+## Puntos del cuerpo con la postura que tiene ahora: los huesos si los hay; si no, las esquinas de las mallas.
+func _puntos(f: Figura) -> PackedVector3Array:
+	var l := PackedVector3Array()
 	for e: Skeleton3D in f.find_children("*", "Skeleton3D", true, false):
 		var t := _hasta(e, f)
 		for i in e.get_bone_count():
-			var p := t * e.get_bone_global_pose(i).origin
-			caja = caja.expand(p) if hay else AABB(p, Vector3.ZERO)
-			hay = true
-	if hay:
-		return maxf(caja.size.x, caja.size.z) * 1.12 + .12
-	for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
-		if m.mesh == null:
-			continue
-		var b := _hasta(m, f) * m.get_aabb()
-		caja = caja.merge(b) if hay else b
-		hay = true
-	return maxf(caja.size.x, caja.size.z) if hay else 0.0
+			l.append(t * e.get_bone_global_pose(i).origin)
+	if l.is_empty():
+		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
+			if m.mesh != null:
+				var b := _hasta(m, f) * m.get_aabb()
+				for i in 8:
+					l.append(b.get_endpoint(i))
+	return l
+
+
+## Ancho y centro de la criatura en la pantalla con el giro `g`, contando que lo cercano se ve mayor.
+func _mide_ancho(g: float) -> void:
+	_g_m = g
+	var di := maxf(_ve, alto) * 2.35
+	var a := INF
+	var b := -INF
+	for p in _pts:
+		var x := p.x * cos(g) + p.z * sin(g)
+		x *= 1.0 + clampf((p.z * cos(g) - p.x * sin(g)) / di, -.5, .6)
+		a = minf(a, x)
+		b = maxf(b, x)
+	_ancho = (b - a) * 1.06 + .22
+	_medio = (a + b) * .5
 
 
 static func _hasta(n: Node3D, f: Node3D) -> Transform3D:
@@ -146,17 +163,20 @@ func _process(d: float) -> void:
 	_g = lerp_angle(_g, giro, minf(1.0, d * 12))
 	if fig:
 		fig.rotation.y = _g
-		var ve := maxf(alto, _ancho * .90 / maxf(.2, size.x / maxf(1.0, size.y)))
+		if not _pts.is_empty() and absf(_g - _g_m) > .02:
+			_mide_ancho(_g)
+		var ve := maxf(alto, _ancho / maxf(.2, size.x / maxf(1.0, size.y)))
 		var ce := centro
 		if cara:
 			ve = fig.altura * .33
 			ce = .895
-		if absf(ve - _ve) > .002 or absf(ce - _ce) > .001:
+		if absf(ve - _ve) > .002 or absf(ce - _ce) > .001 or absf(_medio - _cx) > .002:
 			var k := 1.0 if _ve == 0.0 else minf(1.0, d * 7)
 			_ve = lerpf(_ve, ve, k)
 			_ce = lerpf(_ce, ce, k)
+			_cx = lerpf(_cx, _medio, k)
 			queue_redraw()
-		var ob := Vector3(0, fig.altura * _ce + fig.vuelo, 0)
+		var ob := Vector3(_cx, fig.altura * _ce + fig.vuelo, 0)
 		_pc = move_toward(_pc, 1.0 if cara else 0.0, d * 5) if _ve != ve or _pc > 0.0 or cara else 0.0
 		if _pc > 0.0:   # sigue a la cabeza, esté agachado o erguido
 			ob = ob.lerp(fig.transform * fig.cabeza(), smoothstep(0.0, 1.0, _pc))
@@ -190,7 +210,7 @@ func _draw() -> void:
 	var y := size.y * (.5 + (_ce * (fig.altura if fig else 1.8)) / v)
 	var w := size.y / v * maxf(.75, _ancho * .42)
 	if y < size.y + 20:
-		draw_set_transform(Vector2(size.x / 2, y), 0, Vector2(1, .20))
+		draw_set_transform(Vector2(size.x / 2 - _cx * size.y / v, y), 0, Vector2(1, .20))
 		for i in 6:
 			draw_circle(Vector2.ZERO, w * (1.0 - i * .13), Color(0, 0, 0, .10))
 		draw_set_transform(Vector2.ZERO)

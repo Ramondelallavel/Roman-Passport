@@ -2,7 +2,7 @@ extends Pantalla
 ## El Coliseo: combates entre jugadores con rango, y amistosos dentro de la sala.
 
 const ARTE := {"duelo": "g:espadas", "parejas": "g:grupo", "caos": "g:calavera"}
-const DICE := {"duelo": "Uno contra uno, al mejor de tres asaltos.", "parejas": "Dos contra dos, al mejor de tres. Entra con un amigo en tu sala.", "caos": "Cuatro Forjados y ninguna alianza: gana quien antes logre diez bajas."}
+const DICE := {"duelo": "Uno contra uno: gana quien consiga antes tres asaltos.", "parejas": "Dos contra dos, a tres asaltos ganados. Entra con un amigo en tu sala.", "caos": "Cuatro Forjados y ninguna alianza: gana quien antes logre diez bajas."}
 
 var _caj := {}
 var _pie: HBoxContainer

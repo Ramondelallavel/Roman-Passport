@@ -72,7 +72,11 @@ no sale en ningún mapa.
 
 **Jefes mundiales**: uno cada tres horas, durante media hora, hasta doce héroes a la vez. El juego avisa.
 
-**La Fosa Infinita**: pisos sin fin, cada vez más duros, con un don a elegir entre piso y piso.
+**Arenas**: cincuenta oleadas, cada una más dura. Cada cinco viene un campeón, cada diez un jefe y cada tres eliges un don.
+
+**La Fosa Infinita**: pisos sin fin contra el reloj, con un don a elegir cada dos pisos.
+
+Arenas y Fosa se pueden dejar en cualquier momento (*Pausa → Salir de la partida → Retirarme*): la marca se guarda.
 
 ## Dificultades
 

@@ -210,5 +210,5 @@ SUCESOS = {
     "rescate": {"name": "Prisioneros", "txt": "Liberad a los prisioneros de sus jaulas.", "kind": "rescue", "n": 4},
     "derrumbe": {"name": "Derrumbe", "txt": "¡Salid de la zona antes del derrumbe y recoged el botín!", "kind": "gold", "t": 30},
     "tormenta": {"name": "Ojo de la Tormenta", "txt": "Resistid dentro del ojo de la tormenta.", "kind": "hold", "t": 45},
-    "asedio": {"name": "Asedio", "txt": "Destruid las máquinas de asedio.", "kind": "destroy", "n": 3, "u": "m_cristal"},
+    "asedio": {"name": "Asedio", "txt": "Romped los cristales que alimentan el asedio.", "kind": "destroy", "n": 3, "u": "m_cristal"},
 }

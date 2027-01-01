@@ -65,7 +65,7 @@ func _pinta() -> void:
 	var l := Ui.col(14)
 	l.add_child(Ui.parrafo("Bajo la Forja hay un pozo al que nadie ha visto el fondo. Cada piso es más cruel que el anterior y el reloj no perdona.", 18, Ui.SUAVE, Ui.cursiva))
 	for q in [["g:reloj", "Cada piso, un reloj", "Limpia el piso en menos de %d minutos para bajar al siguiente." % int(float(A.time) / 60)],
-			["g:craneo", "Un jefe cada %d pisos" % int(A.boss_every), "Y tras él, un cofre y un don que te acompaña el resto del descenso."],
+			["g:craneo", "Un jefe cada %d pisos" % int(A.boss_every), "Y tras él, un cofre. Además, cada dos pisos eliges un don que te acompaña el resto del descenso."],
 			["g:subir", "Más hondo, más duro", "La vida enemiga crece un %s %% por piso y su daño un %s %%." % [Ficha.num((float(A.per.hp) - 1) * 100), Ficha.num((float(A.per.dmg) - 1) * 100)]],
 			["g:regalo", "Botín del fondo", "Gemas en cada piso, Fragmentos Ancestrales cada %d y un Alma Ancestral cada %d." % [int(A.rewards.fragmentos_every), int(A.rewards.alma_every)]],
 			["g:trofeo", "Clasificación semanal", "Los cien más profundos de la semana reciben premio por correo."]]:

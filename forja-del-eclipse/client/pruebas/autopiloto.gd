@@ -26,6 +26,7 @@ var _hab_t := 0.0
 var _uso_t := 0.0
 var _poc_t := 0.0
 var _esq := 0.0
+var _planta := 0.0
 var _explora_t := 0.0
 var _ult := Vector2.ZERO
 var _ult_t := 0.0
@@ -378,6 +379,7 @@ func paso(d: float) -> void:
 	_poc_t -= d
 	_esq -= d
 	_pasa -= d
+	_planta -= d
 	_explora_t -= d
 	if pa.u_yo == null or pa.plano == null or not pa.puede_mandar():
 		pa.mando.mv = Vector2.ZERO
@@ -390,7 +392,10 @@ func paso(d: float) -> void:
 				pa.ac.pide(8, null, 0.0)
 		return
 	_estaba = false
-	if _pasa <= 0.0:
+	if _planta > 0.0:   # acaba de pulsar «usar»: se queda quieto hasta que el servidor empieza la tarea
+		_mv = Vector2.ZERO
+		_ata = false
+	elif _pasa <= 0.0:
 		_pasa = .1
 		_decide()
 	pa.mando.mv = _mv
@@ -443,6 +448,7 @@ func _decide() -> void:
 				_veces[usa.id] = int(_veces.get(usa.id, 0)) + 1
 				_hasta[usa.id] = t + usa.espera + 1.4
 				usos[usa.k] = int(usos.get(usa.k, 0)) + 1
+				_planta = .4
 				_mv = Vector2.ZERO
 				pa.ac.pide(8, null, 0.0)
 				return

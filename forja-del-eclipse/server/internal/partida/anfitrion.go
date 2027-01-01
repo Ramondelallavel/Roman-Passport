@@ -2,6 +2,7 @@ package partida
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"sort"
 	"sync"
@@ -128,19 +129,24 @@ func (a *Anfitrion) Equipo(uid string) {
 
 // deja saca a una cuenta de donde esté y espera a que todo su progreso quede guardado.
 func (a *Anfitrion) deja(ctx context.Context, uid string, fuerza bool) error {
+	_, err := a.retira(ctx, uid, fuerza)
+	return err
+}
+
+func (a *Anfitrion) retira(ctx context.Context, uid string, fuerza bool) (marca json.RawMessage, err error) {
 	if p := a.De(uid); p != nil {
 		if !fuerza && !p.Libre() {
-			return ErrOcupado
+			return nil, ErrOcupado
 		}
-		p.Abandona(uid)
+		marca = p.Abandona(uid)
 	}
 	a.DejaCola(uid)
 	ctx, c := context.WithTimeout(ctx, 12*time.Second)
 	defer c()
 	if err := a.G.Espera(ctx, uid); err != nil {
-		return no("El servidor aún está guardando tu progreso. Inténtalo de nuevo en unos segundos")
+		return nil, no("El servidor aún está guardando tu progreso. Inténtalo de nuevo en unos segundos")
 	}
-	return nil
+	return marca, nil
 }
 
 func (a *Anfitrion) crea(p *juego.Plan, priv bool) (*Partida, error) {
@@ -325,6 +331,11 @@ func (a *Anfitrion) Vuelve(ctx context.Context, uid string) (*Entrada, error) {
 // Abandona saca a una cuenta de su partida sin entrar en otra.
 func (a *Anfitrion) Abandona(ctx context.Context, uid string) error {
 	return a.deja(ctx, uid, true)
+}
+
+// Retirada saca a una cuenta de su partida y devuelve el resumen de lo conseguido si era un modo sin final.
+func (a *Anfitrion) Retirada(ctx context.Context, uid string) (json.RawMessage, error) {
+	return a.retira(ctx, uid, true)
 }
 
 // PartidaDe localiza una partida por su identificador.
