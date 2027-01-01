@@ -15,8 +15,9 @@ El juego se ha desarrollado y probado en servidores sin tarjeta gráfica y sin t
 | **Servidores ARM** (Oracle gratuito, Hetzner CAX) | Todas las piezas existen para ARM | No se ha probado |
 | **El sonido** | Se ha comprobado midiendo volumen, frecuencias y saturación | Que lo oiga una persona |
 
-Si algo va mal en un teléfono, prueba primero *Ajustes → Gráficos → Calidad: Baja* y apunta el modelo y la versión de
-Android: hará falta para corregirlo.
+Como no se ha podido medir la fluidez en teléfonos, el juego la mide solo mientras juegas y baja la nitidez del mundo si hace
+falta (la interfaz no cambia). Esa vigilancia sí está probada, con teléfonos simulados y en la aplicación real. Si aun así va
+lento, prueba *Ajustes → Gráficos → Calidad: Baja* y apunta el modelo y la versión de Android: hará falta para corregirlo.
 
 ## Límites de diseño
 

@@ -114,7 +114,7 @@ func _barra(t: String, k: String, mn: float, mx: float, paso: float, pinta: Call
 func _graficos() -> void:
 	_elige("Calidad", "calidad", [[-1, "Automática"], [0, "Baja"], [1, "Media"], [2, "Alta"]], "Sombras, vegetación, partículas y nitidez. Los árboles y el suelo cambian al entrar en la próxima zona.", _aplica)
 	_elige("Imágenes por segundo", "fps", [[0, "Automático"], [30, "30"], [45, "45"], [60, "60"]], "Más imágenes: más suave, pero gasta más batería.", _aplica)
-	_elige("Resolución del mundo", "escala", [[0, "Automática"], [60, "60 %"], [75, "75 %"], [100, "100 %"]], "Bájala si el juego va lento. La interfaz no pierde nitidez.", _aplica)
+	_elige("Resolución del mundo", "escala", [[0, "Automática"], [60, "60 %"], [75, "75 %"], [100, "100 %"]], "En automática se adapta sola a tu teléfono mientras juegas. La interfaz no pierde nitidez.", _aplica)
 	_si("Ahorro de batería", "ahorro", "30 imágenes por segundo y menor resolución. Recomendado para partidas largas.", _aplica)
 	_si("Temblor de cámara", "temblor", "La cámara tiembla con los golpes fuertes.")
 	_barra("Tamaño del texto", "texto", .85, 1.25, .05, func(v: float) -> String: return "%d %%" % roundi(v * 100), "", func(v: float) -> void:

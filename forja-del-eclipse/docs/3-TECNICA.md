@@ -115,8 +115,12 @@ Godot **4.8**, renderizador *Compatibility* (OpenGL ES 3.0), GDScript con tipos.
 
 Autocargas útiles para tocar cosas: `Ui.abre("inventario")`, `Ui.opera("vender", {"its": [12]})`, `Sesion.heroe()`.
 
-**Calidad**: tres niveles (baja, media, alta) más uno automático según el teléfono; 30 o 60 imágenes por segundo; modo de
+**Calidad**: tres niveles (baja, media, alta) más uno automático según el teléfono; 30, 45 o 60 imágenes por segundo; modo de
 ahorro de batería; escala de resolución.
+
+**Fluidez automática** (`nucleo/ritmo.gd`): durante la partida se cuentan las imágenes que salen de verdad. Si faltan, baja la
+nitidez del mundo 3D (nunca la de la interfaz); si eso no ayuda, lo que falta es procesador y limita las imágenes por segundo para
+que salgan regulares. Cuando sobra fuerza vuelve a subir, y lo aprendido se recuerda. Solo toca lo que esté en «Automática».
 
 **Certificados**: la aplicación confía en las autoridades del teléfono. Si con ellas no puede comprobar el servidor, repite el
 intento sumando las de `client/datos/raices.crt` (Let's Encrypt, ZeroSSL y Sectigo), porque Android 7.0 no conoce a Let's Encrypt.

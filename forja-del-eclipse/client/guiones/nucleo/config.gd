@@ -14,13 +14,14 @@ const PUERTO_LAN := 7350
 const DIRECTORIO := "https://raw.githubusercontent.com/ramondelallavel/roman-passport/claude/fervent-lovelace-9dcnh4/forja-del-eclipse/servidor.txt"
 
 const DEFECTO := {
-	"servidor": "", "marca": "", "calidad": -1, "fps": 0, "ahorro": false, "escala": 0,
+	"servidor": "", "marca": "", "calidad": -1, "fps": 0, "ahorro": false, "escala": 0, "techo": 2, "ritmo": [],
 	"musica": .8, "efectos": .8, "vibra": true, "numeros": true, "temblor": true, "apunta": true,
 	"palanca_fija": false, "zurdo": false, "tam_botones": 1.0, "nombres": true, "chat": true,
 	"heroe": 0, "avisos": true, "tutorial": {}, "texto": 1.0,
 	"sigue": "", "noticia": 0, "orden": "nuevo", "filtro": "",
 }
 
+var ritmo := Ritmo.new()
 var _v := {}
 var _cf := ConfigFile.new()
 var _id := ConfigFile.new()
@@ -45,6 +46,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():  # pruebas con varios clientes en el mismo equipo
 		if a.begins_with("servidor="):
 			_v.servidor = normaliza(a.trim_prefix("servidor="))
+	add_child(ritmo)
 	aplica()
 
 
@@ -59,14 +61,26 @@ func pon(k: String, x: Variant) -> void:
 	_cf.set_value("ajustes", k, x)
 	_cf.save(RUTA)
 	if k in ["fps", "ahorro", "calidad", "escala"]:
+		if k == "calidad":  # nueva elección: se olvida lo aprendido
+			pon("techo", 2)
+			pon("ritmo", [])
 		aplica()
 	cambio.emit(k)
 
 
-## 0 baja · 1 media · 2 alta. Sin elección, según la potencia del teléfono.
+## 0 baja · 1 media · 2 alta. Sin elección, según la potencia del teléfono y lo que haya demostrado en partida (Ritmo).
 func calidad() -> int:
 	if _v.calidad >= 0:
 		return mini(_v.calidad, 2)
+	return mini(_potencia(), _v.techo)
+
+
+var fuerza := -1  ## potencia supuesta, para las pruebas
+
+
+func _potencia() -> int:
+	if fuerza >= 0:
+		return fuerza
 	var n := OS.get_processor_count()
 	var ram: float = OS.get_memory_info().get("physical", 0) / 1073741824.0
 	if n >= 8 and ram > 7.0:
@@ -79,18 +93,18 @@ func calidad() -> int:
 func aplica() -> void:
 	var f: int = _v.fps
 	if f == 0:
-		f = 60 if calidad() >= 1 else 45
+		f = ritmo.tope()
 	if _v.ahorro:
 		f = 30
 	Engine.max_fps = f
 	var e: int = _v.escala
 	if e == 0:
-		e = [70, 85, 100][calidad()]
+		e = ritmo.escala()
 	if _v.ahorro:
 		e = mini(e, 75)
 	if is_inside_tree():
 		get_viewport().scaling_3d_scale = e / 100.0
-		get_viewport().msaa_3d = Viewport.MSAA_2X if calidad() >= 2 and not _v.ahorro else Viewport.MSAA_DISABLED
+		get_viewport().msaa_3d = Viewport.MSAA_2X if calidad() >= 2 and ritmo.nit == 0 and not _v.ahorro else Viewport.MSAA_DISABLED
 
 
 ## Convierte lo que escribe el jugador (dominio, IP o dirección completa) en la raíz del servidor.

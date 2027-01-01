@@ -144,6 +144,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	Config.ritmo.para()
 	if get_viewport():
 		get_viewport().disable_3d = false
 
@@ -397,9 +398,11 @@ func _abre_telon(g: int) -> void:
 			n.queue_free()
 	if g == _gen and is_inside_tree():
 		carga.fuera()
+		Config.ritmo.arranca()
 
 
 func _vacia() -> void:
+	Config.ritmo.para()
 	ac.limpia()
 	vue.limpia()
 	mec.limpia()

@@ -31,7 +31,7 @@ func _ready() -> void:
 
 
 func _dibuja(v: bool) -> void:
-	if _dib:
+	if _dib and arg.get("dibuja", "") != "siempre":  # «siempre»: para medir la fluidez de verdad
 		RenderingServer.render_loop_enabled = v
 
 

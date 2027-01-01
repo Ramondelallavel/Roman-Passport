@@ -115,6 +115,11 @@ trabajo se le pide, que es lo que cambia entre calidades (a 1280×720):
 
 Son cifras al alcance de un teléfono de gama media. El juego elige la calidad solo, y se puede cambiar o limitar a 30 imágenes.
 
+Por si un teléfono va más justo de lo que parece, la aplicación **mide su propia fluidez durante la partida y se adapta**: baja la
+nitidez del mundo o limita las imágenes por segundo. Probado con 16 teléfonos simulados y 600 partidas con escenas desiguales
+(acierta qué es lo que falta en el 97 % o más), y en la aplicación real dibujando sin tarjeta gráfica: de 9 a unas 13 imágenes por
+segundo.
+
 **Tirones al empezar.** Cada efecto nuevo obliga al teléfono a preparar un programa gráfico, y si ocurre en pleno combate se nota.
 Ahora se preparan todos detrás de la pantalla de carga: en un jefe quedaban 19 por preparar al abrirse el telón, y ahora queda
 uno.
