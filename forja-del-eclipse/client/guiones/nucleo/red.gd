@@ -124,6 +124,44 @@ func sondea() -> Dictionary:
 	return x
 
 
+## El servidor puede haber cambiado de dirección con todas sus cuentas dentro. Se le pregunta si conoce alguna de las que este
+## teléfono tiene en otras direcciones. Solo se envía un resumen, y la respuesta demuestra que ya sabía el identificador entero.
+func reconoce() -> bool:
+	if not Config.sin_usar():
+		return false
+	for q in Config.otras():
+		var dev: String = q.dev
+		var n := Crypto.new().generate_random_bytes(16).hex_encode()
+		var x := await _http(HTTPClient.METHOD_GET, "/forja/conozco?h=%s&n=%s&u=%s" % [dev.sha256_text(), n, url().uri_encode()], "", null, 8.0)
+		if not x.ok:
+			return false
+		if x.r is Dictionary and str(x.r.get("p", "")) == ("%s|%s|%s" % [dev, n, url()]).sha256_text():
+			Config.adopta(q.s)
+			return true
+	return false
+
+
+## Dirección anunciada en el archivo público del proyecto, o vacío.
+func directorio() -> String:
+	var h := HTTPRequest.new()
+	h.timeout = 6.0
+	h.use_threads = true
+	h.body_size_limit = 8192
+	add_child(h)
+	if h.request(Config.directorio()) != OK:
+		h.queue_free()
+		return ""
+	var r: Array = await h.request_completed
+	h.queue_free()
+	if r[0] != HTTPRequest.RESULT_SUCCESS or r[1] != 200:
+		return ""
+	for l: String in (r[3] as PackedByteArray).get_string_from_utf8().split("\n"):
+		l = l.strip_edges()
+		if l != "" and not l.begins_with("#"):
+			return Config.normaliza(l) if l.length() < 200 and not l.contains(" ") and (l.contains(".") or l.contains(":")) else ""
+	return ""
+
+
 func _basica() -> String:
 	return "Basic " + Marshalls.utf8_to_base64(Config.CLAVE_JUEGO + ":")
 

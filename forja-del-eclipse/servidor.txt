@@ -1,0 +1,9 @@
+# Dirección pública de tu servidor (opcional)
+#
+# Escribe debajo, en una línea aparte y sin la almohadilla, la dirección de tu servidor. Por ejemplo:
+#
+#     https://mireino.duckdns.org
+#
+# Solo la leen los teléfonos que no saben a dónde conectarse: quien instala el juego desde Google Play (o desde un APK que
+# no ha salido de tu servidor) y, si algún día te mudas, quien todavía tenga la dirección antigua.
+# Se puede editar desde el móvil en la página de GitHub: abre este archivo, toca el lápiz, escribe y guarda.

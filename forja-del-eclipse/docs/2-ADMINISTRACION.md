@@ -60,9 +60,14 @@ Por terminal: `forja copias` para ver la lista y `forja restaurar diaria-2027010
 1. En el viejo: *Hacer una copia ahora* y descárgala. Apunta el contenido de `.env`.
 2. Instala el juego en el nuevo.
 3. Sube la copia a `/opt/forja-del-eclipse/despliegue/copias/` y ejecuta `forja restaurar NOMBRE.dump`.
-4. Si usas dominio, apunta el dominio a la IP nueva: nadie tendrá que cambiar nada. Si usabas la IP, los jugadores deben
-   descargar el juego desde la página nueva o escribir la dirección nueva en la pantalla de inicio. **Por eso conviene
-   usar un dominio desde el principio.**
+4. Si usas dominio, apunta el dominio a la IP nueva: nadie tendrá que cambiar nada. **Por eso conviene usar uno desde el
+   principio.** Si usabas la IP, tienes dos maneras de avisar a los teléfonos, y en ambas cada uno **conserva su cuenta**:
+   - escribe la dirección nueva en `servidor.txt`, el archivo público del proyecto
+     ([cómo se hace desde el móvil](5-GOOGLE-PLAY.md#2-poner-tu-dirección-en-la-versión-de-la-tienda)): cuando la antigua deje de
+     responder, el juego ofrecerá la nueva;
+   - o que descarguen el juego desde la página nueva.
+
+El servidor nuevo debe llevar la copia de la base de datos: es lo que permite a cada teléfono comprobar que es el mismo.
 
 ---
 

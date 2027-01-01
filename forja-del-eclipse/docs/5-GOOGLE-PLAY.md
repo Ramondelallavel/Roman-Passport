@@ -11,7 +11,7 @@ quieras publicarlo en la tienda.
 |---|---|
 | Cuenta de desarrollador de Google Play | 25 $ una sola vez, en <https://play.google.com/console/signup>, con verificación de identidad |
 | El archivo **`.aab`** | `forja-del-eclipse.aab`, que se te entrega hecho y firmado |
-| Tu servidor funcionando, **con dominio** | La tienda no es la página de tu servidor: el AAB no lleva su dirección grabada (ver punto 2) |
+| Tu servidor funcionando, **con dominio** | La tienda no es la página de tu servidor: hay que decirle al juego a dónde conectarse (ver punto 2) |
 | La política de privacidad | Ya la publica tu servidor en `https://TU-DOMINIO/forja/privacidad` |
 | La página para borrar la cuenta | Ya la publica tu servidor en `https://TU-DOMINIO/forja/borrar` |
 
@@ -20,14 +20,22 @@ quieras publicarlo en la tienda.
 ## 2. Poner tu dirección en la versión de la tienda
 
 El APK que descarga la gente de tu página lleva la dirección grabada por el propio servidor. La versión de Google Play la
-entrega Google, así que la dirección debe ir dentro al generarla:
+entrega Google y no la lleva: al abrirse, consulta el archivo público **`servidor.txt`** del proyecto. Escribe ahí tu dirección
+y listo, sin ordenador ni programas:
+
+1. Abre en el navegador del móvil
+   <https://github.com/ramondelallavel/roman-passport/blob/claude/fervent-lovelace-9dcnh4/forja-del-eclipse/servidor.txt> e inicia
+   sesión en GitHub.
+2. Toca el **lápiz**, escribe en la última línea `https://TU-DOMINIO` (sin `#`) y guarda con **Commit changes**.
+3. En unos cinco minutos la reciben todos los teléfonos que la necesiten.
+
+Si prefieres que vaya dentro de la aplicación, hay que generarla en un ordenador preparado para compilar
+([cómo](3-TECNICA.md)):
 
 ```bash
-tools/entrega/apk.sh ~/firma tienda.apk https://TU-DOMINIO
+tools/entrega/apk.sh ~/firma tienda.apk servidor=https://TU-DOMINIO
 BUNDLETOOL=bundletool.jar tools/entrega/aab.sh ~/firma tienda.apk tienda.aab
 ```
-
-Sin ese paso también funciona, pero cada jugador tendría que escribir la dirección en la pantalla de inicio.
 
 > Hazlo con **dominio**, no con IP: una dirección IP puede cambiar, y publicar una versión nueva lleva días.
 

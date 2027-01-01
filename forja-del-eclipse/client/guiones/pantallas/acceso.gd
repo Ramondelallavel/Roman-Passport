@@ -137,8 +137,15 @@ func _campo(c: VBoxContainer, rotulo: String, sug: String, maximo: int, valor :=
 # ───────────────────────── conexión ─────────────────────────
 func _arranca() -> void:
 	if Config.v("servidor") == "":
-		_servidor()
-		return
+		_espera("Buscando el servidor…")
+		var v0 := _vez
+		var d := await Red.directorio()
+		if v0 != _vez or not is_inside_tree():
+			return
+		if d == "":
+			_servidor()
+			return
+		Config.pon("servidor", d)
 	_espera("Conectando con el servidor…")
 	var yo := _vez
 	var s := await Red.sondea()
@@ -151,6 +158,10 @@ func _arranca() -> void:
 	_firma()
 	if _vieja(str(_est.get("min", ""))):
 		_actualiza("")
+		return
+	if await Red.reconoce() and yo == _vez and is_inside_tree():
+		Ui.aviso("Este servidor ha cambiado de dirección: sigues con tu cuenta de siempre", "bueno", "", 6.0)
+	if yo != _vez or not is_inside_tree():
 		return
 	if Config.conocida() and not Config.fuera() and _motivo == "":
 		_entra()
@@ -178,6 +189,22 @@ func _falla(x: Dictionary) -> void:
 	var c := _paso(560)
 	_cabeza(c, "No se puede entrar", x.get("e", "Algo ha fallado"))
 	_botones(c, [["Reintentar", "oro", _arranca], ["Cambiar de servidor", "gris", func() -> void: _servidor()]], 230)
+	if x.get("c", "") != "red":
+		return
+	# quizá se haya mudado: se mira si hay una dirección nueva anunciada
+	var yo := _vez
+	var d := await Red.directorio()
+	if yo != _vez or not is_inside_tree() or d == "" or d == Config.v("servidor"):
+		return
+	c = _paso(640)
+	_cabeza(c, "¿Se ha mudado el servidor?", "%s no responde, pero hay otra dirección anunciada:\n%s\nSi es el mismo servidor, seguirás con tu cuenta." % [_corta(Config.v("servidor")), _corta(d)])
+	_botones(c, [["Probar la nueva", "oro", func() -> void:
+		Config.pon("servidor", d)
+		_arranca()], ["Reintentar", "gris", _arranca], ["Otro servidor", "gris", func() -> void: _servidor()]], 190)
+
+
+static func _corta(u: String) -> String:
+	return u.trim_prefix("https://").trim_prefix("http://")
 
 
 func _mantenimiento(s: String) -> void:

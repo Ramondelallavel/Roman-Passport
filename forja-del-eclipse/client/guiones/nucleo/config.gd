@@ -9,9 +9,12 @@ const VERSION := "1.0.0"
 const PROTOCOLO := "1"
 const CLAVE_JUEGO := "forja-del-eclipse"
 const PUERTO_LAN := 7350
+## Archivo público donde quien administra puede anunciar la dirección de su servidor. Solo se consulta si la aplicación no conoce
+## ninguna (la versión de la tienda) o si la que conoce no responde (una mudanza).
+const DIRECTORIO := "https://raw.githubusercontent.com/ramondelallavel/roman-passport/claude/fervent-lovelace-9dcnh4/forja-del-eclipse/servidor.txt"
 
 const DEFECTO := {
-	"servidor": "", "calidad": -1, "fps": 0, "ahorro": false, "escala": 0,
+	"servidor": "", "marca": "", "calidad": -1, "fps": 0, "ahorro": false, "escala": 0,
 	"musica": .8, "efectos": .8, "vibra": true, "numeros": true, "temblor": true, "apunta": true,
 	"palanca_fija": false, "zurdo": false, "tam_botones": 1.0, "nombres": true, "chat": true,
 	"heroe": 0, "avisos": true, "tutorial": {}, "texto": 1.0,
@@ -30,11 +33,15 @@ func _ready() -> void:
 			var x: Variant = _cf.get_value("ajustes", k, DEFECTO[k])
 			if typeof(x) == typeof(DEFECTO[k]) or (x is float and DEFECTO[k] is int) or (x is int and DEFECTO[k] is float):
 				_v[k] = x
-	# servidor grabado por quien reparte el juego: en el APK descargado de su página o al preparar la aplicación
-	if _v.servidor == "":
-		_v.servidor = normaliza(Marca.direccion())
-	if _v.servidor == "" and FileAccess.file_exists("res://servidor.txt"):
-		_v.servidor = normaliza(FileAccess.get_file_as_string("res://servidor.txt").strip_edges())
+	# dirección que trae la propia aplicación: la graba la página de la que se descarga, o quien la prepara para la tienda
+	var m := normaliza(Marca.direccion())
+	if m == "" and FileAccess.file_exists("res://servidor.txt"):
+		m = normaliza(FileAccess.get_file_as_string("res://servidor.txt"))
+	if m != "" and m != _v.marca:  # recién instalada, o actualizada desde una página con otra dirección: manda la nueva
+		for k in ["marca", "servidor"]:
+			_v[k] = m
+			_cf.set_value("ajustes", k, m)
+		_cf.save(RUTA)
 	for a in OS.get_cmdline_user_args():  # pruebas con varios clientes en el mismo equipo
 		if a.begins_with("servidor="):
 			_v.servidor = normaliza(a.trim_prefix("servidor="))
@@ -92,8 +99,11 @@ static func normaliza(s: String) -> String:
 	for x in ["/forja/unirse", "/forja"]:
 		if s.contains(x):
 			s = s.get_slice(x, 0)
+	s = s.to_lower()
 	if s == "":
 		return ""
+	if s.begins_with("http://") and not s.trim_prefix("http://").contains(":"):  # sin puerto: cifrado si es de Internet
+		s = s.trim_prefix("http://")
 	if not s.contains("://"):
 		var h := s.get_slice(":", 0)
 		var local := h == "localhost" or h.begins_with("192.168.") or h.begins_with("10.") or h.begins_with("127.") or h.ends_with(".local")
@@ -150,6 +160,36 @@ func conocida() -> bool:
 
 func pon_conocida(x: bool) -> void:
 	_guarda("alta", x)
+
+
+## ¿Nunca se ha entrado en esta dirección desde aquí?
+func sin_usar() -> bool:
+	return not _carga().has_section_key(_secc(), "dev")
+
+
+## Cuentas que este teléfono tiene en otras direcciones, la última primero.
+func otras() -> Array[Dictionary]:
+	var l: Array[Dictionary] = []
+	var yo := _secc()
+	var antes := yo.trim_suffix(String(_v.servidor))
+	for s: String in _carga().get_sections():
+		if s != yo and s.begins_with(antes) and (antes != "" or not s.begins_with("perfil=")) and _carga().get_value(s, "alta", false):
+			l.push_front({"s": s, "dev": str(_carga().get_value(s, "dev", ""))})
+	return l.slice(0, 6)
+
+
+## El servidor de la sección `s` es el mismo que este: se sigue con la misma cuenta.
+func adopta(s: String) -> void:
+	_guarda("dev", _carga().get_value(s, "dev", ""))
+	_guarda("fuera", _carga().get_value(s, "fuera", false))
+	_guarda("alta", true)
+
+
+func directorio() -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("directorio="):
+			return a.trim_prefix("directorio=")
+	return DIRECTORIO
 
 
 func _secc() -> String:

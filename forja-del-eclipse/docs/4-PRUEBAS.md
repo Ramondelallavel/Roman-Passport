@@ -183,4 +183,5 @@ tools/pruebas/red_mala.py --help                                 # imita una mal
 # Guiones y datos del cliente
 godot --headless --path client res://pruebas/compila.tscn
 godot --headless --path client res://pruebas/tipos.tscn
+XDG_DATA_HOME=$(mktemp -d) godot --headless --path client res://pruebas/direcciones.tscn   # direcciones e identidades
 ```

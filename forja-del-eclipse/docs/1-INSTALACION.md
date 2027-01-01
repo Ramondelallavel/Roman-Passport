@@ -122,7 +122,8 @@ Sin eso, si pierde el teléfono pierde la cuenta.
    terminal: `forja direccion mireino.duckdns.org`.) Antes comprueba que el nombre ya apunta a tu servidor.
 
 El certificado del dominio se obtiene solo. Al hacerlo, el APK de la página de descarga se vuelve a preparar con la
-dirección nueva; **los teléfonos que ya tenían el juego siguen funcionando** mientras no cambie la IP.
+dirección nueva; **los teléfonos que ya tenían el juego siguen funcionando** mientras no cambie la IP, y cuando se actualicen
+pasarán a la dirección nueva **con su misma cuenta**.
 
 Si sabes el nombre desde el principio, ponlo en `DOMINIO='…'` al instalar y te ahorras este paso.
 

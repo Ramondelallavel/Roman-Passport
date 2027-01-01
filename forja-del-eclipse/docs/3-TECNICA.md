@@ -72,6 +72,17 @@ producción.
 - El sitio en la partida se reserva **180 s** (90 en regiones). Al volver recibe el mapa y el estado completos.
 - Tras reiniciar el servidor, las cuentas y el progreso siguen; las partidas en curso se cierran y se entra de nuevo.
 
+### Identidad del teléfono y cambios de dirección
+
+- Al instalarse, el juego crea un identificador al azar; con él entra sin pedir nada. Se guarda cifrado y por dirección de
+  servidor, con una copia de seguridad del archivo.
+- La dirección sale, por este orden, de lo que haya escrito el jugador, de la grabada en el APK y del archivo público `servidor.txt`
+  (`Config.DIRECTORIO`). Un APK nuevo con otra dirección grabada manda sobre la anterior.
+- Si la dirección es nueva para el teléfono pero ya tiene cuentas en otras, pregunta a `/forja/conozco` enviando solo un **resumen**
+  del identificador. El servidor responde con otro resumen que incluye un número al azar y su propia dirección pública: no se puede
+  calcular sin conocer el identificador, ni un servidor ajeno puede pedírselo al auténtico para hacerse pasar por él. Si cuadra, el
+  teléfono sigue con la misma cuenta.
+
 ### Protocolo
 
 - **Operaciones de cuenta**: RPC de Nakama `fe_<operación>` con `{"k": clave, "d": datos}` → `{"r": resultado, "s": cambios}`
