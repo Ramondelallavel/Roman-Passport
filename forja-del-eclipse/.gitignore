@@ -18,5 +18,7 @@ despliegue/.env
 despliegue/.env.nuevo
 despliegue/copias/
 despliegue/descargas/
+despliegue/ordenes/
+despliegue/hecho/
 despliegue/compose.override.yml
 .anterior/

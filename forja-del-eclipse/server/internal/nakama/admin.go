@@ -135,6 +135,16 @@ func (m *Modulo) administra(ctx context.Context, quien string, o *Orden) (any, e
 			m.Anuncia("anuncio", map[string]any{"k": juego.AvAnuncio, "t": t})
 		}
 		return x, m.ajustes(ctx)
+	case "maquina": // sin V, solo consulta
+		if o.V != "" {
+			if err := laMaquina.pide(o.V, time.Now()); err != nil {
+				return nil, err
+			}
+			if err := m.J.Audita(ctx, quien, "servidor", "", map[string]any{"orden": o.V}); err != nil {
+				return nil, err
+			}
+		}
+		return laMaquina.mira(time.Now()), nil
 	case "version_min":
 		if err := m.J.PonAjuste(ctx, quien, "version_min", strings.TrimSpace(o.V)); err != nil {
 			return nil, err

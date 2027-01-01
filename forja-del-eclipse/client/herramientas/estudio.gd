@@ -298,8 +298,10 @@ func _clases(p: Array) -> void:
 	const LK := {"barbaro": [0, 1, 4, 6, 7], "caballero": [0, 1, 0, 1, 0], "asesino": [1, 1, 2, 0, 1], "mago": [0, 1, 4, 7, 6], "cazador": [1, 2, 3, 6, 0], "paladin": [1, 0, 8, 4, 0], "nigromante": [0, 6, 5, 0, 1], "druida": [1, 3, 6, 2, 0], "forjarrunas": [0, 4, 7, 0, 3], "segador": [1, 0, 1, 7, 2]}
 	const NV := {"barbaro": 4, "caballero": 3, "asesino": 5, "mago": 4, "cazador": 4, "paladin": 4, "nigromante": 5, "druida": 4, "forjarrunas": 4, "segador": 5}
 	const SIN_YELMO := ["barbaro", "paladin", "forjarrunas", "druida"]   # a cara descubierta
+	# arma y accesorio a juego con cada clase
+	const AR := {"barbaro": ["gran_hacha", 6, "trofeo", 5], "caballero": ["espada", 8, "escudo", 2], "asesino": ["dagas", 7, "veneno", 4], "mago": ["baston", 4, "orbe", 7], "cazador": ["arco", 8, "carcaj", 2], "paladin": ["maza", 8, "escudo", 1], "nigromante": ["guadana", 5, "grimorio", 5], "druida": ["baston", 3, "totem", 3], "forjarrunas": ["gran_martillo", 6, "runa", 6], "segador": ["guadana", 7, "farol", 7]}
 	# giro de la cámara, altura del centro (partes de la estatura) y campo vertical en metros
-	const VI := {"barbaro": [.30, .70, 1.30], "caballero": [-.30, .72, 1.30], "asesino": [.20, .73, 1.24], "mago": [-.30, .72, 1.45], "cazador": [.42, .74, 1.35], "paladin": [-.34, .74, 1.36], "nigromante": [-.32, .74, 1.32], "druida": [-.35, .76, 1.40], "forjarrunas": [-.25, .70, 1.30], "segador": [-.28, .72, 1.34]}
+	const VI := {"barbaro": [.30, .70, 1.30], "caballero": [.50, .72, 1.34], "asesino": [.20, .73, 1.24], "mago": [-.30, .72, 1.45], "cazador": [.42, .74, 1.35], "paladin": [.48, .75, 1.34], "nigromante": [-.32, .74, 1.32], "druida": [-.35, .76, 1.40], "forjarrunas": [.40, .72, 1.34], "segador": [-.28, .72, 1.34]}
 	for i in Datos.lista_clases.size():
 		if i % p[1] != p[0]:
 			continue
@@ -313,7 +315,7 @@ func _clases(p: Array) -> void:
 		for q in Aspecto.PIEZAS:
 			if q != "yelmo" or not c.id in SIN_YELMO:
 				eq[q] = [n]
-		f.viste(c.id, {"g": k[0], "s": k[1], "h": k[2], "hc": k[3], "f": k[4]}, eq, [c.weapons[0], 7 if c.id != "barbaro" else 5], [c.off, 6])
+		f.viste(c.id, {"g": k[0], "s": k[1], "h": k[2], "hc": k[3], "f": k[4]}, eq, [AR[c.id][0], AR[c.id][1]], [AR[c.id][2], AR[c.id][3]])
 		await _espera(f)
 		f.loco("calma")
 		for z in 40:

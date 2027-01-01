@@ -9,8 +9,10 @@ import (
 	"encoding/json"
 	"html"
 	"io"
+	"io/fs"
 	"net"
 	"net/http"
+	"path"
 	"regexp"
 	"sort"
 	"strings"
@@ -22,7 +24,7 @@ import (
 	"forja/internal/seguro"
 )
 
-//go:embed web/*.html
+//go:embed web/*.html web/*.jpg web/*.webp web/*.png
 var paginas embed.FS
 
 // Páginas y datos públicos del servidor, en el mismo puerto que el juego:
@@ -31,6 +33,7 @@ var paginas embed.FS
 //	GET  /forja/estado         estado del servidor (lo consulta el juego antes de iniciar sesión)
 //	GET  /forja/datos/<x>.json contenido del juego, para actualizarlo sin reinstalar
 //	GET  /forja/unirse/<cod>   invitación a una sala
+//	GET  /forja/arte/<x>       imágenes de estas páginas
 //	GET  /forja/privacidad     política de privacidad
 //	GET  /forja/borrar         borrado de cuenta (también con POST)
 //	GET  /forja/panel          panel de administración
@@ -63,7 +66,7 @@ func (m *Modulo) pagina(w http.ResponseWriter, cod int, nombre string, v map[str
 	}
 	marca, _ := paginas.ReadFile("web/estilo.html")
 	s := strings.Replace(string(b), "{{estilo}}", string(marca), 1)
-	x := map[string]string{"nombre": m.cfg.Nombre, "contacto": m.cfg.Contacto, "apk": m.cfg.APK, "url": m.cfg.URL, "version": Version}
+	x := map[string]string{"nombre": m.cfg.Nombre, "contacto": m.cfg.Contacto, "apk": m.cfg.APK, "url": m.cfg.URL, "version": Version, "logoalto": logoAlto}
 	if x["contacto"] == "" {
 		x["contacto"] = "la persona que administra este servidor"
 	}
@@ -83,6 +86,9 @@ func (m *Modulo) pagina(w http.ResponseWriter, cod int, nombre string, v map[str
 	w.WriteHeader(cod)
 	_, _ = io.WriteString(w, strings.NewReplacer(p...).Replace(s))
 }
+
+// alto del logotipo cuando mide 900 de ancho (evita saltos mientras carga la página)
+const logoAlto = "498"
 
 var salaOK = regexp.MustCompile(`^[A-Za-z0-9]{4,8}$`)
 
@@ -148,6 +154,19 @@ func (m *Modulo) registraWeb(ini runtime.Initializer) error {
 				return
 			}
 			m.pagina(w, 200, "unirse.html", map[string]string{"cod": strings.ToUpper(c)})
+		}, []string{"GET"}},
+		{"/forja/arte/{f}", func(w http.ResponseWriter, r *http.Request) {
+			n := strings.TrimPrefix(r.URL.Path, "/forja/arte/")
+			b, err := paginas.ReadFile("web/" + n)
+			if err != nil || strings.HasSuffix(n, ".html") || !fs.ValidPath(n) {
+				http.NotFound(w, r)
+				return
+			}
+			h := w.Header()
+			h.Set("Content-Type", map[string]string{".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}[path.Ext(n)])
+			h.Set("X-Content-Type-Options", "nosniff")
+			h.Set("Cache-Control", "public, max-age=86400")
+			_, _ = w.Write(b)
 		}, []string{"GET"}},
 		{"/forja/privacidad", func(w http.ResponseWriter, r *http.Request) { m.pagina(w, 200, "privacidad.html", nil) }, []string{"GET"}},
 		{"/forja/borrar", m.webBorrar, []string{"GET", "POST"}},

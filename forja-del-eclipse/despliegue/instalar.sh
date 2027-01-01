@@ -31,7 +31,7 @@ if [ ! -f "$D/despliegue/compose.yml" ]; then
 	di "Descargando el juego"
 	T=$(mktemp -d); curl -fsSL --retry 5 "$FUENTE" | tar xz -C "$T"
 	N=$(find "$T" -maxdepth 3 -type d -name forja-del-eclipse | head -1); [ -n "$N" ] || mal "La descarga no contiene el juego"
-	mkdir -p "$D"; cp -a "$N/server" "$N/despliegue" "$D/"; mkdir -p "$D/despliegue/descargas/partes" "$D/despliegue/copias"
+	mkdir -p "$D"; cp -a "$N/server" "$N/despliegue" "$D/"; mkdir -p "$D"/despliegue/{descargas/partes,copias,ordenes,hecho}
 	cp "$N"/entrega/forja-del-eclipse.apk* "$D/despliegue/descargas/partes/" 2>/dev/null || true
 	rm -rf "$T"
 fi

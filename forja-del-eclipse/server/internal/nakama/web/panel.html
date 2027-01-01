@@ -17,6 +17,8 @@ th,td{border-bottom:1px solid #3a2d1c;padding:.35rem .5rem;text-align:left;verti
 #msg.mal{background:#7c2320}
 .pel button{background:linear-gradient(#a83a32,#6e1f1b)}
 .mini{padding:.2rem .6rem;font-size:.85rem}
+pre{background:#0e0b12;border:1px solid #4a3820;border-radius:8px;padding:.7rem .9rem;max-height:20rem;overflow:auto;white-space:pre-wrap;word-break:break-word;font:.85rem/1.5 ui-monospace,Consolas,monospace}
+pre:empty{display:none}
 </style></head><body><main>
 <h1>Panel de administración</h1><p class="sub">Servidor «{{nombre}}» · versión {{version}}</p>
 <form id="entra" class="caja"><label for="cl">Contraseña del panel</label><input id="cl" type="password" autocomplete="current-password" required><p><button>Entrar</button></p></form>
@@ -34,6 +36,12 @@ th,td{border-bottom:1px solid #3a2d1c;padding:.35rem .5rem;text-align:left;verti
 <section id="s-avisos" class="caja"><h2>Aviso inmediato</h2><p>Aparece en pantalla a todos los conectados.</p><input id="an" maxlength="200"><p><button data-f="anuncia">Anunciar</button></p><h2>Noticia de entrada</h2><p>Se muestra al iniciar el juego. Déjala vacía para quitarla.</p><label for="nt">Título</label><input id="nt" maxlength="80"><label for="nx">Texto</label><textarea id="nx" rows="4" maxlength="1200"></textarea><p><button data-f="noticia">Publicar</button></p></section>
 <section id="s-denuncias" class="caja"><h2>Denuncias pendientes</h2><p><button data-f="denuncias">Actualizar</button></p><div id="r-denuncias" class="tabla"></div></section>
 <section id="s-vigilancia" class="caja"><h2>Vigilancia</h2><p>Quién ha ganado más oro en las últimas 24 horas y qué ha hecho la administración.</p><p><button data-f="sospechas">Ganancias del día</button> <button data-f="auditoria">Registro de administración</button></p><div id="r-vigilancia" class="tabla"></div></section>
+<section id="s-maquina" class="caja"><h2>Servidor</h2><p id="mqno" hidden>Esta instalación solo se administra desde la terminal del servidor, con la orden «forja».</p>
+<div id="mqsi"><p>Al actualizar se guarda antes una copia de seguridad y se avisa a los jugadores; si la versión nueva falla, vuelve sola la anterior.</p>
+<p><button data-f="mqActualiza">Instalar la última versión</button> <button data-f="mqCopia">Hacer una copia ahora</button></p>
+<p class="pel"><button data-f="mqReinicia">Reiniciar el juego</button> <button data-f="mqVuelve">Volver a la versión anterior</button></p></div>
+<p id="mqest" class="aviso" role="status"></p><pre id="mqlog"></pre>
+<h2>Copias de seguridad</h2><p>Se hace una cada madrugada y se comprueba que funciona. Para descargarlas te pedirá el usuario <b>forja</b> y la contraseña del panel.</p><div id="r-copias" class="tabla"></div></section>
 </div><div id="msg" role="status"></div>
 <script>
 (function(){
@@ -50,6 +58,20 @@ function estado(){return pide({que:'estado'}).then(function(e){$('est').textCont
  $('vm').value=e.min||'';if(e.noticia){$('nt').value=e.noticia.titulo||'';$('nx').value=e.noticia.texto||''}})}
 function lista(id,l){var s=$(id);s.textContent='';l.forEach(function(p){var o=document.createElement('option');o.value=p[0];o.textContent=p[1];s.appendChild(o)})}
 var v=function(i){return $(i).value.trim()};
+// servidor: se pregunta cada pocos segundos, también mientras se reinicia
+var MQ={actualizar:'Instalando la última versión',copia:'Haciendo una copia',reiniciar:'Reiniciando el juego',volver:'Volviendo a la versión anterior',restaurar:'Restaurando una copia'},mqT,mqOcupada=false;
+function manda(o){return pide({que:'maquina',v:o}).then(pintaMq)}
+function pintaMq(q){var w=q.trabajo,n=w?MQ[w.que.split(':')[0]]||w.que:'';
+ $('mqno').hidden=q.lista;$('mqsi').hidden=!q.lista;
+ if(mqOcupada&&!q.ocupada&&w)di(n+(w.ok?': terminado':': ha fallado'),!w.ok);
+ mqOcupada=q.ocupada;
+ $('mqest').textContent=q.ocupada?(w&&!w.fin?n+'…':'Orden enviada…'):w?n+': '+(w.ok?'terminado':'ha fallado')+' · '+new Date(w.fin*1000).toLocaleString('es'):'';
+ var l=$('mqlog'),bajo=l.scrollTop+l.clientHeight>l.scrollHeight-30;if(l.textContent!==(q.registro||'')){l.textContent=q.registro||'';if(bajo)l.scrollTop=l.scrollHeight}
+ document.querySelectorAll('#s-maquina button').forEach(function(b){b.disabled=q.ocupada});
+ var k=q.copias.map(function(c){return c.archivo}).join();if($('r-copias').getAttribute('data-k')!==k+q.lista){$('r-copias').setAttribute('data-k',k+q.lista);
+  pinta('r-copias',q.copias.map(function(c){return{Copia:c.archivo.replace('.dump',''),Fecha:new Date(c.at*1000).toLocaleString('es'),'Tamaño':(c.bytes/1048576).toFixed(2)+' MB',f:c.archivo}}).map(function(c){Object.defineProperty(c,'f',{enumerable:false,value:c.f});return c}),function(c){var d=document.createElement('div'),a=document.createElement('a');a.className='boton mini';a.href='/copias/'+c.f;a.textContent='Descargar';a.setAttribute('download','');d.appendChild(a);
+   if(q.lista){var b=document.createElement('button');b.className='mini';b.textContent='Restaurar';b.style.marginLeft='.4rem';b.onclick=function(){if(prompt('TODO el progreso volverá a como estaba en esta copia ('+c.Fecha+'). Antes se guarda una copia de lo actual. Escribe SI para continuar')!=='SI')return;manda('restaurar:'+c.f).catch(function(e){di(e.message,1)})};d.appendChild(b)}return d})}}
+function vigila(){clearTimeout(mqT);if(!$('s-maquina').classList.contains('on'))return;pide({que:'maquina'}).then(pintaMq).catch(function(e){$('mqest').textContent=mqOcupada?'El servidor se está reiniciando…':e.message}).then(function(){mqT=setTimeout(vigila,mqOcupada?2500:15000)})}
 function consulta(que,donde){return function(){return pide({que:que,a:v('qn')}).then(function(l){pinta(donde,l)})}}
 var F={
  mantOn:function(){return pide({que:'mantenimiento',on:true,texto:v('mt')}).then(estado)},
@@ -64,9 +86,13 @@ var F={
  anuncia:function(){return pide({que:'anuncia',texto:v('an')})},
  noticia:function(){return pide({que:'noticia',asunto:v('nt'),texto:v('nx')})},
  denuncias:function(){return pide({que:'denuncias'}).then(function(l){pinta('r-denuncias',l,function(f){var b=document.createElement('button');b.className='mini';b.textContent='Revisada';b.onclick=function(){pide({que:'atiende',id:f.id}).then(F.denuncias).catch(function(e){di(e.message,1)})};return b})})},
+ mqActualiza:function(){if(!confirm('Se instalará la última versión. El juego se reiniciará y los jugadores volverán a entrar solos. ¿Continuar?'))return;return manda('actualizar')},
+ mqCopia:function(){return manda('copia')},
+ mqReinicia:function(){if(!confirm('¿Reiniciar el juego ahora? El progreso se guarda antes de apagar.'))return;return manda('reiniciar')},
+ mqVuelve:function(){if(!confirm('Volverá la versión del servidor anterior a la última actualización. El progreso no se toca. ¿Continuar?'))return;return manda('volver')},
  sospechas:consulta('sospechas','r-vigilancia'),auditoria:consulta('auditoria','r-vigilancia')};
 document.addEventListener('click',function(e){var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(!f)return;e.preventDefault();var p=F[f]();if(p)p.then(function(){if(f!=='regala')di('Hecho')}).catch(function(e){di(e.message,1)})});
-[['estado','Estado'],['jugador','Jugadores'],['regalos','Regalos'],['avisos','Avisos'],['denuncias','Denuncias'],['vigilancia','Vigilancia']].forEach(function(p){var b=document.createElement('button');b.textContent=p[1];b.onclick=function(){document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id==='s-'+p[0])});document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x===b)});if(p[0]==='denuncias')F.denuncias();if(p[0]==='estado')estado()};$('nav').appendChild(b)});
+[['estado','Estado'],['jugador','Jugadores'],['regalos','Regalos'],['avisos','Avisos'],['denuncias','Denuncias'],['vigilancia','Vigilancia'],['maquina','Servidor']].forEach(function(p){var b=document.createElement('button');b.textContent=p[1];b.onclick=function(){document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id==='s-'+p[0])});document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x===b)});if(p[0]==='denuncias')F.denuncias();if(p[0]==='estado')estado();if(p[0]==='maquina')vigila()};$('nav').appendChild(b)});
 function abre(){return estado().then(function(){return pide({que:'catalogo'})}).then(function(c){lista('rc',c.cur);lista('rm',c.mat);lista('rh',c.cofre);sessionStorage.setItem('clave',clave);$('entra').hidden=true;$('todo').hidden=false;document.querySelector('nav button').click()})}
 $('entra').onsubmit=function(e){e.preventDefault();clave=$('cl').value;abre().catch(function(x){di(x.message,1)})};
 if(clave)abre().catch(function(){clave=''});

@@ -417,14 +417,15 @@ def monta():
     fr = np.clip(1 - t, 0, 1)
     nie = np.clip(ss(.50, 1.0, fr + .55 * n1 + .25 * n2), 0, 1) * .80
     ba = np.exp(-np.maximum(z - .1, 0) / .55) * np.clip(.12 + .55 * n2 + .25 * n1, 0, 1) * (1 - w['desierto'] * .9) * .75
-    f = np.clip(1 - (1 - nie) * (1 - ba), 0, .93)[..., None]
+    ob = ss(.45, .95, z) * ss(.70, .76, px) * ss(.44, .52, py)                            # islas y ciudadela: por delante de la bruma y del halo
+    f = (np.clip(1 - (1 - nie) * (1 - ba), 0, .93) * (1 - .9 * ob))[..., None]
     c = c * (1 - f) + (bru * .42 * (1 + .9 * n2)[..., None] + hexa('#0d0b18') * .35) * f
     # el sol negro sobre el Reino del Eclipse
     ex, ey, er = .925, .575, .0235
     e = np.hypot(px - ex, (py - ey) * 9 / 16) / er
     an = np.arctan2((py - ey) * 9 / 16, px - ex)
     hi = ruido(H, W, 1., 77, 5, .6, wx=an * 4.5, wy=np.log(e + .2) * .55) * .5 + .5
-    c = c + hexa('#a56bff') * (np.where(e > .97, np.exp(-(e - 1) * .85) * (.3 + 1.2 * hi ** 2), 0) * 1.5)[..., None] + hexa('#f0dcff') * (np.where(e > .97, np.exp(-np.abs(e - 1) * 16), 0) * 3.2)[..., None]
+    c = c + hexa('#a56bff') * (np.where(e > .97, np.exp(-(e - 1) * .85) * (.3 + 1.2 * hi ** 2), 0) * 1.5 * (1 - .88 * ob))[..., None] + hexa('#f0dcff') * (np.where(e > .97, np.exp(-np.abs(e - 1) * 16), 0) * 3.2)[..., None]
     di = ss(1.02, .98, e)[..., None]
     c = c * (1 - di) + hexa('#07050e') * di
     c = c + L.pavesas(H, W, 130, 3, hexa('#ff7a2e'), 2.2, (.53, .55, .77, 1), (.4, 1.3), 1.)
@@ -439,7 +440,9 @@ def monta():
     k = W / 2048
     p = L.kuwahara(g, max(2, round(3 * k)), 5.)
     g = p * .6 + g * .4
-    g = np.clip(g + (g - L.borra(g, 1.4 * k)) * .6, 0, 1)
+    g = np.clip(g + (g - L.borra(g, 1.4 * k)) * .6 + (g - L.borra(g, 16 * k)) * .22, 0, 1)
+    g = g * .68 + g * g * (3 - 2 * g) * .32                                               # contraste
+    lu = (g @ np.array([.3, .59, .11], np.float32))[..., None]; g = np.clip(lu + (g - lu) * 1.12, 0, 1)
     from PIL import Image
     Image.fromarray((g * 255 + .5).astype(np.uint8)).save(A.sal, quality=94, subsampling=0)
 

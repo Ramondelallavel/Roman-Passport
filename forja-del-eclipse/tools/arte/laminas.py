@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Reúne las fotos del estudio (client/herramientas/estudio.tscn) en láminas para la interfaz y
-prepara la portada, el fondo, el mapa del mundo y los iconos de la aplicación. Las dos pinturas (portada y mapa) están en fuentes/.
+prepara la portada, el fondo, el mapa del mundo y los iconos de la aplicación. Las dos
+ilustraciones (portada.py y mapa_mundo.py) están en fuentes/.
     python3 laminas.py [pintura de portada]
 Escribe en salida/ui/ (láminas) y en client/ (iconos de la aplicación)."""
 import glob, json, math, os, sys
@@ -128,6 +129,11 @@ def guarda(c, al, ruta, lado):
     Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype(np.uint8)).resize((lado, lado), Image.LANCZOS).save(ruta)
 
 
+# dónde está la cabeza en la carta de cada clase: centro (partes del ancho y del alto) y lado del recorte (partes del ancho)
+BUSTO = {"barbaro": (.43, .215, .60), "caballero": (.43, .265, .60), "asesino": (.47, .265, .60), "mago": (.49, .235, .66), "cazador": (.46, .285, .58), "paladin": (.44, .31, .60),
+         "nigromante": (.50, .255, .66), "druida": (.535, .295, .56), "forjarrunas": (.44, .255, .58), "segador": (.44, .225, .62)}
+
+
 def iconos_app():
     N = 1024
     esp, mar = ES + "grandes/a_espada_8.png", ES + "grandes/a_gran_martillo_8.png"
@@ -169,7 +175,8 @@ if __name__ == "__main__":
     for f in C:   # busto de cada clase, recortado de su carta
         a = Image.open(f)
         w = a.width
-        q = a.crop((int(w * .16), int(w * .02), int(w * .84), int(w * .70)))
+        x, y, l = BUSTO.get(os.path.basename(f)[2:-4], (.5, .28, .60))
+        q = a.crop((int((x - l / 2) * w), int(y * a.height - l / 2 * w), int((x + l / 2) * w), int(y * a.height + l / 2 * w)))
         q.save("/tmp/_busto.png")
         R.append(("r_" + os.path.basename(f)[:-4], lee("/tmp/_busto.png", 160)))
     os.remove("/tmp/_busto.png")

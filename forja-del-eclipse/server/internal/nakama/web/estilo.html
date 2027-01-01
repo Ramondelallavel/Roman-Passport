@@ -1,13 +1,17 @@
+<link rel="icon" href="/forja/arte/icono.png"><meta name="theme-color" content="#0b0a10">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;font:16px/1.6 Georgia,"Times New Roman",serif;background:#0b0a10 radial-gradient(1200px 600px at 50% -10%,#3a1d10 0,#140d14 45%,#0b0a10 75%) no-repeat;color:#e9dfcb;min-height:100vh}
 main{max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
 h1{font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.15;letter-spacing:.04em;color:#f4c773;margin:0 0 .3em;text-shadow:0 2px 12px #000}
 h2{color:#e6b765;font-size:1.25rem;margin:1.8em 0 .4em}
 .sub{color:#b9a88a;margin:0 0 1.6em}
 .caja{background:#17131bcc;border:1px solid #6b4e2a;border-radius:10px;padding:1.1rem 1.25rem;box-shadow:0 0 0 1px #000 inset,0 10px 30px #0008}
+.caja h2:first-child{margin-top:0}
 .boton,button{display:inline-block;font:inherit;font-weight:bold;color:#fff;background:linear-gradient(#3f72c4,#23488a);border:1px solid #d9a855;border-radius:8px;padding:.65rem 1.3rem;text-decoration:none;cursor:pointer}
+.boton,button{margin:.15rem .1rem}
 .boton:hover,button:hover{filter:brightness(1.15)}
 .cod{font:bold 2.4rem/1.2 ui-monospace,Consolas,monospace;letter-spacing:.25em;color:#ffd98a}
 label{display:block;margin:.9em 0 .25em;color:#d7c39b}
@@ -15,4 +19,15 @@ input,textarea,select{font:inherit;width:100%;color:#f3ead8;background:#0e0b12;b
 a{color:#f0bf6a}
 .aviso{color:#ffd98a;font-weight:bold}
 footer{margin-top:3rem;color:#8d7f68;font-size:.88rem}
+/* portada */
+.cartel{position:relative;min-height:min(66vh,40rem);display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;padding:clamp(1rem,4vw,3rem) clamp(1rem,5vw,4.5rem);background:#0b0a10 url(/forja/arte/portada.jpg) 50% 20%/cover no-repeat}
+.cartel:after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(#0b0a1000,#0b0a10);pointer-events:none}
+.cartel img{position:relative;z-index:1;width:min(27rem,62vw);height:auto;filter:drop-shadow(0 6px 24px #000c)}
+.cartel+main{padding-top:0;margin-top:-4.5rem;position:relative;z-index:2;text-align:center}
+.cartel+main .caja{text-align:left}
+.grande{font-size:1.25rem;padding:.85rem 2rem;background:linear-gradient(#e2a63a,#a25c12);border-color:#ffe1a0;color:#1c0e02;text-shadow:0 1px #ffe9b880;box-shadow:0 6px 26px #e2821a55}
+.capturas{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.7rem;margin:1.6rem 0}
+.capturas img{width:100%;height:auto;border-radius:8px;border:1px solid #6b4e2a;display:block}
+.datos{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.6rem;margin:1.4rem 0;padding:0;list-style:none;color:#cdbb97}
+.datos b{color:#ffd98a;font-size:1.25rem}
 </style>

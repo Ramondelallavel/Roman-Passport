@@ -1,14 +1,20 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invitación · Forja del Eclipse</title>
-{{estilo}}</head><body><main>
+<meta property="og:type" content="website"><meta property="og:title" content="¡Únete a mi partida! Código {{cod}}"><meta property="og:description" content="Forja del Eclipse: Reinos de Guerra. Abre el juego, entra en Multijugador y escribe el código."><meta property="og:image" content="{{url}}/forja/arte/tarjeta.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+{{estilo}}</head><body>
+<div class="cartel"><img src="/forja/arte/logo.webp" width="900" height="{{logoalto}}" alt="Forja del Eclipse: Reinos de Guerra"></div>
+<main>
 <h1>Te han invitado a una partida</h1>
-<p class="sub">Forja del Eclipse: Reinos de Guerra</p>
 <div class="caja">
-<p>Abre el juego, entra en <b>Multijugador → Unirse con código</b> y escribe:</p>
-<p class="cod">{{cod}}</p>
+<p>Abre el juego, entra en <b>Multijugador → Unirse por código</b> y escribe:</p>
+<p class="cod" id="cod">{{cod}}</p>
+<p><button type="button" id="copia">Copiar el código</button> <a class="boton" href="/forja">Aún no tengo el juego</a></p>
 <p>El servidor es <b id="dir">{{url}}</b>.</p>
-<p><a class="boton" href="/forja">Aún no tengo el juego</a></p>
 </div>
-<script>var d=document.getElementById('dir');if(!d.textContent)d.textContent=location.origin</script>
+<script>
+var d=document.getElementById('dir');if(!d.textContent)d.textContent=location.origin
+var b=document.getElementById('copia');if(!navigator.clipboard)b.hidden=true
+b.onclick=function(){navigator.clipboard.writeText(document.getElementById('cod').textContent).then(function(){b.textContent='Copiado'})}
+</script>
 <footer>Forja del Eclipse: Reinos de Guerra · servidor {{version}} · <a href="/forja">Inicio</a> · <a href="/forja/privacidad">Privacidad</a> · <a href="/forja/borrar">Borrar mi cuenta</a></footer>
 </main></body></html>

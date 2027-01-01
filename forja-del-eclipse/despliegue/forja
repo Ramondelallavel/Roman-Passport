@@ -37,7 +37,7 @@ sano() { # espera a que el juego responda
 
 # huella de una versión: cambia si cambia cualquier archivo del servidor
 huella() {
-	(cd "$1" && find server despliegue -type f ! -name '.env*' ! -name compose.override.yml ! -path '*/copias/*' ! -path '*/descargas/*' -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-12)
+	(cd "$1" && find server despliegue -type f ! -name '.env*' ! -name compose.override.yml ! -path '*/copias/*' ! -path '*/descargas/*' ! -path '*/ordenes/*' ! -path '*/hecho/*' -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-12)
 }
 
 guarda_anterior() {
@@ -82,13 +82,75 @@ enciende() {
 	sano 180
 }
 
+# Servicio del sistema que obedece al panel: en cuanto el juego deja una orden escrita en «ordenes», ejecuta «forja
+# atiende». Sin systemd no se instala y el panel avisa de que hay que usar la terminal.
+servicio() {
+	local d=$PWD u=${UNIDADES:-/etc/systemd/system} t
+	mkdir -p ordenes hecho
+	if [ ! -d /run/systemd/system ] || [ ! -w "$u" ]; then
+		rm -f hecho/listo
+		return 0
+	fi
+	t=$(mktemp -d)
+	cat > "$t/forja-panel.path" <<-FIN
+		[Unit]
+		Description=Órdenes del panel de Forja del Eclipse
+		[Path]
+		PathExists=$d/ordenes/pide
+		[Install]
+		WantedBy=multi-user.target
+	FIN
+	cat > "$t/forja-panel.service" <<-FIN
+		[Unit]
+		Description=Ejecuta una orden del panel de Forja del Eclipse
+		After=docker.service
+		[Service]
+		Type=oneshot
+		Environment=HOME=/root
+		ExecStart=/bin/bash $d/forja atiende
+	FIN
+	if ! cmp -s "$t/forja-panel.path" "$u/forja-panel.path" || ! cmp -s "$t/forja-panel.service" "$u/forja-panel.service"; then
+		cp "$t"/forja-panel.* "$u/"
+		systemctl daemon-reload
+	fi
+	rm -rf "$t"
+	if systemctl enable --now forja-panel.path >/dev/null 2>&1; then touch hecho/listo; else rm -f hecho/listo; fi
+}
+
+apunta() { # orden inicio fin ok
+	printf '{"que":"%s","ini":%s,"fin":%s,"ok":%s}\n' "$@" > hecho/.estado
+	mv hecho/.estado hecho/estado.json
+}
+
+# ejecuta la orden que haya dejado el panel. Se vuelve a comprobar aquí: solo valen las de la lista
+atiende() {
+	local o f ini ok=true q
+	[ -e ordenes/pide ] || return 0
+	o=$(head -c 120 ordenes/pide 2>/dev/null | head -1 | tr -cd 'A-Za-z0-9:._-')
+	rm -rf ordenes/pide
+	case $o in
+	actualizar | volver | reiniciar | copia) q=("$o");;
+	restaurar:*)
+		f=${o#restaurar:}
+		[[ $f =~ ^[A-Za-z0-9][A-Za-z0-9_-]*\.dump$ ]] || mal "Orden no válida"
+		q=(restaurar "$f" --si);;
+	*) mal "Orden no válida";;
+	esac
+	ini=$(date +%s)
+	: > hecho/registro.txt
+	apunta "$o" "$ini" 0 false
+	./forja "${q[@]}" 2>&1 | sed -u 's/\x1b\[[0-9;]*m//g' >> hecho/registro.txt || ok=false
+	apunta "$o" "$ini" "$(date +%s)" "$ok"
+}
+
 arrancar() {
 	[ -f .env ] || mal "Falta el archivo .env. Ejecuta antes instalar.sh"
-	mkdir -p copias descargas/partes
+	mkdir -p copias descargas/partes ordenes hecho
 	di "Construyendo el servidor (la primera vez tarda unos minutos)…"
 	construye
 	di "Arrancando…"
 	enciende || { c logs --tail 40 juego; mal "El servidor no responde. Arriba tienes sus últimos mensajes"; }
+	servicio
 	di "Servidor en marcha: $(direccion)/forja"
 }
 
@@ -162,6 +224,7 @@ actualizar() {
 			di "Preparando la descarga del juego nuevo"
 			c exec -T juego sh -c '/nakama/marca -url "$FORJA_URL" -sal /descargas/forja-del-eclipse.apk /descargas/partes/forja-del-eclipse.apk*'
 		fi
+		servicio
 		di "Ya tienes la última versión del servidor"
 		return
 	fi
@@ -177,6 +240,7 @@ actualizar() {
 	panel '{"que":"anuncia","texto":"El servidor se actualiza en un minuto. Tu progreso está a salvo: vuelve a entrar enseguida"}' >/dev/null || true
 	sleep "${ESPERA:-60}"
 	enciende || { c logs --tail 40 juego; volver; mal "La versión nueva no arranca: se ha vuelto a la anterior"; }
+	./forja servicio
 	docker image prune -f >/dev/null
 	di "Actualizado a la versión $FORJA_IMAGEN"
 }
@@ -212,6 +276,8 @@ principal() {
 	restaurar) restaurar "${2:-}" "${3:-}";;
 	actualizar) actualizar "${2:-}";;
 	volver) volver;;
+	servicio) servicio;;
+	atiende) atiende;;
 	direccion)
 		if [ -z "${2:-}" ]; then direccion; else
 			pon DOMINIO "$2"
