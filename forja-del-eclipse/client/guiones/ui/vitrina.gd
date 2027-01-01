@@ -16,6 +16,7 @@ var _ancho := 0.0              ## envergadura de una criatura ancha: se aleja la
 var _ve := 0.0
 var _ce := .50
 var _pc := 0.0
+var _sin_armas := false
 var _arr := false
 var _piso: MeshInstance3D
 
@@ -160,6 +161,10 @@ func _process(d: float) -> void:
 		if _pc > 0.0:   # sigue a la cabeza, esté agachado o erguido
 			ob = ob.lerp(fig.transform * fig.cabeza(), smoothstep(0.0, 1.0, _pc))
 			fig.desarma(_pc > .5)
+			_sin_armas = true
+		elif _sin_armas:   # al volver (aunque sea de un salto, con pocos fotogramas) recupera lo que lleva
+			fig.desarma(false)
+			_sin_armas = false
 		var di := _ve / 2 / tan(deg_to_rad(cam.fov / 2))
 		cam.look_at_from_position(ob + Vector3(0, .10, 1).normalized() * di, ob)
 		cam.near = maxf(.05, di - 6)

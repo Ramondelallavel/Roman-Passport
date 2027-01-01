@@ -295,8 +295,9 @@ func _caja(f: Figura) -> AABB:
 func _clases(p: Array) -> void:
 	cam.projection = Camera3D.PROJECTION_PERSPECTIVE
 	cam.fov = 24
-	const LK := {"barbaro": [0, 2, 1, 2, 3], "caballero": [0, 1, 0, 1, 0], "asesino": [1, 1, 2, 0, 1], "mago": [0, 1, 4, 7, 6], "cazador": [1, 2, 3, 6, 0], "paladin": [0, 1, 2, 4, 0], "nigromante": [0, 6, 5, 0, 1], "druida": [1, 3, 6, 2, 0], "forjarrunas": [0, 4, 7, 0, 3], "segador": [1, 0, 1, 7, 2]}
+	const LK := {"barbaro": [0, 1, 4, 6, 7], "caballero": [0, 1, 0, 1, 0], "asesino": [1, 1, 2, 0, 1], "mago": [0, 1, 4, 7, 6], "cazador": [1, 2, 3, 6, 0], "paladin": [1, 0, 8, 4, 0], "nigromante": [0, 6, 5, 0, 1], "druida": [1, 3, 6, 2, 0], "forjarrunas": [0, 4, 7, 0, 3], "segador": [1, 0, 1, 7, 2]}
 	const NV := {"barbaro": 4, "caballero": 3, "asesino": 5, "mago": 4, "cazador": 4, "paladin": 4, "nigromante": 5, "druida": 4, "forjarrunas": 4, "segador": 5}
+	const SIN_YELMO := ["barbaro", "paladin", "forjarrunas", "druida"]   # a cara descubierta
 	# giro de la cámara, altura del centro (partes de la estatura) y campo vertical en metros
 	const VI := {"barbaro": [.30, .70, 1.30], "caballero": [-.30, .72, 1.30], "asesino": [.20, .73, 1.24], "mago": [-.30, .72, 1.45], "cazador": [.42, .74, 1.35], "paladin": [-.34, .74, 1.36], "nigromante": [-.32, .74, 1.32], "druida": [-.35, .76, 1.40], "forjarrunas": [-.25, .70, 1.30], "segador": [-.28, .72, 1.34]}
 	for i in Datos.lista_clases.size():
@@ -310,7 +311,8 @@ func _clases(p: Array) -> void:
 		var n: int = NV[c.id]
 		var eq := {}
 		for q in Aspecto.PIEZAS:
-			eq[q] = [n]
+			if q != "yelmo" or not c.id in SIN_YELMO:
+				eq[q] = [n]
 		f.viste(c.id, {"g": k[0], "s": k[1], "h": k[2], "hc": k[3], "f": k[4]}, eq, [c.weapons[0], 7 if c.id != "barbaro" else 5], [c.off, 6])
 		await _espera(f)
 		f.loco("calma")

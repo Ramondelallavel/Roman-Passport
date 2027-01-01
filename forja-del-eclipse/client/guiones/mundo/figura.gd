@@ -304,7 +304,7 @@ func _anclaje(hueso: String) -> BoneAttachment3D:
 ## Altura y posición de la cabeza en el espacio de la figura (para los primeros planos).
 func cabeza() -> Vector3:
 	var i := esq.find_bone("head") if esq else -1
-	return esq.transform * (esq.get_bone_global_pose(i) * Vector3(0, .085, 0)) if i >= 0 else Vector3(0, altura * .9, 0)
+	return esq.transform * (esq.get_bone_global_pose(i) * Vector3(0, .035, 0)) if i >= 0 else Vector3(0, altura * .9, 0)
 
 
 ## Esconde lo que lleva en las manos y a la espalda.

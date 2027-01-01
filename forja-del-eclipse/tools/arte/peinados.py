@@ -549,7 +549,7 @@ def corto(q, ho):
             if t0 is None:
                 continue
             h = np.array([-.0025, .0060 + .012 * ce * (k == 0), .0100 + .008 * ce * (k < 2), .0098 + .004 * ce * (k < 2), .0100 + .003 * al.random()])
-            P, M = _peina(c, x + ji(.03), t0 - sal + ji(6) * (k > 0), L * (.86 + .28 * al.random()) * (.72 + .28 * ce), h, ladea=.10 * ce)
+            P, M = _peina(c, x + ji(.04), t0 - sal + ji(20) * (k > 0), L * (.78 + .44 * al.random()) * (.72 + .28 * ce), h, ladea=.10 * ce)
             _mecha(q, P, M, w, .0110, 6, suave=2.0, raiz=.35, giro=ji(.4))
     for l in (-1, 1):     # costados y nuca, hacia atrás y abajo
         for y0, n, w, h, gi in ((.030, 10, .036, .0050, 10), (.070, 11, .038, .0068, 14)):
@@ -773,7 +773,7 @@ def _cola(q, D, v0, n, largo_, ancho, grosor, radio=.010, onda=.9):
         q.cinta(P, M, ancho * pe, grosor * np.maximum(pe, .12), suelta=np.clip(s * 1.1, 0, 1))
 
 
-def _recogido(q, D, zona=None, n1=26, n2=30, ancho=.036, h=.0075):
+def _recogido(q, D, zona=None, n1=34, n2=26, ancho=.036, h=.0075):
     """Todo el pelo tenso hacia el punto D."""
     c, al = q.c, q.al
 
@@ -782,7 +782,7 @@ def _recogido(q, D, zona=None, n1=26, n2=30, ancho=.036, h=.0075):
         # desde la frente no cruza la sien: sube antes de ir hacia atrás
         P, N = _tirante(q, o, D, a0, a1, 14, comba=-.050 * ss(88, 20, an) * ss(c.k[1] + .02, c.k[1] - .10, D[1]))
         P[0] -= N[0] * (a0 + .0022)
-        _mecha(q, P, N, ancho * (.92 + .2 * al.random()), g, 6, suave=6., raiz=.30, punta=.42)
+        _mecha(q, P, N, ancho * (.92 + .2 * al.random()), g, 6, suave=6., raiz=.52, punta=.42)
     for an in np.linspace(-178, 178, n1):
         an += (al.random() - .5) * 4
         y = float(c.linea(np.array([abs(an)]))[0])
@@ -1057,10 +1057,10 @@ def barba(q, h):
         M = np.array(M)
         _mecha(q, np.array(P), M / np.linalg.norm(M, axis=1, keepdims=True), w, g, n, .4, 2.0, raiz=.55, giro=ji(.4))
     if h == 0:       # corta: mechoncitos pegados en tres filas
-        for s0, n, L, h0 in ((.62, 13, .022, .0062), (.36, 15, .025, .0088), (.10, 14, .024, .0086)):
+        for s0, n, L, h0 in ((.60, 17, .028, .0050), (.36, 18, .031, .0078), (.14, 17, .030, .0080)):
             for A in np.linspace(-64, 64, n):
                 a = abs(A)
-                cuelga(A + ji(5), s0, L * (.62 + .38 * ss(64, 25, a)) * (.85 + .3 * al.random()), .021 * (.75 + .25 * ss(64, 30, a)), .0060, 4, h0 * (.45 + .55 * ss(66, 20, a)), .08, .12)
+                cuelga(A + ji(5), s0 + ji(.10), L * (.62 + .38 * ss(64, 25, a)) * (.80 + .4 * al.random()), .0165 * (.75 + .25 * ss(64, 30, a)), .0046, 4, h0 * (.45 + .55 * ss(66, 20, a)), .08, .12)
     else:
         for s0, n, ab, L0, L1, w, g, h0, sale in ((.60, 15, 62, .026, .046, .029, .0105, .0095, .18), (.36, 13, 56, .032, .056, .029, .0115, .0130, .26), (.12, 9, 36, .050, .046, .026, .0105, .0150, .34)):
             for A in np.linspace(-ab, ab, n):
