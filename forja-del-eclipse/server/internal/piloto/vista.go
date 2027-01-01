@@ -263,7 +263,7 @@ func (v *Vista) Ev(l []any) {
 		v.bs[n(a, 0)] = &rayo{uid: n(a, 1), ang: f(a, 2), len: f(a, 3), w: f(a, 4), tEnd: v.T + f(a, 5), el: n(a, 6), turn: f(a, 7), t0: v.T}
 	case "bd":
 		if b := v.bs[n(a, 0)]; b != nil {
-			b.ang, b.len, b.t0 = f(a, 1), f(a, 2), v.T
+			b.ang, b.len, b.turn, b.t0 = f(a, 1), f(a, 2), f(a, 3), v.T
 		}
 	case "B-":
 		delete(v.bs, n(a, 0))

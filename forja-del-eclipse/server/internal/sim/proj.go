@@ -437,8 +437,16 @@ type Beam struct {
 	Until float64
 	Next  float64
 	Len   float64
+	V     float64 // giro en este momento, en grados por segundo
 	hits  map[*Unit]float64
 }
+
+// barrido es lo más deprisa (m/s) que un rayo persigue a su objetivo, a la altura de este. Un héroe corre a 4,7 o más: si el
+// giro fuera fijo en grados, de lejos barrería más deprisa de lo que nadie corre y los que luchan a distancia no podrían salir.
+const barrido = 3.2
+
+// sigue dice si el rayo persigue a su objetivo en vez de girar siempre hacia el mismo lado.
+func (b *Beam) sigue() bool { return b.S.Turn > 0 && b.S.Sty != "giro" }
 
 func (w *World) addBeam(e *Exec, s *content.Step, g Pose) {
 	n := max(1, s.N)
@@ -452,8 +460,11 @@ func (w *World) addBeam(e *Exec, s *content.Step, g Pose) {
 			}
 		}
 		b := &Beam{ID: w.obj(), U: e.U, E: e, S: s, D: g.D, Off: off, Until: w.T + s.Dur, Next: w.T + 0.05, Len: s.Len}
+		if !b.sigue() {
+			b.V = s.Turn
+		}
 		w.beams = append(w.beams, b)
-		w.ev("b", e.U.Pos, int(b.ID), e.U.ID, g.D+off, s.Len, s.W, s.Dur, int(w.elem(e, s)), s.Turn)
+		w.ev("b", e.U.Pos, int(b.ID), e.U.ID, g.D+off, s.Len, s.W, s.Dur, int(w.elem(e, s)), b.V)
 	}
 }
 
@@ -482,13 +493,15 @@ func (w *World) beamTick() {
 		if b.U.Kind == KPlayer {
 			b.D = b.U.Dir
 		} else if b.S.Turn != 0 {
-			if t := b.E.Tgt; t != nil && t.Alive() && b.S.Turn > 0 && b.S.Sty != "giro" {
-				d := angDiff(dirTo(b.U.Pos, t.Pos, b.D), b.D)
-				m := b.S.Turn * rad * DT
-				b.D += math.Max(-m, math.Min(m, d))
-			} else {
-				b.D += b.S.Turn * rad * DT
+			b.V = b.S.Turn
+			if b.sigue() {
+				b.V = 0
+				if t := b.E.Tgt; t != nil && t.Alive() {
+					m := math.Min(b.S.Turn, barrido*w.Diff.Spd/math.Max(1, b.U.Pos.Dist(t.Pos))/rad)
+					b.V = math.Max(-m, math.Min(m, angDiff(dirTo(b.U.Pos, t.Pos, b.D), b.D)/rad/DT))
+				}
 			}
+			b.D += b.V * rad * DT
 			b.U.Dir = b.D
 		}
 		if w.T >= b.Next {
@@ -498,7 +511,7 @@ func (w *World) beamTick() {
 			h.K, h.Sh, h.N, h.Full, h.Ang = content.KHit, content.ShLine, 1, false, 0
 			h.Len = w.alcance(b.U.Pos, d, b.S.Len)
 			g := Pose{b.U.Pos, d}
-			w.ev("bd", b.U.Pos, int(b.ID), d, h.Len)
+			w.ev("bd", b.U.Pos, int(b.ID), d, h.Len, b.V)
 			for _, t := range w.foes(b.U, &h, g, false) {
 				w.strike(b.E, &h, t, g, 1)
 			}

@@ -342,7 +342,7 @@ func salta_trampa(a: Array) -> void:
 
 
 # ───────────────────────── rayos sostenidos ─────────────────────────
-## b: id, unidad, ángulo, largo, ancho, dura, elemento, giro (°/s)
+## b: id, unidad, ángulo, largo, ancho, dura, elemento, giro (°/s; cambia con cada «bd», porque casi todos persiguen a alguien)
 func rayo(a: Array) -> void:
 	var id := int(a[0])
 	fin_rayo(id)
@@ -361,6 +361,7 @@ func rayo(a: Array) -> void:
 func gira_rayo(a: Array) -> void:
 	var b: Dictionary = rayos.get(int(a[0]), {})
 	if not b.is_empty():
+		b.giro = deg_to_rad(float(a[3]))
 		b.obj = float(a[1]) + (b.giro * Red.latencia if b.mal else 0.0)
 		b.l = float(a[2])
 

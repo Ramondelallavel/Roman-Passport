@@ -112,7 +112,7 @@ func (w *World) Sync(u *Unit) []Ev {
 		w.evTo(u, "tr", int(t.ID), t.P, t.S.R, t.Until-w.T, t.E.U.Team, t.E.U.ID, t.E.A.ID)
 	}
 	for _, b := range w.beams {
-		w.evTo(u, "b", int(b.ID), b.U.ID, b.D+b.Off, b.Len, b.S.W, b.Until-w.T, int(w.elem(b.E, b.S)), b.S.Turn)
+		w.evTo(u, "b", int(b.ID), b.U.ID, b.D+b.Off, b.Len, b.S.W, b.Until-w.T, int(w.elem(b.E, b.S)), b.V)
 	}
 	for _, x := range w.Units {
 		if x.B != nil && !x.Dead {

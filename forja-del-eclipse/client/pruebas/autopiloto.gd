@@ -34,11 +34,25 @@ var _veces := {}          ## objeto → veces que se ha intentado usar
 var _hasta := {}          ## objeto → no volver antes de…
 var _lado := 1.0
 var _estaba := false
+var _hace := {}           ## enemigo → última acción anunciada
+var _golpes: Array = []   ## últimos golpes recibidos: [instante, % de la vida, qué estaba haciendo quien lo dio]
 
 
 func _init(p: Partida) -> void:
 	pa = p
 	_lado = 1.0 if randf() < .5 else -1.0
+	# escucha lo que recibe la partida, para poder contar de qué muere
+	var ev_a: Callable = p._ev["a"]
+	var ev_d: Callable = p._ev["d"]
+	p._ev["a"] = func(a: Array, viejo: bool) -> void:
+		_hace[int(a[0])] = a[1]
+		ev_a.call(a, viejo)
+	p._ev["d"] = func(a: Array, viejo: bool) -> void:
+		if int(a[0]) == pa.yo and int(a[2]) & 96 == 0 and pa.u_yo:
+			_golpes.append([pa.efx.reloj, 100.0 * float(a[1]) / maxf(1.0, pa.u_yo.hpmax), _hace.get(int(a[4]) if a.size() > 4 else 0, "?") + (" (con el tiempo)" if int(a[2]) & 128 else "")])
+			if _golpes.size() > 14:
+				_golpes.pop_front()
+		ev_d.call(a, viejo)
 
 
 # ───────────────────────── caminos ─────────────────────────
@@ -391,7 +405,7 @@ func paso(d: float) -> void:
 			if not _estaba:
 				caidas += 1
 				var sala: Variant = pa.salas.find_key(1) if pa.salas is Dictionary else "-"
-				print("ROBOT cae en %s, sala %s, a manos %s; lleva %s" % [pa.pos_heroe().round(), sala, pa.hud._suelo._por, pa.u_yo.estados.keys() if pa.u_yo else []])
+				print("ROBOT cae en %s, sala %s, a manos %s; lleva %s; golpes: %s" % [pa.pos_heroe().round(), sala, pa.hud._suelo._por, pa.u_yo.estados.keys() if pa.u_yo else [], ", ".join(_golpes.map(func(g: Array) -> String: return "-%.0f%% %s hace %.1f s" % [g[1], g[2], pa.efx.reloj - g[0]]))])
 			_estaba = true
 			if pa.ac.reanima > 0 and _uso_t <= 0.0:
 				_uso_t = 1.0
@@ -513,6 +527,13 @@ func _decide() -> void:
 	if _esq <= 0.0 and pa.ac.esquivas > 0:
 		for x: Dictionary in pa.vue.avisos.values():
 			if int(x.a[14]) != pa.equipo and x.fin - t > 0.0 and x.fin - t < .25 and _golpe(x.a, p + _mv * vel * (x.fin - t), .5):
+				_esq = .5
+				esquivas += 1
+				pa.ac.pide(6, null, 0.0)
+				return
+		for b: Dictionary in pa.vue.rayos.values():
+			var q: Unidad = pa.unidades.get(b.uid)
+			if q and b.mal and b.fin - t > .5 and _mv != Vector2.ZERO and _dentro(2, q.srv, b.a, 0.0, 0.0, 0.0, b.l, b.w, 1, false, p, .3) and _dentro(2, q.srv, b.a + b.giro * .3, 0.0, 0.0, 0.0, b.l, b.w, 1, false, p + _mv * vel * .3, .3):
 				_esq = .5
 				esquivas += 1
 				pa.ac.pide(6, null, 0.0)
