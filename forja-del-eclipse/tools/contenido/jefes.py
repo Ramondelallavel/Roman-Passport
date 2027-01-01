@@ -179,12 +179,12 @@ J("b_zahir", "Zahir, Sumo Pirómano", "Boca del Sol Negro", "mazmorra", "desiert
   "Frágil pero móvil: no le des distancia. Cuando invoque llamas vivas, tócalas tú antes de que lleguen a él; te quemarán un poco, pero a él lo curarían.",
   "Aprendió a rezar en voz alta. Cuanto más alta la llama, más cerca el dios.", weak=["hie"], res={"fue": 80}, brk=0.9, music="jefe_desierto", mat="desierto")
 
-J("b_sekhara", "Sekhara, Reina Escorpión", "Señora de las Cenizas", "region", "desierto", "j_sekhara", 1.0, 2.6, 1.3, 1.2, 3.6, [
+J("b_sekhara", "Sekhara, Reina Escorpión", "Señora de las Cenizas", "region", "desierto", "j_sekhara", 1.0, 2.6, 1.3, 1.2, 3.2, [
     F(1.0, "La Reina Danza", "pin agu lluvia arena", say="Arrodillaos o romperé vuestras rodillas."),
     F(0.66, "La Reina Caza", "pin agu lluvia arena entierro nidada", say="¡Hijos, a la mesa!", enter=[invoca("m_escorpion", 3, 60)]),
     F(0.33, "La Reina Muere", "pin agu entierro duelo cristal furia", enter=[buff("enfurecido", 9999), dice("¡SI CAIGO, EL DESIERTO CAE CONMIGO!")])], [
     A("sek_pin", "Tenazas Reales", [arco(4.8, 80, 1.1), arco(4.8, 80, 1.1, at=0.3, rot=30), arco(4.8, 80, 1.1, at=0.6, rot=-30)], cast=0.55, cd=2.6, rng=4.2, anim="dual_a", k="pin"),
-    A("sek_agu", "Aguijón Imperial", [circulo(2.0, 2.4, o="target", at=0.75, el="nat", st=st("veneno", 8, n=4)), circulo(2.0, 2.0, o="target", at=1.35, el="nat", st=st("veneno", 8, n=4), dmin=1)], cast=0.5, cd=6, rng=11, w=13, anim="stab", k="agu"),
+    A("sek_agu", "Aguijón Imperial", [circulo(2.0, 2.4, o="target", at=0.75, el="nat", st=st("veneno", 8, n=3)), circulo(2.0, 2.0, o="target", at=1.35, el="nat", st=st("veneno", 8, n=3), dmin=1)], cast=0.5, cd=6, rng=11, w=13, anim="stab", k="agu"),
     A("sek_lluvia", "Aguijones de Vidrio", [proy(0.8, n=9, ang=120, spd=15, rng=17), proy(0.8, n=8, ang=105, spd=15, rng=17, at=0.5)], cast=0.8, cd=8, rng=16, w=11, anim="spin", k="lluvia"),
     A("sek_arena", "Arenas Movedizas", [mec("chase", dur=10, r=3.2, spd=2.4, c=0.45, n=2, txt="¡Sal de las arenas!")], cast=0.7, cd=20, rng=25, w=11, anim="slam", k="arena"),
     A("sek_entierro", "Bajo la Duna", [salto(20, 2.0, hide=True), circulo(5.0, 2.6, at=2.0, kb=3), invoca("m_vibora", 2, 40, max=4, at=2.0)], cast=0.5, cd=14, rng=25, w=14, anim="burrow", aim="point", k="entierro"),
@@ -237,7 +237,7 @@ J("b_ulgoth", "Ulgoth, la Hidra del Cieno", "Cinco Hambres", "region", "pantanos
     F(1.0, "Cinco Cabezas", "mor esc bar huevo", say="—Carne. —Hueso. —Miedo. —Más. —¡MÁS!"),
     F(0.66, "Cabezas Nuevas", "mor esc bar huevo regen aliento", enter=[cura(4), invoca("m_hombre_lagarto", 3, 60)]),
     F(0.33, "Todas a la Vez", "mor bar regen aliento coro lodo", enter=[buff("enfurecido", 9999)])], [
-    A("ulg_mor", "Turnos de Mordida", [circulo(2.4, 1.1, o="target", rep=3, every=0.4, at=0.6, st=st("veneno", 5))], cast=0.4, cd=3.0, rng=9, anim="bite", k="mor"),
+    A("ulg_mor", "Turnos de Mordida", [circulo(2.4, 0.95, o="target", rep=3, every=0.4, at=0.6, st=st("veneno", 5))], cast=0.4, cd=3.0, rng=9, anim="bite", k="mor"),
     A("ulg_esc", "Tres Venenos", [proy(1.0, n=3, ang=50, spd=11, rng=18, w=0.8, el="nat", ex=[zona(2.4, 7, 0.4, el="nat")])], cast=0.7, cd=7, rng=17, w=11, anim="breath", k="esc"),
     A("ulg_bar", "Cuellos Cruzados", [arco(8, 100, 1.4, rot=50, kb=2), arco(8, 100, 1.4, rot=-50, at=0.7, kb=2)], cast=0.9, cd=7, rng=7, w=11, anim="spin", k="bar"),
     A("ulg_huevo", "Mirad Dónde Pisáis", [circulo(2.2, 1.4, o="random", rep=9, every=0.18, jit=10, el="nat", at=1.1)], cast=0.6, cd=10, rng=22, w=10, anim="shout", k="huevo"),

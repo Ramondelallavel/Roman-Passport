@@ -11,6 +11,7 @@ static func aplica(tm: Dictionary) -> void:
 	RenderingServer.global_shader_parameter_set("sol_color", Color(tm.sol) * float(tm.sole))
 	claro = float(tm.get("claro", .15))
 	RenderingServer.global_shader_parameter_set("claridad", claro)
+	RenderingServer.global_shader_parameter_set("candil", .16 * (1.0 if tm.get("interior", false) else clampf(1.15 - 1.2 * claro, 0.0, 1.0)))
 
 
 static func entorno(tm: Dictionary, dist: float) -> Environment:

@@ -61,6 +61,7 @@ func _dentro() -> void:
 		Ui.aviso("Vuelves a tu partida", "bueno")
 		juega(Sesion.partida)
 		return
+	Novedades.retoma_cola()
 	_campamento()
 	_noticia()
 
@@ -161,6 +162,8 @@ func _termina(p: Partida, _motivo: String) -> void:
 func _vuelta() -> void:
 	if part == null and _dentro_ya and Sesion.partida is Dictionary:
 		juega(Sesion.partida)
+	else:
+		Novedades.retoma_cola()
 
 
 func _atras() -> void:

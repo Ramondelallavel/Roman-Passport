@@ -6,10 +6,10 @@ extends RefCounted
 
 const REG := {
 	"bosque": {"claro": .2, "pared": "p_tierra", "cornisa": .75, "sube": .42, "techo": .82, "dens": 1.0, "hierba": [["hierba", 5], ["helecho", 3], ["flores", 1.2], ["trebol", 1]], "mata": .62},
-	"montanas": {"claro": .55, "pared": "p_roca", "cornisa": 1.25, "sube": .75, "techo": .9, "dens": .8, "hierba": [["hierba_seca", 3], ["matojo", 2], ["trebol", 1]], "mata": .30},
-	"desierto": {"claro": .65, "pared": "p_arenisca", "cornisa": 1.05, "sube": .6, "techo": .95, "dens": .62, "hierba": [["hierba_seca", 2], ["matojo", 3]], "mata": .12},
+	"montanas": {"lamp": .5, "claro": .55, "pared": "p_roca", "cornisa": 1.25, "sube": .75, "techo": .9, "dens": .8, "hierba": [["hierba_seca", 3], ["matojo", 2], ["trebol", 1]], "mata": .30},
+	"desierto": {"lamp": .28, "claro": .65, "pared": "p_arenisca", "cornisa": 1.05, "sube": .6, "techo": .95, "dens": .62, "hierba": [["hierba_seca", 2], ["matojo", 3]], "mata": .12},
 	"pantanos": {"claro": .2, "pared": "p_tierra", "cornisa": .5, "sube": .25, "techo": .8, "dens": 1.0, "hierba": [["junco", 4], ["helecho", 2], ["hierba", 2], ["trebol", 1]], "mata": .60},
-	"congelado": {"claro": .95, "pared": "p_hielo", "cornisa": 1.0, "sube": .55, "techo": 1.0, "dens": .8, "hierba": [["hierba_nevada", 3], ["matojo", 1]], "mata": .22},
+	"congelado": {"lamp": .12, "claro": .95, "pared": "p_hielo", "cornisa": 1.0, "sube": .55, "techo": 1.0, "dens": .8, "hierba": [["hierba_nevada", 3], ["matojo", 1]], "mata": .22},
 	"muertos": {"claro": .25, "pared": "p_roca", "cornisa": .7, "sube": .35, "techo": .75, "dens": .9, "hierba": [["hierba_muerta", 5], ["hierba_seca", 1]], "mata": .40},
 	"dragon": {"claro": .1, "pared": "p_basalto", "cornisa": 1.15, "sube": .7, "techo": .7, "dens": .75, "hierba": [["brasas", 3], ["matojo", 1]], "mata": .16},
 	"eclipse": {"claro": .1, "pared": "p_vacio", "cornisa": .9, "sube": .5, "techo": .8, "dens": .8, "hierba": [["hierba_eclipse", 4]], "mata": .34},

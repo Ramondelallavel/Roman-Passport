@@ -183,7 +183,7 @@ R("eclipse", "Reino del Eclipse", 86, 100,
 
 # --------------------------------------------------------------------------- dificultades
 DIFICULTADES = [
-    {"id": 0, "name": "Normal", "hp": 1.0, "dmg": 1.0, "spd": 1.0, "lvl": 0, "xp": 1.0, "loot": 1.0, "mf": 0, "elite": 0, "extra": 0, "color": "#b8b8b8", "req": {}, "desc": "Para conocer a los enemigos y sus patrones."},
+    {"id": 0, "name": "Normal", "hp": 1.0, "dmg": 1.0, "spd": 0.9, "lvl": 0, "xp": 1.0, "loot": 1.0, "mf": 0, "elite": 0, "extra": 0, "color": "#b8b8b8", "req": {}, "desc": "Para conocer a los enemigos y sus patrones."},
     {"id": 1, "name": "Difícil", "hp": 1.35, "dmg": 1.3, "spd": 1.08, "lvl": 3, "xp": 1.3, "loot": 1.25, "mf": 25, "elite": 1, "extra": 1, "color": "#4fc84f", "req": {"clear": 0}, "desc": "Los jefes encadenan más ataques y aparecen élites con un modificador."},
     {"id": 2, "name": "Pesadilla", "hp": 1.7, "dmg": 1.6, "spd": 1.16, "lvl": 6, "xp": 1.7, "loot": 1.6, "mf": 60, "elite": 2, "extra": 2, "color": "#3f8cff", "req": {"clear": 1}, "desc": "Nuevos patrones de jefe, avisos más cortos y élites con dos modificadores."},
     {"id": 3, "name": "Infernal", "hp": 2.1, "dmg": 2.0, "spd": 1.25, "lvl": 10, "xp": 2.2, "loot": 2.1, "mf": 110, "elite": 2, "extra": 3, "color": "#ff9a1f", "req": {"clear": 2, "lvl": 60}, "desc": "Menos margen de error: las mecánicas falladas son letales. Conjuntos infernales."},

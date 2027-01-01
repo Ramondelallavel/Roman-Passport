@@ -461,6 +461,7 @@ type Entrada struct {
 	Srv     nakama.Servidor   `json:"srv"`
 	Partida *partida.Entrada  `json:"partida"`
 	Sala    map[string]string `json:"sala"`
+	Cola    *nakama.Cola      `json:"cola"`
 }
 
 // Entra pide el estado completo de la cuenta.

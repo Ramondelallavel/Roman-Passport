@@ -87,6 +87,20 @@ func (a *Anfitrion) avisaCola(uids []string, v map[string]any) {
 	}
 }
 
+// EnCola dice en qué modalidad está buscando rival y cuántos segundos lleva; vacío si no busca.
+func (a *Anfitrion) EnCola(uid string) (string, int) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	for _, x := range a.cola {
+		for _, u := range x.uids {
+			if u == uid {
+				return x.modo, int(time.Since(x.at).Seconds())
+			}
+		}
+	}
+	return "", 0
+}
+
 // DejaCola retira a un jugador (y a su pareja) de la cola.
 func (a *Anfitrion) DejaCola(uid string) {
 	a.mu.Lock()

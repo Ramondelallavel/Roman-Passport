@@ -1,11 +1,11 @@
 extends Node3D
-## Revisión de escenarios: paisaje.tscn -- <mapa.json> <salida.png> [x=] [y=] [dist=16] [cab=52] [poi=indice] [giro=45] [alza=.8] [fov=38] [fig=0]
+## Revisión de escenarios: paisaje.tscn -- <mapa.json> <salida.png> [x=] [y=] [dist=16] [cab=52] [poi=indice] [luz=indice] [giro=45] [alza=.8] [fov=38] [fig=0]
 
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a[0]))
-	var o := {"x": m.ini[0], "y": m.ini[1], "dist": 13.0, "cab": 50.0, "poi": -1.0, "fov": 38.0, "giro": 45.0, "alza": .8, "fig": 1.0}
+	var o := {"x": m.ini[0], "y": m.ini[1], "dist": 13.0, "cab": 50.0, "poi": -1.0, "luz": -1.0, "fov": 38.0, "giro": 45.0, "alza": .8, "fig": 1.0}
 	for x in a.slice(2):
 		o[x.get_slice("=", 0)] = float(x.get_slice("=", 1))
 	if o.poi >= 0:
@@ -19,6 +19,10 @@ func _ready() -> void:
 	t.monta(m, Terreno.descifra(m))
 	await t.listo
 	print("terreno en ", Time.get_ticks_msec() - t0, " ms · piezas ", t._piezas.size(), " · luces ", t.luces.size())
+	if o.luz >= 0 and o.luz < t.luces.size():  # encuadra una lámpara
+		o.x = t.luces[int(o.luz)][0]
+		o.y = t.luces[int(o.luz)][2]
+		t.enfoca(Vector2(o.x, o.y), true)
 	var tm: Dictionary = t.tema
 	Clima.aplica(tm)
 	RenderingServer.global_shader_parameter_set("heroe", Vector3(o.x, 0, o.y))

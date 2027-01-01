@@ -5,6 +5,7 @@ global uniform vec4 sol_color : source_color;
 global uniform sampler2D mapa_luz : filter_linear, repeat_disable;   // rgb lámparas · a sombra fija
 global uniform vec2 mapa_dim;
 global uniform vec3 heroe;              // posición del jugador: aclara lo que lo tapa y lleva una luz tenue
+global uniform float candil;            // fuerza de esa luz tenue: ayuda en las cuevas y sobra a pleno día
 global uniform vec4 foco_a;             // luces de efectos: xyz posición · w radio
 global uniform vec4 foco_a_color : source_color;
 global uniform vec4 foco_b;
@@ -40,7 +41,7 @@ vec4 lamparas(vec3 p) {
 	l.rgb += (foco_a_color.rgb * foco_a_color.a * _haz(p, foco_a) + foco_b_color.rgb * foco_b_color.a * _haz(p, foco_b)) * (4.0 - 2.8 * claridad);
 	l.rgb /= 1.0 + max(0.0, max(l.r, max(l.g, l.b)) - 0.9) * 0.75;   // varias luces juntas no queman la imagen
 	float d = length(p.xz - heroe.xz) / 7.0;
-	l.rgb += vec3(1.0, 0.86, 0.66) * 0.16 * max(0.0, 1.0 - d * d);
+	l.rgb += vec3(1.0, 0.86, 0.66) * candil * max(0.0, 1.0 - d * d);
 	return l;
 }
 

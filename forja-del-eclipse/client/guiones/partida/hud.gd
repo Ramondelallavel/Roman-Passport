@@ -338,6 +338,16 @@ class Pieza extends Control:
 		if escudo > .004:
 			draw_rect(Rect2(d.position, Vector2(d.size.x * minf(1.0, escudo), d.size.y * .40)), Color(.78, .94, 1, .85))
 
+	## Escribe encogiendo la letra hasta que quepa en `an`; si ni así cabe, acaba en puntos suspensivos.
+	func encaja(f: Font, p: Vector2, s: String, tam: int, minimo: int, an: float, c: Color, al := 1, borde := 4) -> void:
+		while tam > minimo and f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > an:
+			tam -= 1
+		if f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > an:
+			while s.length() > 1 and f.get_string_size(s + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > an:
+				s = s.left(-1)
+			s = s.strip_edges() + "…"
+		Ui.escribe(self, f, p, s, tam, c, al, borde)
+
 	## Banda horizontal que se desvanece hacia los lados y hacia arriba y abajo.
 	func banda(c: Vector2, w: float, al: float, col: Color) -> void:
 		var n := 12
@@ -585,7 +595,13 @@ class Jefes extends Pieza:
 				var an := ancho / 2 - 44.0
 				var q := Rect2(-44 - an if s == 0 else 44.0, 2, an, 40)
 				Ui.nueve(get_canvas_item(), "titulo", q, Color(.7, .85, 1) if s == 0 else Color(1, .72, .68))
-				Ui.escribe(self, Ui.gorda, Vector2(q.get_center().x, 28), " y ".join(a).left(int(an / 8.5)), 16, Color("#cfe8ff") if s == 0 else Color("#ffd0c8"), 1, 4)
+				var col := Color("#cfe8ff") if s == 0 else Color("#ffd0c8")
+				var junto := " y ".join(a)
+				if a.size() < 2 or Ui.gorda.get_string_size(junto, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x <= an - 34:
+					encaja(Ui.gorda, Vector2(q.get_center().x, 28), junto, 16, 13, an - 34, col)
+				else:  # no caben seguidos: uno encima del otro
+					for i in 2:
+						encaja(Ui.gorda, Vector2(q.get_center().x, 19 + i * 15), a[i], 14, 11, an - 34, col, 1, 3)
 			Ui.escribe(self, Ui.negra, Vector2(0, 36), "%d – %d" % [int(marc[mio]), int(marc[1 - mio])], 32, Color("#ffe3a8"), 1, 8)
 			return
 		var tot := []
@@ -597,7 +613,7 @@ class Jefes extends Pieza:
 		for j in tot:
 			var q := Rect2(x + 3, 2, an - 6, 38)
 			Ui.nueve(get_canvas_item(), "negro", q, Color(1, .9, .6) if j[2] else Color.WHITE)
-			Ui.escribe(self, Ui.letra, Vector2(q.position.x + 9, 27), String(j[0]).left(9), 15, Color("#ffe3a8") if j[2] else Ui.TXT, 0, 3)
+			encaja(Ui.letra, Vector2(q.position.x + 9, 27), j[0], 15, 12, an - 46, Color("#ffe3a8") if j[2] else Ui.TXT, 0, 3)
 			Ui.escribe(self, Ui.gorda, Vector2(q.end.x - 9, 28), str(j[1]), 19, Color("#ffe3a8"), 2, 4)
 			x += an
 

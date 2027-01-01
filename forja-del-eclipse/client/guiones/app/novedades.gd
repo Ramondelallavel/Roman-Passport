@@ -46,6 +46,13 @@ func _ready() -> void:
 			cola_modo = "")
 
 
+## Tras un corte breve, o al volver a abrir el juego, se puede seguir en la cola del Coliseo.
+static func retoma_cola() -> void:
+	if Sesion.cola is Dictionary:
+		cola_modo = Sesion.cola.get("modo", "")
+		cola_t = Time.get_ticks_msec() / 1000.0 - float(Sesion.cola.get("seg", 0))
+
+
 ## Jugando, sin ninguna ventana delante: ahí manda el HUD de la partida.
 func _en_juego() -> bool:
 	return partida != null and is_instance_valid(partida) and not Ui.tapado()

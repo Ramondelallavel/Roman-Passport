@@ -23,7 +23,7 @@ El servidor de pruebas es el mismo que se entrega: Nakama 3.43.1 con el módulo 
 
 | Área | Comprobado | Resultado |
 |---|---|---|
-| **Instalación** | APK firmado instalado en Android 13 emulado. Servidor instalado desde cero, con una sola orden, en un Ubuntu 24.04 limpio | @INST@ |
+| **Instalación** | APK firmado instalado en Android 13 emulado. Servidor instalado desde cero, con una sola orden, en un Ubuntu 24.04 limpio | Correcto: menos de dos minutos en el servidor; la aplicación instalada abre y se conecta sola |
 | **Inicio de sesión** | Cuenta de invitado, correo y clave, clave equivocada, cuenta suspendida, dos teléfonos con la misma cuenta | Correcto |
 | **Creación de personajes** | Las diez clases, nombres prohibidos y repetidos, límite de héroes, borrado con confirmación | Correcto |
 | **Guardado** | Comparación continua entre lo que ve el teléfono y la base de datos; apagado brusco de la base; reinicio del servidor en plena partida | Sin pérdidas; un apagón brusco puede costar hasta 8 s de partida |
@@ -77,7 +77,15 @@ cuatro, es decir, **unos 25 MB por hora**.
 
 ## Carga y resistencia del servidor
 
-@CARGA@
+| Prueba | Resultado |
+|---|---|
+| **200 jugadores** combatiendo a la vez durante un minuto, servidor de 4 procesadores | Cada uno recibe su imagen del mundo cada 99 ms (el 99 %, antes de 102). Las operaciones responden en 4 ms. 8,8 KB/s de bajada y 2,2 de subida por jugador |
+| **Un cuarto de hora de uso normal**: 60 jugadores que juegan mazmorras, regiones, arenas, Fosa y duelos, y entre medias compran, forjan, venden y cobran, con **302 cortes de red** al azar | Los 302 volvieron a su partida. Al final, lo que veía cada jugador era idéntico a lo guardado y los saldos cuadraban con el libro, en las 60 cuentas. 6.789 operaciones: la mitad en 3 ms, el 99 % en menos de 72 |
+| Memoria del servidor durante esa prueba | Estable entre 100 y 106 MB, sin crecer; un 30 % de un procesador |
+| Base de datos que se cae y vuelve en mitad de una partida | Nada se pierde ni se duplica: lo pendiente se guarda al volver |
+| Reinicio del servidor con gente jugando | Las aplicaciones vuelven solas; las cuentas, intactas. Las partidas en curso se cierran |
+
+No se ha mantenido encendido durante días: la prueba más larga seguida es la de quince minutos.
 
 ---
 
@@ -133,7 +141,8 @@ Las operaciones sobre dinero y objetos dejan rastro en un libro que se suma y se
 
 Medido con el piloto, que juega bien pero no es una persona:
 
-- **Ritmo**: unas 37 horas de juego del piloto hasta el nivel 100; estimamos entre 45 y 60 para una persona.
+- **Ritmo**: unas 45 horas de juego del piloto hasta el nivel 100; estimamos entre 55 y 70 para una persona. El nivel 20 se alcanza
+  en torno a la primera hora y el 50 hacia la novena.
 - **Mazmorras a cuatro** (48 intentos por dificultad): se superan 48 en Normal, 45 en Difícil, 33 en Pesadilla, 28 en Infernal y
   18 en Apocalipsis.
 - **Coliseo**: entre pilotos, cada clase gana entre el 35 % y el 65 % de sus duelos contra las otras nueve. Cada clase lleva una
@@ -160,6 +169,7 @@ Para que se vea que las pruebas han servido. Todos tienen ahora una prueba que l
 | Salir de una arena o de la Fosa a medias | Se perdía la marca conseguida |
 | Cargas pendientes de pantallas ya cerradas | Podían cerrar la aplicación |
 | Una cuenta en dos teléfonos | Se expulsaban una a otra sin fin |
+| Cambiar la dirección del servidor | Cada teléfono habría creado una cuenta nueva, como si se hubiera perdido todo |
 
 ---
 

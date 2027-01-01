@@ -74,6 +74,10 @@ claridad={
 "type": "float",
 "value": 0.15
 }
+candil={
+"type": "float",
+"value": 0.16
+}
 heroe={
 "type": "vec3",
 "value": Vector3(0, -100, 0)

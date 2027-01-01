@@ -117,7 +117,7 @@ propia, misiones, chat, **cuatro jefes de gremio** y una guerra semanal contra o
 
 ## Coliseo
 
-Desde el nivel 10: duelos, parejas y todos contra todos. Todos combaten con **el mismo equipo de nivel 100**: solo cuentan tu
+Desde el nivel 10: duelos, parejas (con un amigo, o a solas con quien también busque) y todos contra todos. Todos combaten con **el mismo equipo de nivel 100**: solo cuentan tu
 clase, tus talentos, las habilidades que elijas y cómo juegues. Siete rangos, de Bronce a Corona Negra.
 
 ## Nivel 100 y más allá

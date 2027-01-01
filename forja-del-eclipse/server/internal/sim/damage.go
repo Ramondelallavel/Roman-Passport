@@ -284,6 +284,9 @@ func (w *World) hurt(u, t *Unit, h Hit) (float64, bool) {
 	}
 	if t.P != nil {
 		t.P.N.Taken += real
+		if t.P.N.De != nil {
+			t.P.N.De[origen(u, &h)] += real
+		}
 		w.gain(t, t.P.S.Class.Res.Hurt)
 		if !h.Dot && !(h.E != nil && h.E.A == trampaAct) { // el veneno y las trampas duelen, pero no cortan la tarea
 			w.interrupt(t)
@@ -970,6 +973,10 @@ func (w *World) charged(u *Unit) {
 
 // ---- Mantenimiento por unidad ----
 
+// DotEnemigo rebaja el daño continuo que causan los enemigos. No lo frena la armadura, y sin esta corrección el veneno de un
+// mordisco dolía más que el mordisco.
+var DotEnemigo = 0.5
+
 func (w *World) effTick(u *Unit) {
 	for i := 0; i < len(u.Effs); i++ {
 		e := u.Effs[i]
@@ -980,6 +987,9 @@ func (w *World) effTick(u *Unit) {
 				spd := 1.0
 				if o := rootOwner(e.Src); o != nil {
 					spd += o.Cur[content.DotSpd] / 100
+				}
+				if u.P != nil && (rootOwner(e.Src) == nil || rootOwner(e.Src).Kind != KPlayer) {
+					c *= DotEnemigo
 				}
 				a := e.Atk / math.Max(1, e.Src.AtkV*e.Src.DmgMul) * c * spd
 				w.hurt(e.Src, u, Hit{C: a, El: e.St.DotEl, Dot: true, Proc: true, From: u.Pos, Tag: e.ID})

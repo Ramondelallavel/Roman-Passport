@@ -67,25 +67,29 @@ type Counters struct {
 	Kills, Crits, Dodges, Blocks, Parries, Breaks, Deaths, Revives, Sec int
 	St                                                                  [48]int
 	By                                                                  map[string]float64 // daño por origen (habilidad, estado, invocación)
+	De                                                                  map[string]float64 // daño recibido por origen; solo se anota si existe (pruebas de equilibrio)
 }
 
 func (n *Counters) suma(u *Unit, h *Hit, v float64) {
-	k := h.Tag
-	switch {
-	case k != "":
-	case u.Kind == KPet && u.Pet != nil:
-		k = "mascota:" + u.Pet.ID
-	case h.E != nil && h.E.A != nil && h.E.Proc:
-		k = "efecto:" + h.E.A.ID
-	case h.E != nil && h.E.A != nil:
-		k = h.E.A.ID
-	default:
-		k = "otros"
-	}
 	if n.By == nil {
 		n.By = map[string]float64{}
 	}
-	n.By[k] += v
+	n.By[origen(u, h)] += v
+}
+
+// origen dice de dónde sale un golpe: habilidad, estado, efecto o invocación.
+func origen(u *Unit, h *Hit) string {
+	switch {
+	case h.Tag != "":
+		return h.Tag
+	case u.Kind == KPet && u.Pet != nil:
+		return "mascota:" + u.Pet.ID
+	case h.E != nil && h.E.A != nil && h.E.Proc:
+		return "efecto:" + h.E.A.ID
+	case h.E != nil && h.E.A != nil:
+		return h.E.A.ID
+	}
+	return "otros"
 }
 
 type bufAct struct {

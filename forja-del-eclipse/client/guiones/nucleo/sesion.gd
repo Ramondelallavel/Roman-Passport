@@ -11,6 +11,7 @@ var _ver := {}
 var srv := {}
 var partida: Variant = null
 var sala: Variant = null
+var cola: Variant = null               ## {modo, seg}: al entrar seguía buscando rival
 var _desfase := 0.0                    ## hora del servidor − hora del teléfono
 var _items := {}
 
@@ -37,6 +38,7 @@ func pon(e: Dictionary) -> void:
 	srv = e.get("srv", srv)
 	partida = e.get("partida")
 	sala = e.get("sala")
+	cola = e.get("cola")
 	for k in ["it", "ch"]:
 		if not e.get(k) is Array:
 			e[k] = []

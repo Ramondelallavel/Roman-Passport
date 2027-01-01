@@ -239,6 +239,13 @@ type Entra struct {
 	Srv     Servidor          `json:"srv"`
 	Partida *partida.Entrada  `json:"partida,omitempty"` // partida a la que se puede volver
 	Sala    map[string]string `json:"sala,omitempty"`    // sala en la que sigue teniendo sitio
+	Cola    *Cola             `json:"cola,omitempty"`    // sigue buscando rival (volvió antes de que se le retirara)
+}
+
+// Cola es la búsqueda de rival en curso.
+type Cola struct {
+	Modo string `json:"modo"`
+	Seg  int    `json:"seg"`
 }
 
 // Servidor describe el servidor al que se conecta el jugador.
@@ -270,6 +277,9 @@ func entrar(c *llamada) (any, error) {
 		return nil, err
 	}
 	o.Sala = c.m.salaDe(c.uid)
+	if modo, seg := c.m.A.EnCola(c.uid); modo != "" {
+		o.Cola = &Cola{modo, seg}
+	}
 	return o, nil
 }
 

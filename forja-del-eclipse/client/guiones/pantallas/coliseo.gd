@@ -2,7 +2,7 @@ extends Pantalla
 ## El Coliseo: combates entre jugadores con rango, y amistosos dentro de la sala.
 
 const ARTE := {"duelo": "g:espadas", "parejas": "g:grupo", "caos": "g:calavera"}
-const DICE := {"duelo": "Uno contra uno: gana quien consiga antes tres asaltos.", "parejas": "Dos contra dos, a tres asaltos ganados. Entra con un amigo en tu sala.", "caos": "Cuatro Forjados y ninguna alianza: gana quien antes logre diez bajas."}
+const DICE := {"duelo": "Uno contra uno: gana quien consiga antes tres asaltos.", "parejas": "Dos contra dos, a tres asaltos ganados. Entra con un amigo o a solas.", "caos": "Cuatro Forjados y ninguna alianza: gana quien antes logre diez bajas."}
 
 var _caj := {}
 var _pie: HBoxContainer
@@ -37,6 +37,7 @@ func monta() -> void:
 		if cod == 10:
 			rehaz.call_deferred(_pinta))
 	Grupo.cambia.connect(rehaz.bind(_pinta))
+	Red.vuelta.connect(func() -> void: rehaz.call_deferred(_pinta))  # tras un corte se puede seguir en la cola
 
 
 func abre(a: Dictionary) -> void:
@@ -113,12 +114,16 @@ func _pinta() -> void:
 
 func _busca(m: String) -> void:
 	if m == "parejas":
-		if Grupo.ms.size() != 2:
-			var i := await Ui.pregunta("Combate por parejas", "Necesitas una sala con exactamente dos jugadores: tú y tu pareja.", ["Ir a la sala", "Cancelar"], ["oro", "gris"])
-			if i == 0:
-				Ui.abre("multijugador")
+		if Grupo.ms.size() > 2:
+			Ui.aviso("Las parejas son de dos y en tu sala sois más. Para un combate entre vosotros, elige «Amistoso»", "aviso", "", 4.5)
 			return
-		if not Grupo.soy_jefe():
+		if Grupo.ms.size() < 2:
+			var i := await Ui.pregunta("Combate por parejas", "Entra con un amigo desde una sala de dos, o busca a solas: tu pareja será otra persona que también esté buscando.", ["Buscar a solas", "Ir a la sala", "Cancelar"], ["oro", "azul", "gris"])
+			if i == 1:
+				Ui.abre("multijugador")
+			if i != 0:
+				return
+		elif not Grupo.soy_jefe():
 			Ui.aviso("Quien dirige la sala inicia la búsqueda", "aviso")
 			return
 	elif Grupo.ms.size() > 1:

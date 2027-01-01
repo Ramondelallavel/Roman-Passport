@@ -46,8 +46,7 @@ type res struct {
 	fase          int
 	mec           map[string][2]int
 	dmg, taken    float64
-	hits          map[string]int
-	danoPorAtaque map[string]float64
+	danoPorAtaque map[string]float64 // recibido, en vidas enteras
 }
 
 func nivelJefe(b *content.Boss) int {
@@ -85,11 +84,12 @@ func pelea(id string, clases []string, lvl, diff int, seed int64, max float64, r
 	}
 	w.SpawnBoss(b, lvl+df.Lvl, m.Center, sim.SpawnOpt{})
 	for i, u := range w.Players {
+		u.P.N.De = map[string]float64{}
 		l := NuevoLocal(w, u, seed*7+int64(i))
 		l.P.V.Reac, l.P.V.Fallo = reac, fallo
 		ls = append(ls, l)
 	}
-	r := res{mec: map[string][2]int{}}
+	r := res{mec: map[string][2]int{}, danoPorAtaque: map[string]float64{}}
 	w.Out = w.Out[:0]
 	need := 1
 	for w.T < max {
@@ -132,6 +132,9 @@ func pelea(id string, clases []string, lvl, diff int, seed int64, max float64, r
 		r.caidas += u.P.N.Deaths
 		r.dmg += u.P.N.Dmg
 		r.taken += u.P.N.Taken / u.MaxHP
+		for k, v := range u.P.N.De {
+			r.danoPorAtaque[k] += v / u.MaxHP
+		}
 		if i == 0 {
 			for k, v := range ls[0].P.V.Mecs {
 				r.mec[k] = v

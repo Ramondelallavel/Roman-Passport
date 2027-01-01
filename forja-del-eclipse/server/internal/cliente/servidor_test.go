@@ -482,9 +482,20 @@ func TestColiseoEnRed(t *testing.T) {
 		v := lee[map[string]any](b)(l[0].Llama(b.ctx, "tabla", map[string]any{"id": "jcj_duelo"}))
 		return v["yo"] != nil
 	})
-	// quien se desconecta deja de buscar rival
+	// un corte breve no saca de la cola, y al volver se sabe
 	_, err := l[0].Llama(b.ctx, "busca", map[string]string{"modo": "duelo"})
 	b.ok(err)
+	l[0].Corta()
+	b.ok(l[0].Conecta(b.ctx))
+	e, err := l[0].Entra(b.ctx)
+	b.ok(err)
+	if e.Cola == nil || e.Cola.Modo != "duelo" {
+		t.Errorf("tras un corte breve no dice que sigue en la cola: %+v", e.Cola)
+	}
+	if e, err = l[1].Entra(b.ctx); err != nil || e.Cola != nil {
+		t.Errorf("quien no busca: %+v %v", e.Cola, err)
+	}
+	// quien se desconecta deja de buscar rival
 	l[0].Corta()
 	time.Sleep(12 * time.Second)
 	_, err = l[1].Llama(b.ctx, "busca", map[string]string{"modo": "duelo"})
