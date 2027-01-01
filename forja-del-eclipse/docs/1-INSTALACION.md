@@ -62,6 +62,11 @@ para un grupo grande de amigos; en las pruebas, un servidor de 4 procesadores ma
 
 El **panel de administración** está en `https://TU-IP/forja/panel`; entra con la contraseña del paso 3.
 
+> **No borres la rama del proyecto en GitHub.** El instalador y las actualizaciones descargan el juego del repositorio
+> público `ramondelallavel/roman-passport`, rama `claude/fervent-lovelace-9dcnh4`. Si la borras, la renombras o haces privado el
+> repositorio, un servidor ya instalado sigue funcionando, pero no se podrán instalar otros ni actualizar este hasta indicar la
+> dirección nueva (en el texto de arriba y en `FUENTE`, dentro de `.env`).
+
 ### La misma instalación con una orden
 
 Si prefieres la terminal (SSH), entra como administrador en un Ubuntu 24.04 recién instalado y ejecuta:
@@ -160,7 +165,7 @@ y 443 del router hacia ese ordenador y tu operadora te dé una IP pública.
 |---|---|
 | `https://TU-IP/forja` no abre pasados 15 minutos | Casi siempre es el cortafuegos del proveedor: abre los puertos **80 y 443**. Si puedes entrar por terminal, mira `/var/log/forja-instalacion.log` y ejecuta `forja estado` |
 | El navegador dice que el certificado no es válido | Espera dos minutos y recarga: aún se está obteniendo. Si sigue igual, comprueba el puerto **80** |
-| El juego dice «No se llega al servidor» | Comprueba la dirección en el botón del servidor; abre `https://TU-IP/forja/estado` en el navegador |
+| El juego dice «No se puede entrar» o «No se puede conectar con el servidor» | Comprueba la dirección en el botón del servidor; abre `https://TU-IP/forja/estado` en el navegador |
 | «Aplicación no instalada» | Falta espacio, o hay otra versión firmada con otra clave: desinstálala primero (tu cuenta está en el servidor; antes, enlaza un correo) |
 | «Hay una versión nueva» | Toca **Descargar** y ábrela; se instala encima sin perder nada |
 | Me he quedado sin contraseña del panel | En la terminal: `forja clave` la muestra y `forja clave NUEVA` la cambia |

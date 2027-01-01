@@ -44,9 +44,9 @@ Puedes tener varios héroes. El oro, los materiales y el alijo son comunes a tod
 
 ## Jugar con amigos
 
-- **Sala privada**: *Grupo → Sala privada*. Comparte el **código de cinco caracteres** o invita desde la lista de
+- **Sala privada**: *Multijugador → Crear partida*. Comparte el **código de cinco caracteres** o invita desde la lista de
   amigos. Quien la crea elige destino y dificultad; cuando todos estéis listos, *Iniciar partida*. Hasta cuatro.
-- **Amigos**: *Grupo → Amigos → Añadir amigo*, con su nombre de jugador.
+- **Amigos**: *Multijugador → Invitar amigos → Añadir amigo*, con su nombre de jugador.
 - **Sin amigos conectados**: *Buscar grupo*, en cualquier mazmorra, o las salas públicas.
 - **Si alguien cae**, acércate y mantente a su lado para levantarlo.
 - **Si se corta la conexión**, el juego vuelve solo. Tu sitio se guarda tres minutos, incluso si cierras la aplicación.

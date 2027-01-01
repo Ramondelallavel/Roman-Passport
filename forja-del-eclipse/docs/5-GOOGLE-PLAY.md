@@ -43,7 +43,8 @@ Sin ese paso también funciona, pero cada jugador tendría que escribir la direc
      durante 14 días seguidos** antes de poder pedir la publicación
      ([norma de Google](https://support.google.com/googleplay/android-developer/answer/14151465)).
 4. **Contenido de la aplicación**: rellena los formularios con las respuestas del punto 4.
-5. **Ficha de la tienda**: textos del punto 5 e imágenes de la carpeta `docs/tienda/`.
+5. **Ficha de la tienda**: textos del punto 5 e imágenes de la carpeta `docs/tienda/`: el icono (`icono-512.png`), el gráfico
+   destacado (`grafico-destacado.png`) y ocho capturas de la partida (`captura-1-jefe.jpg` … `captura-8-mapa.jpg`).
 6. **Solicitar acceso a producción** y publicar.
 
 ---

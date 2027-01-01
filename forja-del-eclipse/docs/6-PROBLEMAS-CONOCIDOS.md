@@ -11,7 +11,7 @@ El juego se ha desarrollado y probado en servidores sin tarjeta gráfica y sin t
 | **Teléfonos reales** | La aplicación se ha instalado y arrancado en un Android 13 emulado; el mismo programa se ha jugado muchas horas en ordenador | Comprobar fluidez, calor y tacto de los mandos en tus teléfonos |
 | **Batería** | Límite de 30/60 imágenes por segundo, modo ahorro y menos trabajo en los menús | Medir el consumo real |
 | **Cuatro teléfonos por Internet** | Cuatro aplicaciones completas a la vez, cada una con su propia mala conexión simulada (retrasos de 45 a 160 ms, pausas, cortes y 14 s sin cobertura) | Repetirlo con vuestros teléfonos y vuestras operadoras |
-| **Certificado público** | La instalación completa se ha ensayado en un Ubuntu 24.04 limpio con certificados locales | La primera emisión real de Let's Encrypt ocurrirá en tu servidor |
+| **Certificado público** | Se ha pedido, obtenido y renovado el certificado, para una IP y para un dominio, contra Pebble, el servidor de ensayo de Let's Encrypt, con la misma configuración que se instala | La primera emisión con Let's Encrypt de verdad ocurrirá en tu servidor |
 | **Servidores ARM** (Oracle gratuito, Hetzner CAX) | Todas las piezas existen para ARM | No se ha probado |
 | **El sonido** | Se ha comprobado midiendo volumen, frecuencias y saturación | Que lo oiga una persona |
 
@@ -46,4 +46,6 @@ Android: hará falta para corregirlo.
 
 El equilibrio de las diez clases, los 54 jefes y las cinco dificultades se ha ajustado con decenas de miles de combates
 automáticos. Un jugador automático no siente lo mismo que una persona: es probable que haya que retocar alguna dificultad
-cuando juguéis. Los números están en `tools/contenido/` y se cambian **sin publicar una aplicación nueva**.
+cuando juguéis. Donde más se notará es en el **Coliseo**: los pilotos automáticos no usan el terreno ni engañan al rival como
+una persona, y las clases a distancia (Mago, Cazador, Nigromante) pueden resultar más fuertes en manos expertas. Los números están
+en `tools/contenido/` y se cambian **sin publicar una aplicación nueva**.

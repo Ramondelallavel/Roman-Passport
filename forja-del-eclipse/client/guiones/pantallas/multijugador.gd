@@ -160,7 +160,7 @@ func _crear() -> void:
 
 
 func _codigo() -> void:
-	var c: Variant = await Ui.pide("Unirse por código", "Escribe el código de cinco letras que te ha pasado tu amigo.", "", 5, "7F3KQ")
+	var c: Variant = await Ui.pide("Unirse por código", "Escribe las cinco letras y números que te ha pasado tu amigo.", "", 5, "7F3KQ")
 	if c is String and c != "":
 		if c.length() != 5:
 			Ui.aviso("El código tiene cinco caracteres", "error")

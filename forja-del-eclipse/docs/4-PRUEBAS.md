@@ -92,9 +92,23 @@ Coste de **procesador** por cuadro en la aplicación, sin contar el dibujo (un s
 | Jefe mundial | 1,5 ms | 3,0 ms | 4,8 ms |
 | Jefe final | 1,2 ms | 2,1 ms | 4,7 ms |
 
-Un teléfono de gama media es entre 3 y 5 veces más lento: queda dentro de los 16,7 ms que exigen 60 imágenes por segundo. Lo
-que **no se ha podido medir es el dibujo**: aquí no hay tarjeta gráfica. Por eso hay tres calidades, una automática y un límite de
-30 imágenes.
+Un teléfono de gama media es entre 3 y 5 veces más lento: queda dentro de los 16,7 ms que exigen 60 imágenes por segundo.
+
+El tiempo que tarda la **tarjeta gráfica** de un teléfono **no se ha podido medir**: aquí no hay ninguna. Sí se ha medido cuánto
+trabajo se le pide, que es lo que cambia entre calidades (a 1280×720):
+
+| | Calidad baja | Calidad alta |
+|---|---|---|
+| Llamadas de dibujo por imagen | 164–310 | 252–457 |
+| Triángulos | 29.000–133.000 | 79.000–362.000 |
+| Memoria de texturas | 68–78 MB | 79–117 MB |
+| Memoria de mallas | 13–19 MB | 13–19 MB |
+
+Son cifras al alcance de un teléfono de gama media. El juego elige la calidad solo, y se puede cambiar o limitar a 30 imágenes.
+
+**Tirones al empezar.** Cada efecto nuevo obliga al teléfono a preparar un programa gráfico, y si ocurre en pleno combate se nota.
+Ahora se preparan todos detrás de la pantalla de carga: en un jefe quedaban 19 por preparar al abrirse el telón, y ahora queda
+uno.
 
 ---
 
@@ -122,7 +136,9 @@ Medido con el piloto, que juega bien pero no es una persona:
 - **Ritmo**: unas 37 horas de juego del piloto hasta el nivel 100; estimamos entre 45 y 60 para una persona.
 - **Mazmorras a cuatro** (48 intentos por dificultad): se superan 48 en Normal, 45 en Difícil, 33 en Pesadilla, 28 en Infernal y
   18 en Apocalipsis.
-- **Coliseo**: cada clase gana entre el 41 % y el 64 % de sus duelos.
+- **Coliseo**: entre pilotos, cada clase gana entre el 35 % y el 65 % de sus duelos contra las otras nueve. Cada clase lleva una
+  corrección propia que solo actúa entre jugadores (`tools/contenido/economia.py`, apartado `pvp`): es lo primero que convendrá
+  retocar cuando haya duelos entre personas, y no exige publicar una aplicación nueva.
 - **Jefes**: el piloto vence a los 54 con equipo de su nivel en las dificultades en que se espera que lo haga (2 combates fallidos de
   138).
 
@@ -140,6 +156,9 @@ Para que se vea que las pruebas han servido. Todos tienen ahora una prueba que l
 | Toques perdidos cuando la pantalla se repintaba bajo el dedo | Pulsar «Estoy listo» no siempre funcionaba |
 | Sesión antigua válida después de recuperar la cuenta | Quien la robó podía seguir dentro |
 | Hoguera en una región | La aplicación daba un error al descansar |
+| La velocidad de cada clase y los porcentajes del equipo se sumaban mal | Un héroe con +6 % de velocidad corría al doble |
+| Salir de una arena o de la Fosa a medias | Se perdía la marca conseguida |
+| Cargas pendientes de pantallas ya cerradas | Podían cerrar la aplicación |
 | Una cuenta en dos teléfonos | Se expulsaban una a otra sin fin |
 
 ---
@@ -156,7 +175,7 @@ CARGA=200 SEGUNDOS=60 …  go test ./internal/cliente -run TestCarga -v         
 RESISTE=60 SEGUNDOS=1800 … go test ./internal/cliente -run TestResistencia -v   # mucho rato, con cortes al azar
 
 # La aplicación real, tocando sus botones
-go run ./cmd/veterano -nick Ana -lvl 100                         # prepara un héroe para las pruebas
+tools/pruebas/cuenta.sh ana Ana 100 mago                         # crea la cuenta desde la aplicación y prepara un héroe
 tools/pruebas/robot.sh ana "e,5;f,inicio;a,inventario;e,1;f,bolsa;fin"
 tools/pruebas/campana.sh mazmorras ana luis                      # juega solo las 24 mazmorras
 tools/pruebas/red_mala.py --help                                 # imita una mala conexión

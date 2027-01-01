@@ -70,7 +70,7 @@ Por terminal: `forja copias` para ver la lista y `forja restaurar diaria-2027010
 
 *Panel → Servidor → Instalar la última versión*, o `forja actualizar`. El proceso:
 
-1. descarga la versión publicada en el repositorio;
+1. descarga la versión publicada en el repositorio (la rama indicada en `FUENTE`, [más abajo](#4-la-orden-forja));
 2. hace una copia de seguridad;
 3. construye la versión nueva **mientras se sigue jugando**;
 4. avisa a los jugadores y espera un minuto;
@@ -114,6 +114,7 @@ Por SSH, como administrador:
 | `FORJA_ALTAS_HORA` | Cuentas nuevas por hora y dirección IP (20) |
 | `BD_MEMORIA` | Memoria para la base de datos |
 | `PUERTO_LOCAL` | `0.0.0.0:7350` para jugar en la red local sin cifrar |
+| `FUENTE` | De dónde se descargan las actualizaciones: el archivo `.tar.gz` de la rama del proyecto en GitHub. También se puede actualizar con un archivo propio: `forja actualizar /ruta/juego.tgz` |
 
 Tras cambiar algo a mano: `forja arrancar`.
 
