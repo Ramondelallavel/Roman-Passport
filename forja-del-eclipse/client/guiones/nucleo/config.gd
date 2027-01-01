@@ -47,6 +47,9 @@ func _ready() -> void:
 		if a.begins_with("servidor="):
 			_v.servidor = normaliza(a.trim_prefix("servidor="))
 	add_child(ritmo)
+	var sv := Suavizado.new()
+	sv.sabido.connect(aplica)
+	add_child(sv)
 	aplica()
 
 
@@ -104,7 +107,7 @@ func aplica() -> void:
 		e = mini(e, 75)
 	if is_inside_tree():
 		get_viewport().scaling_3d_scale = e / 100.0
-		get_viewport().msaa_3d = Viewport.MSAA_2X if calidad() >= 2 and ritmo.nit == 0 and not _v.ahorro else Viewport.MSAA_DISABLED
+		get_viewport().msaa_3d = Viewport.MSAA_2X if Suavizado.va and calidad() >= 2 and ritmo.nit == 0 and not _v.ahorro else Viewport.MSAA_DISABLED
 
 
 ## Convierte lo que escribe el jugador (dominio, IP o dirección completa) en la raíz del servidor.

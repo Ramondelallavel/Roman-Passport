@@ -133,8 +133,7 @@ func _escena(lado: Vector2i, alto: float) -> Camera3D:
 	_vp = SubViewport.new()
 	_vp.own_world_3d = true
 	_vp.transparent_bg = true
-	_vp.msaa_3d = Viewport.MSAA_4X
-	_vp.size = lado
+	Suavizado.pon(_vp, lado)
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_vp)
 	var c := Camera3D.new()

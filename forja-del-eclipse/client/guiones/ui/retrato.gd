@@ -59,8 +59,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_vp = SubViewport.new()
 	_vp.own_world_3d = true
-	_vp.size = Vector2i(LADO, LADO)
-	_vp.msaa_3d = Viewport.MSAA_4X
+	Suavizado.pon(_vp, Vector2i(LADO, LADO))
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(_vp)
 	_env = Environment.new()

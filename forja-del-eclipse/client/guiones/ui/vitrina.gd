@@ -30,7 +30,6 @@ func _init(gira_ := true) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP if gira else Control.MOUSE_FILTER_IGNORE
 	vp.own_world_3d = true
 	vp.transparent_bg = true
-	vp.msaa_3d = Viewport.MSAA_4X
 	vp.handle_input_locally = false
 	vp.gui_disable_input = true
 	add_child(vp)
@@ -68,8 +67,8 @@ func _mide() -> void:
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if ve else SubViewport.UPDATE_DISABLED
 	var k: float = get_viewport().get_screen_transform().get_scale().x * float([.75, 1.0, 1.0][Config.calidad()])
 	var t := Vector2i((size * clampf(k, .5, 2.0)).ceil())
-	if t.x > 1 and t.y > 1 and vp.size != t:
-		vp.size = t
+	if t.x > 1 and t.y > 1:
+		Suavizado.pon(vp, t)
 
 
 ## Botón redondo en la esquina para alternar cuerpo entero y primer plano.

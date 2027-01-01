@@ -37,8 +37,7 @@ func _monta() -> void:
 	_vp = SubViewport.new()
 	_vp.own_world_3d = true
 	_vp.transparent_bg = true
-	_vp.msaa_3d = Viewport.MSAA_4X
-	_vp.size = Vector2i(640, 560)
+	Suavizado.pon(_vp, Vector2i(640, 560))
 	_vp.render_target_update_mode = SubViewport.UPDATE_WHEN_PARENT_VISIBLE
 	add_child(_vp)
 	var c := Camera3D.new()

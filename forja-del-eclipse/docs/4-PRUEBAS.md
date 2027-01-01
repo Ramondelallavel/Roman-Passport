@@ -165,7 +165,7 @@ Medido con el piloto, que juega bien pero no es una persona:
   en Difícil, 92 en Pesadilla, 70 en Infernal y 43 en Apocalipsis. Los dos de Normal son jefes mundiales que no cayeron en los siete
   minutos que dura la prueba; en el juego hay media hora.
 - **Nadie se queda atascado por su clase**: las diez, en solitario, contra los ocho jefes que abren cada región. Con reflejos normales
-  ganan 393 de 400 combates; con reflejos lentos (seis décimas de segundo), 355. Contra los 24 jefes de mazmorra, 960 de 960 y 948 de
+  ganan 397 de 400 combates; con reflejos lentos (seis décimas de segundo), 384. Contra los 24 jefes de mazmorra, 960 de 960 y 948 de
   960.
 
 ---
