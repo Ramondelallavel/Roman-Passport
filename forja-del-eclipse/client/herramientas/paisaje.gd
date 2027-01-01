@@ -1,11 +1,11 @@
 extends Node3D
-## Revisión de escenarios: paisaje.tscn -- <mapa.json> <salida.png> [x=] [y=] [dist=16] [cab=52] [poi=indice]
+## Revisión de escenarios: paisaje.tscn -- <mapa.json> <salida.png> [x=] [y=] [dist=16] [cab=52] [poi=indice] [giro=45] [alza=.8] [fov=38] [fig=0]
 
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(a[0]))
-	var o := {"x": m.ini[0], "y": m.ini[1], "dist": 13.0, "cab": 50.0, "poi": -1.0, "fov": 38.0}
+	var o := {"x": m.ini[0], "y": m.ini[1], "dist": 13.0, "cab": 50.0, "poi": -1.0, "fov": 38.0, "giro": 45.0, "alza": .8, "fig": 1.0}
 	for x in a.slice(2):
 		o[x.get_slice("=", 0)] = float(x.get_slice("=", 1))
 	if o.poi >= 0:
@@ -28,17 +28,19 @@ func _ready() -> void:
 	add_child(Clima.sol(tm))
 	for n in Tiempo.del_tema(tm, 2):
 		add_child(n)
-	var f := Figura.new()
-	add_child(f)
-	f.criatura("bicho/esqueleto" if Arte.hay("bicho/esqueleto") else "bicho/ent")
-	f.position = Vector3(o.x, t.altura(o.x, o.y), o.y)
-	f.rotation.y = .6
+	if o.fig > 0:
+		var f := Figura.new()
+		add_child(f)
+		f.criatura("bicho/esqueleto" if Arte.hay("bicho/esqueleto") else "bicho/ent")
+		f.position = Vector3(o.x, t.altura(o.x, o.y), o.y)
+		f.rotation.y = .6
 	var c := Camera3D.new()
 	c.fov = o.fov
 	add_child(c)
 	var r := deg_to_rad(o.cab)
-	var obj := Vector3(o.x, .8, o.y)
-	c.look_at_from_position(obj + Vector3(cos(r) * .7071, sin(r), cos(r) * .7071) * o.dist, obj)
+	var obj := Vector3(o.x, o.alza, o.y)
+	var g := deg_to_rad(o.giro)
+	c.look_at_from_position(obj + Vector3(cos(r) * cos(g), sin(r), cos(r) * sin(g)) * o.dist, obj)
 	for i in 30:
 		await get_tree().process_frame
 		RenderingServer.global_shader_parameter_set("reloj", 20.0 + i / 60.0)

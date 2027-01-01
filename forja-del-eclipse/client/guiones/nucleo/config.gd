@@ -166,16 +166,21 @@ var _cargado := false
 func _carga() -> ConfigFile:
 	if not _cargado:
 		_cargado = true
-		_id.load_encrypted_pass(RUTA_ID, _candado())
+		for f: String in [RUTA_ID, RUTA_ID + ".copia"]:
+			if FileAccess.file_exists(f) and _id.load_encrypted_pass(f, _candado()) == OK and not _id.get_sections().is_empty():
+				break
+			_id.clear()
 	return _id
 
 
 func _guarda(k: String, x: Variant) -> void:
 	_carga().set_value(_secc(), k, x)
-	# escritura segura: primero a un fichero nuevo, para no perder la identidad si se corta la corriente
-	var tmp := RUTA_ID + ".nuevo"
-	if _id.save_encrypted_pass(tmp, _candado()) == OK:
-		DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(RUTA_ID))
+	# escritura segura: primero a un fichero nuevo y conservando el anterior, para no perder la identidad en un apagón
+	var r := ProjectSettings.globalize_path(RUTA_ID)
+	if _id.save_encrypted_pass(RUTA_ID + ".nuevo", _candado()) == OK:
+		if FileAccess.file_exists(RUTA_ID):
+			DirAccess.rename_absolute(r, r + ".copia")
+		DirAccess.rename_absolute(r + ".nuevo", r)
 
 
 func _candado() -> String:

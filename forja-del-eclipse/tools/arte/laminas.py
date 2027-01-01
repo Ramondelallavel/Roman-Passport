@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reúne las fotos del estudio (client/herramientas/estudio.tscn) en láminas para la interfaz y
-prepara la portada, el fondo, el mapa del mundo y los iconos de la aplicación. Las dos
-ilustraciones (portada.py y mapa_mundo.py) están en fuentes/.
+prepara la portada, el fondo, el mapa del mundo, las láminas de carga y los iconos de la aplicación. Las
+ilustraciones (portada.py, mapa_mundo.py y client/herramientas/lugar.gd) están en fuentes/.
     python3 laminas.py [pintura de portada]
 Escribe en salida/ui/ (láminas) y en client/ (iconos de la aplicación)."""
 import glob, json, math, os, sys
@@ -187,3 +187,5 @@ if __name__ == "__main__":
     F = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fuentes")
     pinturas(sys.argv[1] if len(sys.argv) > 1 else F + "/portada.jpg")
     Image.open(F + "/mapa.jpg").convert("RGB").save(UI + "mundo.jpg", quality=95)
+    for f in sorted(glob.glob(F + "/lugar_*.jpg")):   # láminas de carga (client/herramientas/lugar.tscn)
+        Image.open(f).convert("RGB").save(UI + os.path.basename(f), quality=95)
