@@ -173,10 +173,19 @@ func (j *Juego) Ajuste(ctx context.Context, k string, v any) (bool, error) {
 
 // PonAjuste guarda un ajuste del servidor.
 func (j *Juego) PonAjuste(ctx context.Context, quien, k string, v any) error {
+	return j.ponAjuste(ctx, quien, k, v, v)
+}
+
+// PonSecreto guarda un ajuste sin dejar su valor en el registro de administración.
+func (j *Juego) PonSecreto(ctx context.Context, quien, k string, v any) error {
+	return j.ponAjuste(ctx, quien, k, v, nil)
+}
+
+func (j *Juego) ponAjuste(ctx context.Context, quien, k string, v, consta any) error {
 	if _, err := j.DB.ExecContext(ctx, `INSERT INTO fe_ajuste (k, v) VALUES ($1, $2::jsonb) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v`, k, js(v)); err != nil {
 		return err
 	}
-	return j.Audita(ctx, quien, "ajuste "+k, "", v)
+	return j.Audita(ctx, quien, "ajuste "+k, "", consta)
 }
 
 // BorraCuenta elimina todos los datos personales de una cuenta (derecho de supresión).

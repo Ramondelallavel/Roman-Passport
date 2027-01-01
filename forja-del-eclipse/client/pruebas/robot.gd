@@ -225,6 +225,7 @@ func _auto(seg: float, cada: float) -> void:
 	var f := cada
 	var act := pa.destino
 	var tapa := 0.0
+	var fin := {}
 	while t < seg:
 		var d := get_process_delta_time()
 		t += d
@@ -235,6 +236,14 @@ func _auto(seg: float, cada: float) -> void:
 			tapa = 0.0
 		else:  # algo se ha abierto encima: lo mira un momento y lo cierra
 			tapa += d
+			if pa.acabada and fin.is_empty():
+				for p: Pantalla in Ui.pila:
+					if is_instance_valid(p) and p.nombre == "resultado":
+						fin = p.get("f")
+						print("ROBOT final de ", act.get("modo", ""), " ", act.get("ref", ""), ": ok=", fin.get("ok"), " why=", fin.get("why"), " t=", fin.get("t"), " medalla=", fin.get("medal"), " botín=", (fin.get("tot", {}).get("it") if fin.get("tot", {}).get("it") is Array else []).size(), " cofre=", fin.get("tot", {}).get("cof", ""))
+						if cada > 0.0:
+							await get_tree().create_timer(3.5).timeout
+							await _foto("resultado")
 			if tapa > 1.2:
 				Ui.cierra_todo()
 		if cada > 0.0 and t >= f:

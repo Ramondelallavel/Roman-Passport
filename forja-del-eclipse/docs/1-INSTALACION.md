@@ -31,12 +31,13 @@ para un grupo grande de amigos; en las pruebas, un servidor de 4 procesadores ma
 
 ---
 
-## 2. Instalar el servidor (10 minutos, sin terminal)
+## 2. Instalar el servidor (sin terminal)
 
 1. Crea una cuenta en el proveedor y elige **crear un servidor nuevo**.
 2. Sistema: **Ubuntu 24.04**. Tamaño: **2 procesadores y 4 GB** o más. Con **IPv4 pública**.
 3. Busca el apartado **«Cloud config» / «User data» / «Datos de usuario»** y pega este texto. Cambia la contraseña del
-   panel (mínimo 12 caracteres; sin comillas `'`) y, si quieres, el nombre:
+   panel (mínimo 12 caracteres; sin comillas `'`) y, si quieres, el nombre. Si dejas la del ejemplo, el instalador la
+   sustituye por una al azar, que solo se puede ver por terminal:
 
    ```yaml
    #cloud-config
@@ -55,8 +56,8 @@ para un grupo grande de amigos; en las pruebas, un servidor de 4 procesadores ma
 4. Si el proveedor tiene **cortafuegos propio**, deja abiertos los puertos **80 y 443** (TCP) y, si lo permite, el 443
    UDP. El 22 solo hace falta si quieres entrar por terminal.
 5. Crea el servidor y apunta su **dirección IP** (cuatro números, como `203.0.113.25`).
-6. Espera unos diez minutos: se instala Docker, se construye el servidor, se crean las contraseñas internas y se obtiene
-   el certificado que cifra la conexión.
+6. Espera entre cinco y diez minutos: se instala Docker, se construye el servidor, se crean las contraseñas internas y se
+   obtiene el certificado que cifra la conexión.
 7. Abre en el navegador del móvil **`https://TU-IP/forja`**. Si ves la portada del juego, ya está.
 
 El **panel de administración** está en `https://TU-IP/forja/panel`; entra con la contraseña del paso 3.
@@ -112,7 +113,8 @@ Sin eso, si pierde el teléfono pierde la cuenta.
 
 1. En [duckdns.org](https://www.duckdns.org) entra con tu cuenta de Google o GitHub, crea un nombre (por ejemplo
    `mireino`) y escribe la IP de tu servidor.
-2. En la terminal del servidor: `forja direccion mireino.duckdns.org`.
+2. En el panel, *Servidor → Dirección del servidor*, escribe `mireino.duckdns.org` y toca **Cambiar la dirección**. (Por
+   terminal: `forja direccion mireino.duckdns.org`.) Antes comprueba que el nombre ya apunta a tu servidor.
 
 El certificado del dominio se obtiene solo. Al hacerlo, el APK de la página de descarga se vuelve a preparar con la
 dirección nueva; **los teléfonos que ya tenían el juego siguen funcionando** mientras no cambie la IP.
@@ -121,18 +123,18 @@ Si sabes el nombre desde el principio, ponlo en `DOMINIO='…'` al instalar y te
 
 ### Correo para recuperar contraseñas
 
-Edita `/opt/forja-del-eclipse/despliegue/.env` y rellena los datos SMTP de tu proveedor de correo:
+En el panel, *Servidor → Correo para recuperar contraseñas*, rellena los datos de tu proveedor de correo, toca **Guardar**
+y después **Enviar la prueba** para comprobar que llega. Con Gmail:
 
-```
-FORJA_SMTP_HOST='smtp.ejemplo.com'
-FORJA_SMTP_PUERTO='587'
-FORJA_SMTP_USUARIO='usuario'
-FORJA_SMTP_CLAVE='contraseña o «contraseña de aplicación»'
-FORJA_SMTP_DE='Forja del Eclipse <juego@ejemplo.com>'
-```
+| Campo | Valor |
+|---|---|
+| Servidor SMTP | `smtp.gmail.com` |
+| Puerto | `587` |
+| Usuario | tu dirección de Gmail |
+| Contraseña | una **contraseña de aplicación** (cuenta de Google → Seguridad; exige la verificación en dos pasos) |
 
-Después, `forja arrancar`. Con Gmail hace falta una «contraseña de aplicación» (cuenta con verificación en dos pasos).
-Sin correo, el juego lo dice y ofrece el código de recuperación en su lugar.
+Conviene usar una dirección creada para el juego y no la tuya personal. Sin correo, el juego lo dice y ofrece el código de
+recuperación en su lugar.
 
 ---
 

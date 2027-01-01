@@ -489,7 +489,7 @@ func pidePin(c *llamada) (any, error) {
 	if err := c.lee(&p); err != nil {
 		return nil, err
 	}
-	if !c.m.cfg.SMTP.Lista() {
+	if !c.m.correo().Lista() {
 		return nil, no("Este servidor no envía correos. Usa tu código de recuperación")
 	}
 	if err := c.m.J.Intento(c.ctx, "pin@"+c.ip, 10, time.Hour); err != nil {
@@ -516,7 +516,7 @@ func pidePin(c *llamada) (any, error) {
 		return nil, err
 	}
 	c.m.encola(uid, func() {
-		if err := c.m.cfg.SMTP.Envia(a.Email, "Tu código de Forja del Eclipse", "Hola, "+nick+":\r\n\r\nTu código para recuperar la cuenta es "+pin+". Caduca en 20 minutos.\r\n\r\nSi no lo has pedido tú, ignora este mensaje: tu cuenta sigue a salvo.\r\n"); err != nil {
+		if err := c.m.correo().Envia(a.Email, "Tu código de Forja del Eclipse", "Hola, "+nick+":\r\n\r\nTu código para recuperar la cuenta es "+pin+". Caduca en 20 minutos.\r\n\r\nSi no lo has pedido tú, ignora este mensaje: tu cuenta sigue a salvo.\r\n"); err != nil {
 			c.m.log.Error("correo de recuperación: %v", err)
 		}
 	})

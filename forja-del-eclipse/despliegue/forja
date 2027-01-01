@@ -24,6 +24,26 @@ direccion() {
 	echo "https://$d"
 }
 
+cambia_direccion() { # <dominio o la IP del servidor> [--si]
+	local d=${1,,} ip
+	d=${d#http*://}
+	d=${d%%/*}
+	ip=$(v IP_PUBLICA)
+	if [ "$d" = "$ip" ]; then
+		pon DOMINIO ''
+	else
+		[[ $d =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$ ]] || mal "«$d» no es un nombre de dominio"
+		if [ -n "$ip" ] && [ "${2:-}" != --si ] && ! getent ahostsv4 "$d" | grep -q "^$ip "; then
+			mal "$d todavía no apunta a $ip. Cámbialo donde lo registraste, espera unos minutos y repítelo"
+		fi
+		pon DOMINIO "$d"
+	fi
+	pon FORJA_URL "https://$d"
+	c up -d
+	sano || mal "El servidor no responde"
+	di "Dirección nueva: https://$d (el certificado tarda un minuto)"
+}
+
 # órdenes al panel desde el propio servidor
 panel() { curl -fsS -m 30 -H "X-Clave: $(v FORJA_ADMIN_CLAVE)" -d "$1" "$LOCAL/forja/adm"; }
 
@@ -134,6 +154,7 @@ atiende() {
 		f=${o#restaurar:}
 		[[ $f =~ ^[A-Za-z0-9][A-Za-z0-9_-]*\.dump$ ]] || mal "Orden no válida"
 		q=(restaurar "$f" --si);;
+	direccion:*) q=(direccion "${o#direccion:}");;
 	*) mal "Orden no válida";;
 	esac
 	ini=$(date +%s)
@@ -279,12 +300,7 @@ principal() {
 	servicio) servicio;;
 	atiende) atiende;;
 	direccion)
-		if [ -z "${2:-}" ]; then direccion; else
-			pon DOMINIO "$2"
-			pon FORJA_URL "https://$2"
-			c up -d
-			di "Dirección nueva: https://$2 (el certificado tarda un minuto)"
-		fi;;
+		if [ -z "${2:-}" ]; then direccion; else cambia_direccion "$2" "${3:-}"; fi;;
 	clave)
 		if [ -n "${2:-}" ]; then
 			pon FORJA_ADMIN_CLAVE "$2"

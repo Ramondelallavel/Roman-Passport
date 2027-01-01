@@ -59,6 +59,7 @@ type Modulo struct {
 	noticia atomic.Pointer[Aviso]
 	mant    atomic.Pointer[Mantenimiento]
 	minima  atomic.Pointer[string]
+	smtp    atomic.Pointer[SMTP]
 	gremios struct {
 		sync.Mutex
 		at time.Time
@@ -167,7 +168,20 @@ func (m *Modulo) ajustes(ctx context.Context) error {
 		return err
 	}
 	m.minima.Store(&s)
+	c := m.cfg.SMTP // lo guardado desde el panel manda sobre el archivo .env
+	if _, err := m.J.Ajuste(ctx, "correo", &c); err != nil {
+		return err
+	}
+	m.smtp.Store(&c)
 	return nil
+}
+
+// correo son los datos con los que se envían los mensajes de recuperación.
+func (m *Modulo) correo() SMTP {
+	if x := m.smtp.Load(); x != nil {
+		return *x
+	}
+	return m.cfg.SMTP
 }
 
 func (m *Modulo) enMantenimiento() *Mantenimiento {

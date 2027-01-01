@@ -6,19 +6,51 @@ import (
 	"fmt"
 	"mime"
 	"net"
+	"net/mail"
 	"net/smtp"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // SMTP es el servidor de correo con el que se envían los códigos de recuperación (opcional).
 type SMTP struct {
-	Host    string
-	Puerto  int
-	Usuario string
-	Clave   string
-	De      string
+	Host    string `json:"host"`
+	Puerto  int    `json:"puerto"`
+	Usuario string `json:"usuario"`
+	Clave   string `json:"clave"`
+	De      string `json:"de"`
+}
+
+var hostOK = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9.-]{0,118}[A-Za-z0-9])?$`)
+
+// revisa deja los datos listos para guardarse o explica qué falta. Sin servidor, el correo queda desactivado.
+func (s *SMTP) revisa() error {
+	for _, x := range []*string{&s.Host, &s.Usuario, &s.Clave, &s.De} {
+		*x = strings.TrimSpace(*x)
+		if len(*x) > 200 || strings.ContainsFunc(*x, unicode.IsControl) {
+			return no("Hay un dato demasiado largo o con caracteres no válidos")
+		}
+	}
+	if s.Host == "" {
+		*s = SMTP{}
+		return nil
+	}
+	if s.Puerto == 0 {
+		s.Puerto = 587
+	}
+	if !hostOK.MatchString(s.Host) || s.Puerto < 1 || s.Puerto > 65535 {
+		return no("El servidor de correo o el puerto no son válidos")
+	}
+	if s.De == "" {
+		s.De = s.Usuario
+	}
+	if _, err := mail.ParseAddress(s.De); err != nil {
+		return no("El remitente tiene que ser una dirección de correo")
+	}
+	return nil
 }
 
 // Lista indica si está configurado.

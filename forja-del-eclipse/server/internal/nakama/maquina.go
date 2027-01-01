@@ -41,6 +41,7 @@ type Copia struct {
 
 var (
 	ordenSuelta = map[string]bool{"actualizar": true, "volver": true, "reiniciar": true, "copia": true}
+	dominioOK   = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 	copiaOK     = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]{0,80}\.dump$`)
 )
 
@@ -71,7 +72,8 @@ func (q maquina) ocupada(ahora time.Time) bool {
 	return t != nil && t.Fin == 0 && ahora.Sub(time.Unix(t.Ini, 0)) < 2*time.Hour
 }
 
-// pide deja escrita una orden. Las únicas válidas son las de ordenSuelta y «restaurar:<copia que existe>».
+// pide deja escrita una orden. Las únicas válidas son las de ordenSuelta, «restaurar:<copia que existe>» y
+// «direccion:<dominio o IP>».
 func (q maquina) pide(o string, ahora time.Time) error {
 	if n, ok := strings.CutPrefix(o, "restaurar:"); ok {
 		if !copiaOK.MatchString(n) {
@@ -79,6 +81,10 @@ func (q maquina) pide(o string, ahora time.Time) error {
 		}
 		if _, err := os.Stat(filepath.Join(q.Copias, n)); err != nil {
 			return no("Esa copia ya no existe")
+		}
+	} else if d, ok := strings.CutPrefix(o, "direccion:"); ok {
+		if len(d) > 100 || !dominioOK.MatchString(d) {
+			return no("Escribe solo el nombre, por ejemplo mireino.duckdns.org")
 		}
 	} else if !ordenSuelta[o] {
 		return no("Orden no válida")

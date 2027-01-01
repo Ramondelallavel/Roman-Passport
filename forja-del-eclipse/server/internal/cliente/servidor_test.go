@@ -20,8 +20,8 @@ import (
 )
 
 // buzon es un servidor de correo mínimo para comprobar los códigos de recuperación.
-func buzon(t *testing.T) (chan string, bool) {
-	l, err := net.Listen("tcp", "127.0.0.1:2525")
+func buzon(t *testing.T, puerto string) (chan string, bool) {
+	l, err := net.Listen("tcp", "127.0.0.1:"+puerto)
 	if err != nil {
 		return nil, false
 	}
@@ -202,7 +202,7 @@ func TestCuentas(t *testing.T) {
 	}
 
 	// recuperación por correo electrónico con contraseña nueva
-	if cartas, hay := buzon(t); hay && e.Srv.Correo {
+	if cartas, hay := buzon(t, "2525"); hay && e.Srv.Correo {
 		_, err = k.LlamaHTTP(b.ctx, "pide_pin", map[string]string{"nick": nick, "email": "otro@ejemplo.org"})
 		b.ok(err)
 		_, err = k.LlamaHTTP(b.ctx, "pide_pin", map[string]string{"nick": nick, "email": mail})
@@ -805,6 +805,47 @@ func TestPanel(t *testing.T) {
 	adm(clave, map[string]any{"que": "suspende", "a": c.Nick, "horas": 0})
 	_, err = c.Entra(b.ctx)
 	b.ok(err)
+	// el correo de recuperación se configura desde el panel y su contraseña no vuelve a salir de allí
+	_, antes := adm(clave, map[string]any{"que": "correo"})
+	pone := func(h string, p int, u, c, de string) (int, string) {
+		k, o := adm(clave, map[string]any{"que": "correo", "correo": map[string]any{"host": h, "puerto": p, "usuario": u, "clave": c, "de": de}})
+		return k, string(o["r"])
+	}
+	for _, x := range [][2]string{{"dos palabras", "a@ejemplo.org"}, {"http://correo.org", "a@ejemplo.org"}, {"127.0.0.1", "sin arroba"}, {"127.0.0.1", "a@b.org\r\nBcc: c@d.org"}} {
+		if k, _ := pone(x[0], 2526, "", "", x[1]); k == 200 {
+			t.Errorf("acepta un correo imposible: %v", x)
+		}
+	}
+	if k, r := pone("127.0.0.1", 2526, "yo@ejemplo.org", "clave-que-no-debe-verse", "Forja <yo@ejemplo.org>"); k != 200 || strings.Contains(r, "no-debe-verse") {
+		t.Errorf("configurar el correo: %d %s", k, r)
+	}
+	if _, o := adm(clave, map[string]any{"que": "auditoria"}); strings.Contains(string(o["r"]), "no-debe-verse") {
+		t.Error("la contraseña del correo queda en el registro")
+	}
+	if k, _ := pone("", 0, "", "", ""); k != 200 {
+		t.Error("no deja desactivar el correo")
+	}
+	if k, _ := adm(clave, map[string]any{"que": "correo", "a": "a@ejemplo.org"}); k == 200 {
+		t.Error("envía una prueba sin correo configurado")
+	}
+	if k, r := pone("127.0.0.1", 2526, "", "", "yo@ejemplo.org"); k != 200 {
+		t.Errorf("configurar el correo: %d %s", k, r)
+	}
+	if cartas, hay := buzon(t, "2526"); hay {
+		if k, o := adm(clave, map[string]any{"que": "correo", "a": "a@ejemplo.org"}); k != 200 {
+			t.Errorf("prueba de correo: %d %s", k, o["e"])
+		} else if x := <-cartas; !strings.Contains(x, "a@ejemplo.org") {
+			t.Errorf("carta rara: %q", x)
+		}
+	}
+	var a struct {
+		Host, De string
+		Puerto   int
+	}
+	b.ok(json.Unmarshal(antes["r"], &a))
+	if k, _ := pone(a.Host, a.Puerto, "", "", a.De); k != 200 {
+		t.Error("no se ha podido dejar el correo como estaba")
+	}
 	// páginas públicas
 	for r, x := range map[string]string{"/forja": "Forja del Eclipse", "/forja/privacidad": "Política de privacidad", "/forja/borrar": "Borrar para siempre", "/forja/panel": "Panel de administración", "/forja/unirse/ab3de": "AB3DE", "/forja/datos/clases.json": "barbaro"} {
 		q, err := http.Get(b.dir + r)

@@ -2,6 +2,7 @@ package nakama
 
 import (
 	"context"
+	"net/mail"
 	"sort"
 	"strings"
 	"time"
@@ -24,6 +25,7 @@ type Orden struct {
 	ID     int64           `json:"id"`
 	On     bool            `json:"on"`
 	V      string          `json:"v"`
+	Correo *SMTP           `json:"correo"`
 }
 
 func (m *Modulo) administra(ctx context.Context, quien string, o *Orden) (any, error) {
@@ -35,7 +37,7 @@ func (m *Modulo) administra(ctx context.Context, quien string, o *Orden) (any, e
 			return nil, err
 		}
 		v := map[string]any{"db": f, "carga": m.A.Carga(), "version": Version, "desde": m.nace.Unix(), "fallos": seguro.Fallos(), "repetidas": m.J.Repetidas.Load(),
-			"mant": m.mant.Load(), "noticia": m.noticia.Load(), "min": m.minima.Load(), "mundo": m.J.Mundo(), "smtp": m.cfg.SMTP.Lista()}
+			"mant": m.mant.Load(), "noticia": m.noticia.Load(), "min": m.minima.Load(), "mundo": m.J.Mundo(), "smtp": m.correo().Lista()}
 		if n, err := m.nk.StreamCount(0, "", "", ""); err == nil {
 			v["conectados"] = n
 		}
@@ -135,6 +137,31 @@ func (m *Modulo) administra(ctx context.Context, quien string, o *Orden) (any, e
 			m.Anuncia("anuncio", map[string]any{"k": juego.AvAnuncio, "t": t})
 		}
 		return x, m.ajustes(ctx)
+	case "correo": // sin datos, solo consulta; con una dirección en A, envía una prueba
+		if o.Correo != nil {
+			if o.Correo.Clave == "" && o.Correo.Host == m.correo().Host {
+				o.Correo.Clave = m.correo().Clave // no se ha tocado
+			}
+			if err := o.Correo.revisa(); err != nil {
+				return nil, err
+			}
+			if err := m.J.PonSecreto(ctx, quien, "correo", o.Correo); err != nil {
+				return nil, err
+			}
+			if err := m.ajustes(ctx); err != nil {
+				return nil, err
+			}
+		}
+		s := m.correo()
+		if o.A != "" {
+			if _, err := mail.ParseAddress(o.A); err != nil || !s.Lista() {
+				return nil, no("Guarda antes los datos y escribe una dirección de correo válida")
+			}
+			if err := s.Envia(o.A, "Prueba de correo de Forja del Eclipse", "El correo de tu servidor funciona: los jugadores ya pueden recuperar su contraseña.\r\n"); err != nil {
+				return nil, no("No se ha podido enviar: " + err.Error())
+			}
+		}
+		return map[string]any{"host": s.Host, "puerto": s.Puerto, "usuario": s.Usuario, "de": s.De, "clave": s.Clave != ""}, nil
 	case "maquina": // sin V, solo consulta
 		if o.V != "" {
 			if err := laMaquina.pide(o.V, time.Now()); err != nil {

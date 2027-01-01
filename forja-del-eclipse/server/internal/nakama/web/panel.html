@@ -39,9 +39,14 @@ pre:empty{display:none}
 <section id="s-maquina" class="caja"><h2>Servidor</h2><p id="mqno" hidden>Esta instalación solo se administra desde la terminal del servidor, con la orden «forja».</p>
 <div id="mqsi"><p>Al actualizar se guarda antes una copia de seguridad y se avisa a los jugadores; si la versión nueva falla, vuelve sola la anterior.</p>
 <p><button data-f="mqActualiza">Instalar la última versión</button> <button data-f="mqCopia">Hacer una copia ahora</button></p>
-<p class="pel"><button data-f="mqReinicia">Reiniciar el juego</button> <button data-f="mqVuelve">Volver a la versión anterior</button></p></div>
-<p id="mqest" class="aviso" role="status"></p><pre id="mqlog"></pre>
-<h2>Copias de seguridad</h2><p>Se hace una cada madrugada y se comprueba que funciona. Para descargarlas te pedirá el usuario <b>forja</b> y la contraseña del panel.</p><div id="r-copias" class="tabla"></div></section>
+<p class="pel"><button data-f="mqReinicia">Reiniciar el juego</button> <button data-f="mqVuelve">Volver a la versión anterior</button></p>
+<p id="mqest" class="aviso" role="status"></p><pre id="mqlog"></pre></div>
+<h2>Copias de seguridad</h2><p>Se hace una cada madrugada y se comprueba que funciona. Para descargarlas te pedirá el usuario <b>forja</b> y la contraseña del panel.</p><div id="r-copias" class="tabla"></div>
+<div id="mqdir" style="margin-top:30px"><h2>Dirección del servidor</h2><p>Ahora es <b id="dact">{{url}}</b>. Para usar un nombre, consigue un dominio (en <a href="https://www.duckdns.org" rel="noopener" target="_blank">duckdns.org</a> es gratis), haz que apunte a la IP de este servidor y escríbelo aquí. Los teléfonos que ya tienen el juego siguen funcionando.</p>
+<label for="dn">Nombre de dominio</label><input id="dn" placeholder="mireino.duckdns.org" autocapitalize="none" autocomplete="off"><p><button data-f="mqDireccion">Cambiar la dirección</button></p></div>
+<h2>Correo para recuperar contraseñas</h2><p id="coest"></p><p>Es opcional. Con Gmail: servidor <b>smtp.gmail.com</b>, puerto <b>587</b>, tu correo como usuario y una «contraseña de aplicación» de tu cuenta de Google. Para desactivarlo, deja vacío el servidor.</p>
+<label for="coh">Servidor SMTP</label><input id="coh" autocapitalize="none" autocomplete="off"><label for="cop">Puerto</label><input id="cop" inputmode="numeric" placeholder="587"><label for="cou">Usuario</label><input id="cou" autocapitalize="none" autocomplete="off"><label for="coc">Contraseña</label><input id="coc" type="password" autocomplete="new-password"><label for="cod">Remitente</label><input id="cod" autocapitalize="none" autocomplete="off" placeholder="el mismo que el usuario"><p><button data-f="coGuarda">Guardar</button></p>
+<label for="coa">Enviar una prueba a</label><input id="coa" type="email" autocapitalize="none"><p><button data-f="coPrueba">Enviar la prueba</button></p></section>
 </div><div id="msg" role="status"></div>
 <script>
 (function(){
@@ -59,10 +64,10 @@ function estado(){return pide({que:'estado'}).then(function(e){$('est').textCont
 function lista(id,l){var s=$(id);s.textContent='';l.forEach(function(p){var o=document.createElement('option');o.value=p[0];o.textContent=p[1];s.appendChild(o)})}
 var v=function(i){return $(i).value.trim()};
 // servidor: se pregunta cada pocos segundos, también mientras se reinicia
-var MQ={actualizar:'Instalando la última versión',copia:'Haciendo una copia',reiniciar:'Reiniciando el juego',volver:'Volviendo a la versión anterior',restaurar:'Restaurando una copia'},mqT,mqOcupada=false;
+var MQ={actualizar:'Instalando la última versión',copia:'Haciendo una copia',reiniciar:'Reiniciando el juego',volver:'Volviendo a la versión anterior',restaurar:'Restaurando una copia',direccion:'Cambiando la dirección'},mqT,mqOcupada=false;
 function manda(o){return pide({que:'maquina',v:o}).then(pintaMq)}
 function pintaMq(q){var w=q.trabajo,n=w?MQ[w.que.split(':')[0]]||w.que:'';
- $('mqno').hidden=q.lista;$('mqsi').hidden=!q.lista;
+ if(!$('dact').textContent)$('dact').textContent=location.origin;$('mqno').hidden=q.lista;$('mqsi').hidden=$('mqdir').hidden=!q.lista;
  if(mqOcupada&&!q.ocupada&&w)di(n+(w.ok?': terminado':': ha fallado'),!w.ok);
  mqOcupada=q.ocupada;if(q.version)$('ver').textContent=q.version;
  $('mqest').textContent=q.ocupada?(w&&!w.fin?n+'…':'Orden enviada…'):w?n+': '+(w.ok?'terminado':'ha fallado')+' · '+new Date(w.fin*1000).toLocaleString('es'):'';
@@ -71,6 +76,7 @@ function pintaMq(q){var w=q.trabajo,n=w?MQ[w.que.split(':')[0]]||w.que:'';
  var k=q.copias.map(function(c){return c.archivo}).join();if($('r-copias').getAttribute('data-k')!==k+q.lista){$('r-copias').setAttribute('data-k',k+q.lista);
   pinta('r-copias',q.copias.map(function(c){return{Copia:c.archivo.replace('.dump',''),Guardada:new Date(c.at*1000).toLocaleString('es',{dateStyle:'short',timeStyle:'short'})+' · '+(c.bytes/1048576).toFixed(1)+' MB',f:c.archivo}}).map(function(c){Object.defineProperty(c,'f',{enumerable:false,value:c.f});return c}),function(c){var d=document.createElement('div'),a=document.createElement('a');a.className='boton mini';a.href='/copias/'+c.f;a.textContent='Descargar';a.setAttribute('download','');d.appendChild(a);
    if(q.lista){var b=document.createElement('button');b.className='mini';b.textContent='Restaurar';b.style.marginLeft='.4rem';b.onclick=function(){if(prompt('TODO el progreso volverá a como estaba en esta copia ('+c.Guardada+'). Antes se guarda una copia de lo actual. Escribe SI para continuar')!=='SI')return;manda('restaurar:'+c.f).catch(function(e){di(e.message,1)})};d.appendChild(b)}return d})}}
+function pintaCo(c){$('coest').textContent=c.host?'Activo: '+c.de+' a través de '+c.host+'.':'Sin configurar: los jugadores solo pueden recuperar la cuenta con su código.';$('coh').value=c.host;$('cop').value=c.host?c.puerto:'';$('cou').value=c.usuario;$('cod').value=c.de;$('coc').value='';$('coc').placeholder=c.clave?'guardada (escribe otra para cambiarla)':''}
 function vigila(){clearTimeout(mqT);if(!$('s-maquina').classList.contains('on'))return;pide({que:'maquina'}).then(pintaMq).catch(function(e){$('mqest').textContent=mqOcupada?'El servidor se está reiniciando…':e.message}).then(function(){mqT=setTimeout(vigila,mqOcupada?2500:15000)})}
 function consulta(que,donde){return function(){return pide({que:que,a:v('qn')}).then(function(l){pinta(donde,l)})}}
 var F={
@@ -87,12 +93,15 @@ var F={
  noticia:function(){return pide({que:'noticia',asunto:v('nt'),texto:v('nx')})},
  denuncias:function(){return pide({que:'denuncias'}).then(function(l){pinta('r-denuncias',l,function(f){var b=document.createElement('button');b.className='mini';b.textContent='Revisada';b.onclick=function(){pide({que:'atiende',id:f.id}).then(F.denuncias).catch(function(e){di(e.message,1)})};return b})})},
  mqActualiza:function(){if(!confirm('Se instalará la última versión. El juego se reiniciará y los jugadores volverán a entrar solos. ¿Continuar?'))return;return manda('actualizar')},
+ mqDireccion:function(){var d=v('dn').toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'');if(!d){di('Escribe el nombre',1);return}if(!confirm('La dirección pasará a ser https://'+d+' y el juego se reiniciará. ¿Continuar?'))return;return manda('direccion:'+d)},
+ coGuarda:function(){return pide({que:'correo',correo:{host:v('coh'),puerto:parseInt(v('cop'),10)||0,usuario:v('cou'),clave:$('coc').value,de:v('cod')}}).then(pintaCo)},
+ coPrueba:function(){return pide({que:'correo',a:v('coa')}).then(function(){di('Enviado. Mira tu bandeja de entrada y la de correo no deseado')})},
  mqCopia:function(){return manda('copia')},
  mqReinicia:function(){if(!confirm('¿Reiniciar el juego ahora? El progreso se guarda antes de apagar.'))return;return manda('reiniciar')},
  mqVuelve:function(){if(!confirm('Volverá la versión del servidor anterior a la última actualización. El progreso no se toca. ¿Continuar?'))return;return manda('volver')},
  sospechas:consulta('sospechas','r-vigilancia'),auditoria:consulta('auditoria','r-vigilancia')};
-document.addEventListener('click',function(e){var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(!f)return;e.preventDefault();var p=F[f]();if(p)p.then(function(){if(f!=='regala')di(f.slice(0,2)==='mq'?'Orden enviada':'Hecho')}).catch(function(e){di(e.message,1)})});
-[['estado','Estado'],['jugador','Jugadores'],['regalos','Regalos'],['avisos','Avisos'],['denuncias','Denuncias'],['vigilancia','Vigilancia'],['maquina','Servidor']].forEach(function(p){var b=document.createElement('button');b.textContent=p[1];b.onclick=function(){document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id==='s-'+p[0])});document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x===b)});if(p[0]==='denuncias')F.denuncias();if(p[0]==='estado')estado();if(p[0]==='maquina')vigila()};$('nav').appendChild(b)});
+document.addEventListener('click',function(e){var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(!f)return;e.preventDefault();var p=F[f]();if(p)p.then(function(){if(f!=='regala'&&f!=='coPrueba')di(f.slice(0,2)==='mq'?'Orden enviada':'Hecho')}).catch(function(e){di(e.message,1)})});
+[['estado','Estado'],['jugador','Jugadores'],['regalos','Regalos'],['avisos','Avisos'],['denuncias','Denuncias'],['vigilancia','Vigilancia'],['maquina','Servidor']].forEach(function(p){var b=document.createElement('button');b.textContent=p[1];b.onclick=function(){document.querySelectorAll('section').forEach(function(s){s.classList.toggle('on',s.id==='s-'+p[0])});document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x===b)});if(p[0]==='denuncias')F.denuncias();if(p[0]==='estado')estado();if(p[0]==='maquina'){vigila();pide({que:'correo'}).then(pintaCo).catch(function(e){di(e.message,1)})}};$('nav').appendChild(b)});
 function abre(){return estado().then(function(){return pide({que:'catalogo'})}).then(function(c){lista('rc',c.cur);lista('rm',c.mat);lista('rh',c.cofre);sessionStorage.setItem('clave',clave);$('entra').hidden=true;$('todo').hidden=false;document.querySelector('nav button').click()})}
 $('entra').onsubmit=function(e){e.preventDefault();clave=$('cl').value;abre().catch(function(x){di(x.message,1)})};
 if(clave)abre().catch(function(){clave=''});

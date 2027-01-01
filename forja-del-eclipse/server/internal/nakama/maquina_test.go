@@ -28,7 +28,7 @@ func TestMaquina(t *testing.T) {
 	pon(q.Copias+"/diaria-20270101.dump", "x")
 	pon(q.Copias+"/.en-curso-1", "x")
 	pon(q.Copias+"/otro.txt", "x")
-	for _, m := range []string{"", "rm -rf /", "actualizar;ls", "copia\nvolver", "restaurar:", "restaurar:../../etc/passwd", "restaurar:no-existe.dump", "restaurar:.en-curso-1", "restaurar:otro.txt", "restaurar:diaria-20270101.dump x"} {
+	for _, m := range []string{"", "rm -rf /", "actualizar;ls", "copia\nvolver", "restaurar:", "restaurar:../../etc/passwd", "restaurar:no-existe.dump", "restaurar:.en-curso-1", "restaurar:otro.txt", "restaurar:diaria-20270101.dump x", "direccion:", "direccion:hola", "direccion:https://a.org", "direccion:a.org;ls", "direccion:a..org", "direccion:-a.org"} {
 		if q.pide(m, a) == nil {
 			t.Errorf("acepta %q", m)
 		}
@@ -36,7 +36,7 @@ func TestMaquina(t *testing.T) {
 	if _, err := os.Stat(q.Pide + "/pide"); err == nil {
 		t.Error("una orden rechazada ha dejado rastro")
 	}
-	for _, b := range []string{"copia", "actualizar", "volver", "reiniciar", "restaurar:diaria-20270101.dump"} {
+	for _, b := range []string{"copia", "actualizar", "volver", "reiniciar", "restaurar:diaria-20270101.dump", "direccion:mi-reino.duckdns.org", "direccion:203.0.113.25"} {
 		if err := q.pide(b, a); err != nil {
 			t.Errorf("rechaza %q: %v", b, err)
 		}

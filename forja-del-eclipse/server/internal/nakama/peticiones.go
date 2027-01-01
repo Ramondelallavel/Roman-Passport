@@ -253,7 +253,7 @@ type Servidor struct {
 }
 
 func (m *Modulo) servidor() Servidor {
-	s := Servidor{Nombre: m.cfg.Nombre, Version: Version, Prot: Protocolo, URL: m.cfg.URL, APK: m.cfg.APK, Correo: m.cfg.SMTP.Lista()}
+	s := Servidor{Nombre: m.cfg.Nombre, Version: Version, Prot: Protocolo, URL: m.cfg.URL, APK: m.cfg.APK, Correo: m.correo().Lista()}
 	if a := m.noticia.Load(); a != nil && a.Titulo != "" {
 		s.Noticia = a
 	}

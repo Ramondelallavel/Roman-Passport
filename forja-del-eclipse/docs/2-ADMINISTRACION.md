@@ -7,8 +7,8 @@ algo más, se puede hacer por terminal con la orden **`forja`**.
 
 ## 1. El panel
 
-Se entra con la contraseña elegida al instalar. Tras varios intentos fallidos el servidor deja de responder a esa
-dirección durante un rato. Cada orden queda anotada y se puede consultar en *Vigilancia*.
+Se entra con la contraseña elegida al instalar. Tras diez intentos fallidos, el panel deja de atender a esa conexión
+durante quince minutos. Cada orden queda anotada y se puede consultar en *Vigilancia*.
 
 | Pestaña | Para qué sirve |
 |---|---|
@@ -18,7 +18,7 @@ dirección durante un rato. Cada orden queda anotada y se puede consultar en *Vi
 | **Avisos** | Mensaje inmediato en la pantalla de quienes juegan, y noticia que se muestra al entrar |
 | **Denuncias** | Lo que los jugadores han denunciado, para revisarlo y darlo por atendido |
 | **Vigilancia** | Quién ha ganado más en las últimas 24 horas y qué ha hecho la administración |
-| **Servidor** | Instalar la última versión, volver a la anterior, reiniciar, hacer, descargar y restaurar copias |
+| **Servidor** | Instalar la última versión, volver a la anterior, reiniciar, hacer, descargar y restaurar copias; cambiar la dirección; configurar el correo de recuperación |
 
 ### Situaciones frecuentes
 
@@ -110,7 +110,7 @@ Por SSH, como administrador:
 | `FORJA_CONTACTO` | Correo o enlace de contacto que aparece en la política de privacidad |
 | `DOMINIO`, `IP_PUBLICA`, `FORJA_URL` | Dirección. Mejor cambiarla con `forja direccion` |
 | `FORJA_ADMIN_CLAVE` | Contraseña del panel. Mejor cambiarla con `forja clave` |
-| `FORJA_SMTP_*` | Correo para recuperar contraseñas |
+| `FORJA_SMTP_*` | Correo para recuperar contraseñas (lo que se guarde en el panel manda sobre esto) |
 | `FORJA_ALTAS_HORA` | Cuentas nuevas por hora y dirección IP (20) |
 | `BD_MEMORIA` | Memoria para la base de datos |
 | `PUERTO_LOCAL` | `0.0.0.0:7350` para jugar en la red local sin cifrar |
@@ -132,7 +132,8 @@ Lo que ya está hecho:
 
 Lo que depende de ti:
 
-- Una contraseña de panel larga y que no uses en otro sitio. Quien la tenga puede regalar objetos y descargar las copias.
+- Una contraseña de panel larga y que no uses en otro sitio. Quien la tenga puede regalar objetos y descargar las copias,
+  que contienen las cuentas y los datos del correo de recuperación.
 - Entrar por SSH con clave pública en lugar de contraseña, si tu proveedor lo permite.
 - Guardar fuera del servidor una copia reciente, el `.env` y la **firma de la aplicación** (ver abajo).
 
