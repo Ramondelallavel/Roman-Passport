@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 // Cinta orientada a la cámara a lo largo del eje X: rayos continuos, proyectiles, relámpagos, hilos y columnas de luz.
 #include "comun.gdshaderinc"
 global uniform float reloj;
@@ -69,5 +69,7 @@ void fragment() {
 		k = smoothstep(1.0, 0.0, v) * pow(UV.x, 1.5);
 		vida = 1.0 - t;
 	}
-	ALBEDO = mix(color.rgb, vec3(1.0), nucleo * 0.6) * k * vida * color.a * mix(1.4, 0.95, claridad);
+	k *= vida * color.a;
+	ALBEDO = mix(color.rgb, vec3(1.0), nucleo * 0.6) * k * mix(1.4, 0.95, claridad);
+	ALPHA = clamp(k, 0.0, 1.0) * 0.75 * claridad;
 }

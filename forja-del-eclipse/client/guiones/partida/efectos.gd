@@ -33,6 +33,10 @@ var _focos := [[0.0, 0.0, Vector3.ZERO, Color.BLACK, 0.0, 0.0], [0.0, 0.0, Vecto
 var _foco_on := [true, true]
 var _rastros: Array = []      ## manchas recientes del suelo: [posición, radio, hasta cuándo]
 var _ondas: Array = []        ## ondas recientes, para que muchas a la vez no lo quemen todo: [posición, radio, hasta cuándo]
+var centro := Vector3.ZERO    ## lo que mira la cámara
+var _fulgor := 0.0            ## cuánta luz de habilidades se ha soltado hace un momento cerca del centro
+var _expo := 0.0              ## exposición automática 0–1: cuanto más fulgor, menos suman y más cubren los efectos
+var _claro := -1.0
 
 
 func _init() -> void:
@@ -81,6 +85,22 @@ func _process(d: float) -> void:
 		else:
 			i += 1
 	_luces()
+	_exposicion(d)
+
+
+## Con muchas habilidades a la vez los efectos dejan de sumar luz y pasan a cubrir: se ve la pelea y no un fogonazo blanco.
+func _exposicion(d: float) -> void:
+	_fulgor *= exp(-d / .45)
+	var q := smoothstep(5.0, 22.0, _fulgor)
+	_expo = move_toward(_expo, q, d * (10.0 if q > _expo else 1.8))
+	var c := lerpf(Clima.claro, .95, _expo)
+	if absf(c - _claro) > .004:
+		_claro = c
+		RenderingServer.global_shader_parameter_set("claridad", c)
+
+
+func _brilla(p: Vector3, v: float) -> void:
+	_fulgor += v * clampf(1.5 - Vector2(p.x - centro.x, p.z - centro.z).length() / 12.0, 0.0, 1.0)
 
 
 ## Borra todo lo que esté en pantalla (cambio de mapa o de ronda).
@@ -164,6 +184,7 @@ func zona(forma: int, p: Vector3, dir: float, r: float, r2: float, medio: float,
 	var y := ALTO_SUELO + (.015 if modo == AVISO else (.0 if modo != MANCHA else -.015)) + fmod(p.x * .37 + p.z * .53, 1.0) * .008
 	n.transform = Transform3D(Basis(Vector3.UP, -dir) * Basis.from_scale(Vector3(ex, 1, ez)), Vector3(p.x, y + (0.0 if padre else _y(p)), p.z))
 	if modo == ONDA:
+		_brilla(p, r * .5 * color.a)
 		color.a *= _hueco(p, r)
 	n.set_instance_shader_parameter("color", color)
 	n.set_instance_shader_parameter("forma", Vector4(forma, r, r2, medio))
@@ -346,6 +367,7 @@ func luz(p: Vector3, color: Color, radio: float, fuerza: float, dur: float) -> v
 			k = i
 	if fuerza < menor * .8:
 		return
+	_brilla(p, fuerza * 2.0)
 	_focos[k] = [reloj, dur, p + Vector3(0, .8, 0), color, radio, fuerza]
 	_foco_on[k] = true
 
@@ -373,6 +395,7 @@ func estallido(el: int, p: Vector3, r: float, k := 1.0) -> void:
 	var n := int(clampf(8 + r * 5.0, 10, 34) * k)
 	var y := _y(p)
 	var q := Vector3(p.x, y + .15, p.z)
+	_brilla(p, (1.0 + r) * k)
 	match el:
 		FIS:
 			chispas(q, n, Color(.62, .54, .46, .75), .7, {"dib": 3, "v": 2.4 + r * .8, "g": -.4, "t": .45 + r * .10, "r": r * .5, "humo": .8, "c2": Color(.40, .35, .31), "ab": 1.3})
@@ -385,7 +408,7 @@ func estallido(el: int, p: Vector3, r: float, k := 1.0) -> void:
 			luz(q, c, r * 2.6 + 3, .85 * k, .45)
 		HIE:
 			chispas(q, n, Color(.80, .95, 1), .7, {"dib": 2, "v": 4.2 + r, "g": 9, "t": .13 + r * .015, "r": r * .4, "humo": .55, "c2": Color(.45, .75, 1)})
-			chispas(q, int(n * .7), Color(.72, .88, 1, .6), 1.1, {"dib": 3, "v": 1.5 + r * .7, "g": -.2, "t": .5 + r * .1, "r": r * .6, "humo": .35, "c2": Color(.55, .75, .95), "ab": 1.4})
+			chispas(q, int(n * .7), Color(.52, .76, 1, .6), 1.1, {"dib": 3, "v": 1.5 + r * .7, "g": -.2, "t": .5 + r * .1, "r": r * .6, "humo": .62, "c2": Color(.42, .64, .92), "ab": 1.4})
 			mancha(p, r, Color(.62, .85, 1, .42), 3.5)
 			luz(q, c, r * 2.2 + 3, .6 * k, .4)
 		RAY:
@@ -532,7 +555,7 @@ func presagio(el: int, p: Vector3, r: float, dur: float) -> void:
 					var a := randf() * TAU
 					var d := sqrt(randf()) * r * .8
 					l.append([b + Vector3(cos(a) * d, 0, sin(a) * d), randf_range(.7, 1.3) * clampf(r * .5, .7, 1.7), randf() * .08])
-				brota("hielo", l, Color.WHITE, .9))
+				brota("hielo", l, Color(.74, .88, 1), .9))
 		NAT:
 			tras(dur - .02, func() -> void:
 				var l := []
@@ -719,7 +742,7 @@ func habilidad(u: Node3D, fx: String, dir: float, aim: Vector3, g: float, canal:
 		# ── mago ──
 		"nova_hielo":
 			_con(u, g, func() -> void:
-				brota("hielo", _corro(u.position, 2.2, 9, .8) + _corro(u.position, 4.2, 15, 1.1, .1), Color.WHITE, .9, .4)
+				brota("hielo", _corro(u.position, 2.2, 9, .8) + _corro(u.position, 4.2, 15, 1.1, .1), Color(.74, .88, 1), .9, .4)
 				tiembla.emit(.3))
 		"barrera", "escudo_luz":
 			zona(CIRCULO, o, 0, 3.0, 0, 0, Color(.5, .75, 1) if fx == "barrera" else C1[LUZ], ONDA, .6)

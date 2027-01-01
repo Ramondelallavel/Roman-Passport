@@ -958,6 +958,8 @@ class Cartel extends Pieza:
 	var _act := {}
 	var _t := 0.0
 	var _av: Array = []                  ## [texto, instante, duración]
+	var _ultimo := ""
+	var _ultimo_t := -99.0
 	var _mec: Array = []
 	var _q := ""
 	var _qt := -9.0
@@ -985,13 +987,19 @@ class Cartel extends Pieza:
 		if _cola.size() > 4:
 			_cola.pop_front()
 
+	## Grito en grande: pocos segundos, que tapa la pelea. Lo que dure la mecánica lo recuerda su renglón pequeño.
 	func aviso(t: String, d: float) -> void:
+		var dur := clampf(d, 1.4, 3.2)
 		for x in _av:
 			if x[0] == t:
-				x[1] = _t
-				x[2] = maxf(d, 1.4)
+				if _t - float(x[1]) > dur * .6:
+					x[1] = _t - .2
 				return
-		_av.append([t, _t, maxf(d, 1.4)])
+		if t == _ultimo and _t - _ultimo_t < 9.0:
+			return
+		_ultimo = t
+		_ultimo_t = _t
+		_av.append([t, _t, dur])
 		if _av.size() > 2:
 			_av.pop_front()
 

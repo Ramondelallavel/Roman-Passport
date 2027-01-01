@@ -735,7 +735,10 @@ func _camara(d: float, t: float) -> void:
 		if j and jefes[id].eng and not j.muerto:
 			var k := clampf(13.5 + j.radio * 1.7, 14.0, 19.5)
 			if k > lejos and not j.oculto and j.position.distance_to(q) < 20.0:
-				cam.sesgo_obj = Vector3(j.position.x - q.x, 0, j.position.z - q.z).limit_length(11.0) * .3
+				cam.sesgo_obj = Vector3(j.position.x - q.x, 0, j.position.z - q.z).limit_length(11.0) * .4
+				# los jefes altos piden subir la vista si están por detrás del héroe (hacia el fondo de la pantalla)
+				var fondo := clampf(.5 - (j.position.x - q.x + j.position.z - q.z) * .12, 0.0, 1.0)
+				cam.sesgo_obj.y = clampf((j.alto() - 3.5) * .28, 0.0, 1.9) * fondo
 			lejos = maxf(lejos, k)
 	if absf(cam.dist_obj - lejos) > .1:
 		cam.dist_obj = lejos
@@ -748,6 +751,7 @@ func _camara(d: float, t: float) -> void:
 		_enf = p
 	RenderingServer.global_shader_parameter_set("heroe", q)
 	Sonido.oido = q
+	efx.centro = q
 
 
 func altura(x: float, z: float) -> float:

@@ -2,12 +2,15 @@ class_name Clima
 extends RefCounted
 ## Luz ambiente, niebla y sol de cada escenario.
 
+static var claro := .15   ## lo claro que es el suelo del lugar: 0 oscuro · 1 nieve
+
 
 static func aplica(tm: Dictionary) -> void:
 	RenderingServer.global_shader_parameter_set("amb_cielo", Color(tm.amb[0]))
 	RenderingServer.global_shader_parameter_set("amb_suelo", Color(tm.amb[1]))
 	RenderingServer.global_shader_parameter_set("sol_color", Color(tm.sol) * float(tm.sole))
-	RenderingServer.global_shader_parameter_set("claridad", float(tm.get("claro", .15)))
+	claro = float(tm.get("claro", .15))
+	RenderingServer.global_shader_parameter_set("claridad", claro)
 
 
 static func entorno(tm: Dictionary, dist: float) -> Environment:

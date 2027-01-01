@@ -51,9 +51,9 @@ void fragment() {
 		a = dentro * (0.20 + 0.05 * rayas + relleno * 0.26 + frente * 0.35) + borde * 0.95;
 		a *= smoothstep(0.0, 0.10, t + 0.02);
 		float fin = smoothstep(0.86, 1.0, t);
-		c = mix(c, vec3(1.0, 0.95, 0.85), fin * 0.55 + borde * 0.12);
-		a *= 1.0 + fin * 0.5;
-		op = 0.55;
+		c = mix(c, vec3(1.0, 0.95, 0.85), fin * 0.34 + borde * 0.12);
+		a *= 1.0 + fin * 0.4;
+		op = 0.55 + 0.25 * fin;
 	} else if (m == 1) {
 		vec2 q = mundo.xz * 1.1 + marcha.w;
 		float n = ruido(q + vec2(reloj * 0.35, -reloj * 0.22)) * 0.6 + ruido(q * 2.3 - vec2(reloj * 0.5, reloj * 0.3)) * 0.4;

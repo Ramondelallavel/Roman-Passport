@@ -8,6 +8,7 @@ import (
 	"math/rand"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -56,7 +57,8 @@ func abre(t *testing.T) *banco {
 		t.Fatal(err)
 	}
 	b.j = juego.Nuevo(b.ct, db)
-	ctx, c := context.WithTimeout(context.Background(), 10*time.Minute)
+	plazo, _ := strconv.Atoi(env("FORJA_PLAZO", "600"))
+	ctx, c := context.WithTimeout(context.Background(), time.Duration(plazo)*time.Second)
 	b.ctx = ctx
 	t.Cleanup(func() {
 		for _, x := range b.cl {
