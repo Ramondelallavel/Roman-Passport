@@ -164,8 +164,8 @@ Preparación, una sola vez: `pip install -r requirements.txt` (Python 3.13), `np
 sonido, `ffmpeg`, `fluidsynth` y el banco FluidR3 GM (`apt install ffmpeg fluidsynth fluid-soundfont-gm`).
 
 Los esqueletos, el cuerpo base y las ilustraciones de partida están en `tools/arte/fuentes`. El resultado intermedio va a
-`tools/arte/salida`, que no se guarda en el repositorio: ocupa 1,1 GB y rehacerlo entero lleva varias horas de cálculo.
-Cada pieza se regenera idéntica, byte a byte.
+`tools/arte/salida`, que no se guarda en el repositorio: ocupa 1,1 GB y rehacerlo entero lleva horas de cálculo. Se ha
+comprobado con un personaje, los iconos y el logotipo que lo regenerado es idéntico, byte a byte.
 
 ---
 

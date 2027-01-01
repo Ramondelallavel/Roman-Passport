@@ -55,7 +55,7 @@ Siempre con varias copias de la **aplicación completa** a la vez, cada una con 
 |---|---|
 | Cuatro en una sala privada por código, mazmorra completa, red limpia | Las 8 salas y el jefe, juntos; los cuatro ven lo mismo |
 | Cuatro, **cada uno con su mala conexión**: 45, 60, 90 y 160 ms de retraso con variación, pausas de 700 ms, dos cortes, 300 kbps y 14 s sin cobertura | 290 s sin caídas de la aplicación; todos volvieron solos a la partida |
-| Cuatro contra el Dragón Infernal y el Gólem del Invierno | Combate, mecánicas y reparto correctos |
+| Cuatro contra el Dragón Infernal, el Gólem del Invierno y un jefe de gremio | Combate, mecánicas y reparto correctos |
 | Cinco contra un jefe mundial | Correcto |
 | Amigos, mensajes, gremio y avisos entre tres aplicaciones | Correcto |
 | Coliseo: duelo, parejas (dos contra dos) y todos contra todos con cuatro aplicaciones, hasta la pantalla de resultado | Correcto; puntuación y honor guardados |

@@ -323,7 +323,8 @@ class Lienzo extends Control:
 	## Rectángulo de la pintura en pantalla.
 	func _marco() -> Rect2:
 		var s := Vector2(2048, 1152)
-		var e := maxf(size.x / s.x, size.y / s.y)
+		# en pantallas cuadradas (tabletas) no se llena el alto: se perderían las regiones de los lados
+		var e := maxf(size.x / s.x, minf(size.y / s.y, size.x / s.x * 1.12))
 		var z := 1.0 + .55 * _k
 		var q := s * e * z
 		# el centro visible: el del mapa o, con la hoja abierta, la región en el hueco de la izquierda
@@ -332,7 +333,7 @@ class Lienzo extends Control:
 		var o2 := hueco - q * (_de - Vector2(0, .06))
 		o = o.lerp(o2, _k)
 		o.x = clampf(o.x, size.x - q.x, 0)
-		o.y = clampf(o.y, size.y - q.y, 0)
+		o.y = clampf(o.y, size.y - q.y, 0) if q.y > size.y else (size.y - q.y) / 2
 		return Rect2(o, q)
 
 	func _draw() -> void:
@@ -342,6 +343,10 @@ class Lienzo extends Control:
 		var m := _marco()
 		if tx:
 			draw_texture_rect(tx, m, false)
+			if m.position.y > 0:
+				var f := Color("#0a0c15")
+				Ui.degradado(self, Rect2(0, m.position.y - 1, size.x, 80), f, Color(f, 0))
+				Ui.degradado(self, Rect2(0, m.end.y - 79, size.x, 80), Color(f, 0), f)
 		Ui.degradado(self, Rect2(0, size.y - 90, size.x, 90), Color(0, 0, 0, 0), Color(0, 0, 0, .7))
 		_r.clear()
 		var h := Sesion.heroe()
@@ -369,6 +374,9 @@ class Lienzo extends Control:
 		for s: String in l:
 			w = maxf(w, Ui.titular.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x)
 		var q := Rect2(c - Vector2(w / 2 + 30, 10), Vector2(w + 60, 22 * l.size() + 38))
+		# con el mapa entero, los rótulos no se salen ni quedan bajo los botones de abajo
+		q.position = q.position.lerp(q.position.clamp(Vector2(6, 90), size - q.size - Vector2(6, 68)), 1.0 - _k)
+		c.x = q.get_center().x
 		_r[r.id] = q.grow_individual(20, 78, 20, 10)
 		var on: bool = _p == r.id or (_mira == r.id and _k > .3)
 		if on:
