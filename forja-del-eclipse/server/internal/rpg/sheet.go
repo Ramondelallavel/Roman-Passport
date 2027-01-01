@@ -207,6 +207,7 @@ func Build(ct *content.Content, ch *Char, items []*Item, ex *Extras) *sim.Sheet 
 	st[content.CritD] = 50
 	st[content.BlkP] = 30
 	st.Add(c.Base, 1)
+	s.Spd, st[content.MS] = st[content.MS], 0 // los metros por segundo de la clase no se mezclan con los porcentajes
 	st.Add(c.Grow, float64(ch.Lvl-1))
 	mods := map[string][]skMod{}
 	addPow := func(p *content.Power) {

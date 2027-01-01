@@ -2,6 +2,8 @@ class_name Formas
 extends RefCounted
 ## Mallas pequeñas hechas por código para proyectiles y efectos.
 
+const NOMBRES := ["flecha", "virote", "cuchillo", "hacha", "martillo", "yunque", "lanza_hueso", "calavera", "roca", "piedra", "meteoro", "estaca", "espina", "hielo", "hueso", "lava", "cadena", "luna", "halcon", "abeja", "estandarte", "cepo", "runa", "capullo"]
+
 static var _cache := {}
 
 

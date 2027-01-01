@@ -289,3 +289,43 @@ func TestCargas(t *testing.T) {
 	}
 	t.Logf("%d habilidades con varias cargas", n)
 }
+
+// TestVelocidad comprueba que los porcentajes de velocidad mejoran los metros por segundo de la clase (y no se suman a
+// ellos), que tienen tope y que la ventaja de ir fuera de combate aparece y desaparece cuando toca.
+func TestVelocidad(t *testing.T) {
+	for _, c := range ct.ClassL {
+		base := 0.0
+		for _, m := range c.Base {
+			if m.S == content.MS {
+				base = m.V
+			}
+		}
+		ch, its := rpg.Kit(gen, rand.New(rand.NewSource(3)), c.ID, 100, rpg.KitOpt{})
+		s := rpg.Build(ct, ch, its, nil)
+		if s.Spd != base {
+			t.Fatalf("%s: la velocidad de la clase es %.2f y la hoja dice %.2f", c.ID, base, s.Spd)
+		}
+		for _, x := range []struct{ pct, fuera, quiere, luego float64 }{{0, 0, 1, 1}, {6, 0, 1.06, 1.06}, {5, 10, 1.15, 1.05}, {300, 0, 1.45, 1.45}} {
+			s.Base[content.MS], s.Base[content.MsOoc] = x.pct, x.fuera
+			w, _ := mundo(5, 0)
+			u := w.AddPlayer(s)
+			anda := func(seg float64) float64 {
+				p, seq := u.Pos, u.P.Ack
+				for i := 0; i < int(seg*20); i++ {
+					seq++
+					w.Push(u, sim.Input{Seq: seq, MX: 1, Slot: -1})
+					w.Step()
+				}
+				return u.Pos.Dist(p) / seg
+			}
+			w.Push(u, sim.Input{Seq: 1, Slot: -1})
+			w.Step()
+			v := anda(1)
+			u.LastHit = w.T
+			w.Step()
+			if h := anda(.5); math.Abs(v-base*x.quiere) > base*.06 || math.Abs(h-base*x.luego) > base*.11 {
+				t.Errorf("%s con +%.0f%% (y +%.0f%% fuera de combate): anda a %.2f m/s y tras un golpe a %.2f; debía ser %.2f y %.2f", c.ID, x.pct, x.fuera, v, h, base*x.quiere, base*x.luego)
+			}
+		}
+	}
+}

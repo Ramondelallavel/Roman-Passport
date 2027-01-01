@@ -650,6 +650,7 @@ class Derecha extends Pieza:
 		_q = {}
 		h.radar.meta = Vector2.INF
 		if pa.destino.get("modo", "") != "region":
+			h.radar.meta = Guia.sigue(pa)
 			return
 		var he := Sesion.heroe()
 		var l := Progreso.activas(he)

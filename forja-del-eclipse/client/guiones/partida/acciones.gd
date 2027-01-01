@@ -257,6 +257,8 @@ func apuntado(s: int) -> String:
 
 
 func alcance(s: int) -> float:
+	if s == 0:
+		return _lista()[0].alc if not _lista().is_empty() else 2.6
 	return hab[s - 1].alc if s >= 1 and s <= hab.size() and not hab[s - 1].is_empty() else 6.0
 
 
@@ -392,9 +394,21 @@ func control() -> Dictionary:
 			_cola = {}
 	if not _ac.is_empty() and _ac.ch > 0.0 and t < _ac.fin:
 		return _gira(t)
-	if p.mando.ataca and p.ctl.bloqueo <= 0.0 and p.ctl.forz.is_empty() and va_a == null:
+	if p.mando.ataca and p.ctl.bloqueo <= 0.0 and p.ctl.forz.is_empty() and va_a == null and not _persigue(t):
 		return _basico(t)
 	return {}
+
+
+## Con la palanca empujada y el ataque pulsado, si el enemigo aún está fuera de alcance el golpe espera: dado al aire
+## solo serviría para frenar la carrera. En cuanto entra en alcance, golpea.
+func _persigue(t: float) -> bool:
+	if p.mando.mv == Vector2.ZERO or p.mando.ataca_dir is float or not Config.v("apunta"):
+		return false
+	var l := _lista()
+	if l.is_empty():
+		return false
+	var alc: float = l[(0 if t - _combo_fin > COMBO else _combo) % l.size()].alc
+	return blanco(alc + .25) == null and blanco(alc + 8.0) != null
 
 
 ## Con el ataque pulsado y la palanca quieta, el héroe camina hasta el enemigo más cercano.
@@ -406,7 +420,7 @@ func acerca() -> Vector2:
 	if l.is_empty():
 		return Vector2.ZERO
 	var alc: float = l[0].alc
-	var u := blanco(maxf(7.5, alc))
+	var u := blanco(maxf(9.0, alc))
 	if u == null:
 		return Vector2.ZERO
 	var v := u.srv - Vector2(p.ctl.x, p.ctl.y)

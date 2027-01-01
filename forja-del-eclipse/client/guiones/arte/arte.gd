@@ -36,7 +36,8 @@ func pide(rutas: Array, cb: Callable) -> void:
 				ResourceLoader.load_threaded_request(r)
 				_pedidos[r] = true
 			falta.append(r)
-	_cola.append({"f": falta, "cb": cb})
+	# la identidad de quien pide se guarda ahora: is_valid() no es de fiar si para entonces ya se ha borrado
+	_cola.append({"f": falta, "cb": cb, "de": cb.get_object_id()})
 	set_process(true)
 
 
@@ -54,10 +55,10 @@ func _process(_d: float) -> void:
 	var i := 0
 	while i < _cola.size():
 		if _cola[i].f.all(func(x: String) -> bool: return _res.has(x) or _tex.has(x)):
-			var cb: Callable = _cola[i].cb
+			var q: Dictionary = _cola[i]
 			_cola.remove_at(i)
-			if cb.is_valid():
-				cb.call()
+			if is_instance_id_valid(q.de):
+				q.cb.call()
 			if Time.get_ticks_msec() - t > 6:  # reparte el trabajo entre fotogramas
 				return
 		else:

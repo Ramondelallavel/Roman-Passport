@@ -266,7 +266,7 @@ func (w *World) recalc(u *Unit) {
 	ms := c[content.MS]
 	if u.Kind == KPlayer {
 		ms = math.Min(ms, 45)
-		if w.T-u.LastHurt > 5 && w.T-u.LastHit > 5 {
+		if u.P != nil && u.P.tranq {
 			ms += c[content.MsOoc]
 		}
 	}

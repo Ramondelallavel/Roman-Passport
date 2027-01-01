@@ -125,6 +125,9 @@ func _hacia(p: Vector2, m: Vector2) -> Vector2:
 
 # ───────────────────────── a dónde ir ─────────────────────────
 func _explora(p: Vector2) -> Vector2:
+	var flecha := Guia.sigue(pa)   # como una persona: hacia donde apunta la flecha del radar
+	if flecha != Vector2.INF:
+		return flecha
 	if pa.mapa.get("salas", []) is Array and not pa.mapa.salas.is_empty():
 		for s in range(1, pa.mapa.salas.size()):
 			var q: Dictionary = pa.mapa.salas[s]

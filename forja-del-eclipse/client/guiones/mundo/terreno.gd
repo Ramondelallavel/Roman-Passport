@@ -595,11 +595,14 @@ func enfoca(p: Vector2, ya := false) -> void:
 
 
 func _teje(k: Vector2i) -> void:
-	var s := _trozo(k.x, k.y)
-	(func() -> void:
-		if _pend.has(k):
-			WorkerThreadPool.wait_for_task_completion(_pend[k])
-			_pon_trozo(k, s)).call_deferred()
+	_tejido.call_deferred(k, _trozo(k.x, k.y))
+
+
+## Una función con nombre, y no una anónima: si entretanto se deja la partida, el motor sabe que este nodo ya no existe.
+func _tejido(k: Vector2i, s: Variant) -> void:
+	if _pend.has(k):
+		WorkerThreadPool.wait_for_task_completion(_pend[k])
+		_pon_trozo(k, s)
 
 
 ## Vuelca en cada MultiMesh las piezas de los grupos a la vista.

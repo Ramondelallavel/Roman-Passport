@@ -254,11 +254,29 @@ func _auto(seg: float, cada: float) -> void:
 		if cada > 0.0 and t >= f:
 			f += cada
 			await _foto("auto")
+		if OS.has_environment("TRAZA") and int(t / _cada_traza) != int((t - get_process_delta_time()) / _cada_traza):
+			_traza(pa, pl, t)
 		await get_tree().process_frame
 	if is_instance_valid(pa) and pa.mando:
 		pa.mando.mv = Vector2.ZERO
 		pa.mando.ataca = false
 	print("ROBOT juega ", snappedf(t, .1), " s en ", act, ": habilidades ", pl.habs, " usos ", pl.usos, " atascos ", pl.atascos, " esquivas ", pl.esquivas, " caídas ", pl.caidas, " negadas ", pa.ac.negadas if is_instance_valid(pa) else {}, " salas ", pa.salas if is_instance_valid(pa) else {}, " vida ", snappedf(pa.u_yo.hp, 1) if is_instance_valid(pa) and pa.u_yo else -1.0)
+
+
+var _cada_traza := maxf(.5, OS.get_environment("TRAZA").to_float())
+
+
+## Con TRAZA=<segundos>: cada cuánto cuenta dónde está, a dónde va y qué tiene cerca.
+func _traza(pa: Partida, pl: RefCounted, t: float) -> void:
+	if not is_instance_valid(pa):
+		return
+	var p := pa.pos_heroe()
+	var en := []
+	for u: Unidad in pa.unidades.values():
+		if u.enemigo_de(pa.equipo) and not u.muerto:
+			en.append([snappedf(u.srv.distance_to(p), .1), u.def, u.oculto, pa.plano.ve(p, u.srv)])
+	en.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	print("TRAZA %.0f s · pos (%.1f, %.1f) · meta %s · anda %s vel %.1f · ataca %s alcance %.1f recurso %d · flecha %s · enemigos %d %s · objetivos %s" % [t, p.x, p.y, pl.meta, pa.mando.mv.snappedf(.1), pa.ctl.vel, pa.mando.ataca, pa.ac.alcance(0), int(pa.ac.recurso), Guia.sigue(pa), en.size(), en.slice(0, 3), pa.hud._der.obs.values().map(func(o: Dictionary) -> String: return "%s %d/%d" % [o.txt, int(o.cur), int(o.max)])])
 
 
 var _rec: AudioEffectRecord

@@ -48,6 +48,26 @@ func bloq(x: int, y: int) -> bool:
 	return v == BLOQUE or v == LIQUIDO or v == VACIO or v == BAJO
 
 
+## Casillas a las que se puede ir andando desde un punto (1 = sí), con las puertas como están ahora.
+func alcanza(p: Vector2) -> PackedByteArray:
+	var r := PackedByteArray()
+	r.resize(W * H)
+	var x0 := clampi(floori(p.x), 1, W - 2)
+	var y0 := clampi(floori(p.y), 1, H - 2)
+	var cola := PackedInt32Array([y0 * W + x0])
+	r[cola[0]] = 1
+	var i := 0
+	while i < cola.size():
+		var q := cola[i]
+		i += 1
+		for s: int in [1, -1, W, -W]:
+			var k := q + s
+			if k >= 0 and k < r.size() and r[k] == 0 and not bloq(k % W, k / W):
+				r[k] = 1
+				cola.append(k)
+	return r
+
+
 func opaca(x: int, y: int) -> bool:
 	if x < 0 or y < 0 or x >= W or y >= H:
 		return true

@@ -10,6 +10,7 @@ static var cola_t := 0.0
 static var anc := {}               ## ancestrales ya celebrados en la partida: def → instante
 
 var partida: Partida = null
+var _llena := -60000             ## último aviso de bolsa llena durante una partida
 var _raiz := Control.new()
 var _rot := Rotulo.new()
 var _tarj := VBoxContainer.new()
@@ -52,7 +53,11 @@ func _en_juego() -> bool:
 
 # ───────────────────────── recompensas ─────────────────────────
 func _ganado(g: Dictionary) -> void:
-	if _en_juego():
+	if g.get("partida", false) or _en_juego():
+		# el botín de la partida lo enseña su HUD en cuanto cae; aquí solo lo que no se ve
+		if int(g.get("cor", 0)) > 0 and Time.get_ticks_msec() - _llena > 60000:
+			_llena = Time.get_ticks_msec()
+			Ui.aviso("Tu bolsa está llena: lo que recojas te espera en el correo", "aviso", "me_correo", 5.0)
 		return
 	var l := lista(g)
 	for a: Dictionary in Sesion._l(g, "av"):

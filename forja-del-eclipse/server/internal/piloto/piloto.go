@@ -37,7 +37,7 @@ type Piloto struct {
 
 // NuevoPiloto crea el piloto de un héroe.
 func NuevoPiloto(v *Vista, s *sim.Sheet) *Piloto {
-	p := &Piloto{V: v, S: s, Spd: s.Base[content.MS], Pref: 1.7, strafe: 1}
+	p := &Piloto{V: v, S: s, Spd: s.Spd * (1 + s.Base[content.MS]/100), Pref: 1.7, strafe: 1}
 	if len(s.Basic) > 0 && s.Basic[0].Rng > 4 {
 		p.Pref = 7
 	}

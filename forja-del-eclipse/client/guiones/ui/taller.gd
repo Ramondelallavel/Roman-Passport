@@ -106,10 +106,13 @@ func refresca() -> void:
 	if _sucio:
 		return
 	_sucio = true
-	(func() -> void:
-		_sucio = false
-		if is_inside_tree():
-			_todo()).call_deferred()
+	_repinta.call_deferred()
+
+
+func _repinta() -> void:
+	_sucio = false
+	if is_inside_tree():
+		_todo()
 
 
 func _todo() -> void:
@@ -173,9 +176,7 @@ func _lista() -> void:
 			c = _l_items()
 	_izq.add_child(c)
 	if y > 0 and c is ScrollContainer:
-		(func() -> void:
-			if is_instance_valid(c):
-				(c as ScrollContainer).scroll_vertical = y).call_deferred()
+		c.set_deferred("scroll_vertical", y)
 
 
 func _l_items() -> Control:

@@ -11,6 +11,8 @@ const DIST := 10.4
 const CABECEO := .098
 ## Sitio de cada miembro del grupo: [derecha, adelante, giro]
 const SITIOS := [[2.55, -.15, -.5], [1.75, 2.1, -.15], [-3.0, .9, .6]]
+## Los suelos claros, con la hoguera encima, piden menos sol que en las partidas.
+const LUZ := {"montanas": .74, "congelado": .74, "desierto": .92}
 const OFICIO := {"misiones": ["Encargos", "misiones"], "herrera": ["Forja", "inventario"], "mercader": ["Tienda", "tienda"]}
 
 var region := "bosque"
@@ -151,7 +153,10 @@ func _pieza(con: String, nom: String, der: float, adel: float, giro := 0.0, esc 
 
 
 func _puebla() -> void:
-	var tm := _terreno.tema
+	var tm := _terreno.tema.duplicate()
+	var luz: float = LUZ.get(region, 1.0)
+	tm.sole = float(tm.sole) * luz
+	tm.amb = [Color(tm.amb[0]) * luz, Color(tm.amb[1]) * luz]
 	Clima.aplica(tm)
 	var e := Clima.entorno(tm, DIST)
 	e.fog_depth_begin = DIST + 7
@@ -168,7 +173,7 @@ func _puebla() -> void:
 	var f := Objeto.new()
 	add_child(f)
 	f.monta([1, "hoguera", sitio(.75, .1).x, sitio(.75, .1).z, 1, 1, "", 0.0, "", 1.0, 0], _efx, region, 0.0)
-	_terreno.alumbra(f.position.x, f.position.z, Color(1, .62, .28), 8.5, 1.35)
+	_terreno.alumbra(f.position.x, f.position.z, Color(1, .62, .28), 8.5, 1.35 * luz)
 	# fragua, tenderete y tienda de campaña
 	_pieza("congelado", "tienda", 5.6, 5.0, -.5, 1.18)
 	_pieza("forja", "yunque", 3.75, 2.2, .4, 1.1)

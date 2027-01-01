@@ -20,6 +20,8 @@ const SOMBREADOR := {
 	"chispas": preload("res://sombreadores/chispas.gdshader"), "burbuja": preload("res://sombreadores/burbuja.gdshader"), "solido": preload("res://sombreadores/solido.gdshader"),
 }
 
+static var _templada := -1    ## calidad gráfica con la que ya se han preparado los efectos
+
 var reloj := 0.0
 var calidad := 1
 var altura := func(_x: float, _z: float) -> float: return 0.0
@@ -63,10 +65,10 @@ func _process(d: float) -> void:
 	var i := 0
 	while i < _luego.size():
 		if _luego[i][0] <= reloj:
-			var f: Callable = _luego[i][1]
+			var q: Array = _luego[i]
 			_luego.remove_at(i)
-			if f.is_valid():
-				f.call()
+			if is_instance_id_valid(q[2]):  # is_valid() no es de fiar si el dueño ya se ha borrado
+				q[1].call()
 		else:
 			i += 1
 	i = 0
@@ -103,6 +105,39 @@ func _brilla(p: Vector3, v: float) -> void:
 	_fulgor += v * clampf(1.5 - Vector2(p.x - centro.x, p.z - centro.z).length() / 12.0, 0.0, 1.0)
 
 
+## Aún no se ha dibujado ningún efecto con la calidad actual.
+static func frio() -> bool:
+	return _templada != Config.calidad()
+
+
+## Dibuja una vez cada clase de efecto, a escondidas tras la pantalla de carga: el teléfono compila aquí los sombreadores y
+## no en mitad del primer combate. `p`: punto que mira la cámara. Devuelve el nodo que hay que soltar unos cuadros después.
+func templa(p: Vector3) -> Node3D:
+	_templada = Config.calidad()
+	for k: String in Formas.NOMBRES:
+		Formas.una(k)
+	var t := Node3D.new()
+	t.position = p
+	add_child(t)
+	var c := Color(.5, .5, .5, .5)
+	zona(CIRCULO, Vector3.ZERO, 0.0, .8, 0.0, PI, c, ZONA, 9.0, true, t)
+	cinta(Vector3(0, .5, 0), Vector3(.8, 1, 0), .2, c, 2, 0.0, t)
+	chispas(Vector3(0, .5, 0), 8, c, 1.0, {"bucle": true}, t)
+	burbuja(Vector3(0, .6, 0), .4, c, 0.0, .5, t)
+	solido("roca", Transform3D(Basis.from_scale(Vector3.ONE * .4), Vector3(.5, .4, 0)), Color.WHITE, 0.0, t)
+	tajo(p, 0.0, 1.0, .8, c, .6)
+	brota("hielo", [[p, .4, 0.0]], Color.WHITE, .6)
+	for s: Shader in [preload("res://sombreadores/velo.gdshader"), preload("res://sombreadores/marea.gdshader"), preload("res://sombreadores/liquido.gdshader"), preload("res://sombreadores/pieza.gdshader")]:
+		var n := MeshInstance3D.new()
+		n.mesh = Formas.una("roca")
+		var m := ShaderMaterial.new()
+		m.shader = s
+		n.material_override = m
+		n.position.y = .5
+		t.add_child(n)
+	return t
+
+
 ## Borra todo lo que esté en pantalla (cambio de mapa o de ronda).
 func limpia() -> void:
 	_rastros.clear()
@@ -122,7 +157,7 @@ func tras(s: float, f: Callable) -> void:
 	if s <= .01:
 		f.call()
 	else:
-		_luego.append([reloj + s, f])
+		_luego.append([reloj + s, f, f.get_object_id()])
 
 
 # ───────────────────────── reciclaje ─────────────────────────

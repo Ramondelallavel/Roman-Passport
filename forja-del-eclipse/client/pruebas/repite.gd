@@ -1,6 +1,7 @@
 extends Node
 ## Reproduce sin servidor un combate grabado con server/cmd/graba. Argumentos (tras «--»):
 ##   bin=<archivo> vel=<velocidad> sal=<carpeta> fotos=<segundo,segundo,…> desde=<segundo> calidad=<0–2>
+##   tirones=1 dibuja siempre y dice qué cuadros tardan más (frio=1: sin preparar antes los efectos)
 
 var a := {}
 var pa: Partida
@@ -15,7 +16,9 @@ func _ready() -> void:
 	Config._v.calidad = int(a.get("calidad", "2"))
 	Config.aplica()
 	await get_tree().process_frame
-	RenderingServer.render_loop_enabled = false
+	RenderingServer.render_loop_enabled = a.has("tirones")
+	if a.has("frio"):
+		Efectos._templada = Config.calidad()
 	var f := FileAccess.open(a.bin, FileAccess.READ)
 	if f == null:
 		print("✘ no se puede abrir ", a.bin)
@@ -43,7 +46,9 @@ func _ready() -> void:
 	var t := 0.0
 	var peor := 0.0
 	var nf := 0
-	while i < _m.size():
+	var lentos := []
+	var telon := false
+	while i < _m.size() and t < float(a.get("hasta", "9999")):
 		while i < _m.size() and _m[i][1] <= t:
 			var x: Array = _m[i]
 			pa._dato("x", x[0], x[2])
@@ -56,6 +61,11 @@ func _ready() -> void:
 		var ms := (Time.get_ticks_usec() - ya) / 1000.0
 		peor = maxf(peor, ms)
 		_ms.append(ms)
+		if a.has("tirones"):
+			lentos.append([ms, t])
+			if not telon and not pa.carga.visible_() and pa.u_yo:
+				telon = true
+				printerr("TELÓN ABIERTO a los %.1f s" % t)
 		t += get_process_delta_time()
 		if not fotos.is_empty() and t >= fotos[0]:
 			fotos.pop_front()
@@ -68,6 +78,9 @@ func _ready() -> void:
 			print("DIBUJO %.0f s · llamadas %d · triángulos %d k · objetos %d · texturas %d MB · mallas %d MB · unidades %d" % [t, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576, pa.unidades.size()])
 			RenderingServer.render_loop_enabled = false
 			Engine.time_scale = vel
+	if a.has("tirones"):
+		lentos.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
+		print("TIRONES ", ", ".join(lentos.slice(0, 12).map(func(x: Array) -> String: return "%.0f ms a los %.1f s" % x)))
 	_ms.sort()
 	print("cuadros %d · medio %.2f ms · p95 %.2f · p99 %.2f" % [_ms.size(), _ms.reduce(func(x: float, y: float) -> float: return x + y, 0.0) / maxi(1, _ms.size()), _ms[int(_ms.size() * .95)], _ms[int(_ms.size() * .99)]])
 	print("%s: %.0f s · unidades %d · nodos %d · efectos %d · peor cuadro %.0f ms" % [String(a.bin).get_file(), t, pa.unidades.size(), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), pa.efx.get_child_count(), peor])

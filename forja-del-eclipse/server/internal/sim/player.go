@@ -39,6 +39,7 @@ type Sheet struct {
 	Class          *content.Class
 	Lvl            int
 	Base           content.Stats
+	Spd            float64 // velocidad de la clase, en metros por segundo; Base[MS] son los porcentajes que la mejoran
 	Trigs          []TrigDef
 	Basic          []*content.Action
 	Slots          [5]*content.Action
@@ -121,6 +122,7 @@ type Player struct {
 	GoneAt   float64
 	In       []Input
 	Budget   int
+	tranq    bool // lleva cinco segundos sin dar ni recibir golpes
 	idle     int
 	Ack      uint16
 	buf      bufAct
@@ -201,9 +203,7 @@ func trigsOf(s *Sheet, w *World) []*Trig {
 
 // AddPlayer incorpora un héroe.
 func (w *World) AddPlayer(s *Sheet) *Unit {
-	u := &Unit{Kind: KPlayer, Team: TeamHero, Name: s.Name, Lvl: s.Lvl, R: PlayerR, Scale: 1, Base: s.Base}
-	u.BaseSpd = s.Base[content.MS]
-	u.Base[content.MS] = 0
+	u := &Unit{Kind: KPlayer, Team: TeamHero, Name: s.Name, Lvl: s.Lvl, R: PlayerR, Scale: 1, Base: s.Base, BaseSpd: s.Spd}
 	u.P = &Player{S: s, Res: s.Class.Res.Start, Dodges: DodgeMax, buf: bufAct{slot: -1}, Potions: w.C.Prog.Potions, Revives: w.C.Prog.FreeRev}
 	u.Trigs = trigsOf(s, w)
 	w.add(u)
@@ -234,8 +234,7 @@ func (w *World) SetSheet(u *Unit, s *Sheet) {
 	u.P.S = s
 	u.Lvl = s.Lvl
 	u.Base = s.Base
-	u.BaseSpd = s.Base[content.MS]
-	u.Base[content.MS] = 0
+	u.BaseSpd = s.Spd
 	old := u.Trigs
 	u.Trigs = trigsOf(s, w)
 	for _, t := range u.Trigs { // conserva los enfriamientos internos
@@ -461,6 +460,12 @@ func (w *World) regen(u *Unit) {
 	p := u.P
 	r := p.S.Class.Res.Regen
 	combat := w.T-u.LastHit < 4.5 || w.T-u.LastHurt < 4.5
+	if x := w.T-u.LastHurt > 5 && w.T-u.LastHit > 5; x != p.tranq {
+		p.tranq = x
+		if u.Cur[content.MsOoc] != 0 {
+			u.dirty = true
+		}
+	}
 	if r > 0 {
 		p.Res = math.Min(p.ResMax(u), p.Res+r*(1+u.Cur[content.Res]/100)*DT)
 	} else if r < 0 && !combat {

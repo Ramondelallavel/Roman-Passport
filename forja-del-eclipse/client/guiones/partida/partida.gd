@@ -285,6 +285,8 @@ func _dato(r: String, op: int, b: PackedByteArray) -> void:
 				if j.has("xp") and not j.has("v"):
 					hud.pon_xp(int(j.xp[0]), float(j.xp[1]))
 				else:
+					if j.get("gan") is Dictionary:
+						j.gan.partida = true  # ya se ha visto caer: no se vuelve a anunciar
 					Sesion.aplica(j)
 		Red.OP_FIN:
 			var j: Variant = JSON.parse_string(b.get_string_from_utf8())
@@ -386,6 +388,13 @@ func _abre_telon(g: int) -> void:
 	while g == _gen and t < 8.0 and (u_yo == null or not is_instance_valid(u_yo) or not u_yo.fig.montada):
 		await get_tree().process_frame
 		t += get_process_delta_time()
+	if g == _gen and is_inside_tree() and Efectos.frio() and u_yo and is_instance_valid(u_yo):
+		var n := efx.templa(cam.global_position - cam.global_transform.basis.z * cam.dist)
+		for i in 4:
+			await get_tree().process_frame
+		if is_instance_valid(n):
+			efx.suelta_hijos(n)
+			n.queue_free()
 	if g == _gen and is_inside_tree():
 		carga.fuera()
 
