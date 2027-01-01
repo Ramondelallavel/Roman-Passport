@@ -30,6 +30,7 @@ var tema := Theme.new()
 var raiz := Control.new()
 var pantallas := Control.new()
 var encima := Control.new()
+const AVISOS_Y := 74.0
 var avisos := VBoxContainer.new()
 var pila: Array[Pantalla] = []
 var borde := Vector4.ZERO              ## zona no segura (muescas, esquinas): izquierda, arriba, derecha, abajo
@@ -55,7 +56,7 @@ func _ready() -> void:
 	raiz.add_child(encima)
 	avisos.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	avisos.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	avisos.offset_top = 74
+	avisos.offset_top = AVISOS_Y
 	avisos.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	avisos.add_theme_constant_override("separation", 5)
 	avisos.alignment = BoxContainer.ALIGNMENT_BEGIN
@@ -601,11 +602,20 @@ func ocupa(n: int) -> void:
 		_rueda_t = 0.0
 
 
+## Espera (un segundo como mucho) a que no haya un dedo en la pantalla: si una lista se rehace mientras se pulsa
+## uno de sus botones, ese toque se pierde.
+func suelto() -> void:
+	var tope := Time.get_ticks_msec() + 1000
+	while Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Time.get_ticks_msec() < tope:
+		await get_tree().process_frame
+
+
 ## Operación de cuenta con espera y aviso de error. Devuelve el resultado, o null si falla.
 func opera(op: String, d: Variant = null) -> Variant:
 	ocupa(1)
 	var r := await Sesion.opera(op, d)
 	ocupa(-1)
+	await suelto()
 	if not r.ok:
 		aviso(r.e, "error")
 		return null
@@ -617,6 +627,7 @@ func llama(op: String, d: Variant = null) -> Variant:
 	ocupa(1)
 	var r := await Red.llama(op, d)
 	ocupa(-1)
+	await suelto()
 	if not r.ok:
 		aviso(r.e, "error")
 		return null

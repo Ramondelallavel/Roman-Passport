@@ -380,7 +380,10 @@ func _dibuja_slot(s: int) -> void:
 	if f.num >= 0:
 		var p := c + Vector2(r * .68, r * .68)
 		draw_circle(p, 13 * _k, Color(.03, .03, .06, .95))
-		draw_arc(p, 13 * _k, 0, TAU, 24, Color(.86, .66, .32), 2.0, true)
+		var otra: float = f.get("otra", -1.0)
+		draw_arc(p, 13 * _k, 0, TAU, 24, Color(.86, .66, .32) if otra < 0.0 else Color(.4, .34, .26), 2.0, true)
+		if otra > 0.0:  # cuánto falta para la carga siguiente
+			draw_arc(p, 13 * _k, -PI / 2, -PI / 2 + TAU * otra, 24, Color(1, .85, .45), 3.0, true)
 		Ui.escribe(self, Ui.gorda, p + Vector2(0, 6 * _k), str(f.num), int(17 * _k), Color(1, .95, .8) if f.num > 0 else Ui.MAL, 1, 2)
 	if s == 0 and ataca_dir != null or not apunta.is_empty() and apunta.slot == s:
 		var g := r * 1.55

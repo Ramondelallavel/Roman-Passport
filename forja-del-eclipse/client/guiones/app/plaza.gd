@@ -134,7 +134,7 @@ func _process(d: float) -> void:
 		_t = 1.0
 		_suceso.pon()
 		_suceso.position = Vector2(_raiz.size.x / 2 - _suceso.size.x / 2, Ui.borde.y + 8)
-	if _sucio:
+	if _sucio and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_sucio = false
 		_pinta()
 

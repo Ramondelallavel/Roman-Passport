@@ -25,9 +25,7 @@ func monta() -> void:
 	c.add_child(d)
 	_pie = Ui.fil(10)
 	c.add_child(_pie)
-	Grupo.cambia.connect(func() -> void:
-		if is_inside_tree():
-			_botones())
+	Grupo.cambia.connect(rehaz.bind(_botones))
 
 
 func abre(_a: Dictionary) -> void:

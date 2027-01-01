@@ -217,8 +217,15 @@ func estado(s: int, activo: bool, cl: String, inicio := false) -> void:
 					_efx.chispas(position + Vector3(0, .7, 0), 30, c, 1.1, {"dib": 4, "v": 4.5, "g": 5, "t": .16, "ab": .6})
 					_efx.columna(position, c, .7, 5, .9)
 					_efx.luz(position, c, 7, .9, .7)
-		"vela", "brasero":
-			_enciende(st == 1, Vector3(0, 1.5 if k == "vela" else 1.15, 0), 1.0 if k == "vela" else 1.5)
+		"vela":  # las del ritual arden desde el principio: hay que apagarlas
+			if st == 0 and _fx.is_empty():
+				_fx.append(_efx.chispas(Vector3(0, 1.5, 0), 12, Color(.72, .45, 1), .7, {"dib": 0, "modo": 1, "v": 1.2, "g": 0, "t": .28, "r": .13, "bucle": true, "c2": Color(.35, .08, .8)}, self))
+			elif st != 0:
+				_limpia_fx()
+				if antes and not inicio:
+					_efx.chispas(position + Vector3(0, 1.5, 0), 10, Color(.5, .48, .55, .7), 1.1, {"dib": 3, "modo": 1, "v": .9, "g": 0, "t": .5, "r": .15, "humo": .5})
+		"brasero":
+			_enciende(st == 1, Vector3(0, 1.15, 0), 1.5)
 		"lampara":
 			_enciende(st == 1, Vector3(.33, 1.75, 0), .7)
 		"respiradero":

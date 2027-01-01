@@ -78,6 +78,11 @@ func _sigue() -> void:
 				print("ROBOT viaja: ", await Viaje.a(JSON.parse_string(r)))
 			"en":   # en,{"modo":…}: espera a estar dentro (o viaja) y a que el mundo esté listo para jugar
 				await _dentro_de(JSON.parse_string(r))
+			"es":   # es,<s>: espera a que empiece la partida del grupo y a poder moverse
+				var t1 := Time.get_ticks_msec() + int(r.to_float() * 1000.0)
+				while Time.get_ticks_msec() < t1 and not (_partida() and _partida().puede_mandar() and _partida().terreno and _partida().terreno.preparado and _partida().plano):
+					await get_tree().create_timer(.2).timeout
+				await get_tree().create_timer(.8).timeout
 			"orf":
 				Node.print_orphan_nodes()
 			"p":
@@ -253,7 +258,7 @@ func _auto(seg: float, cada: float) -> void:
 	if is_instance_valid(pa) and pa.mando:
 		pa.mando.mv = Vector2.ZERO
 		pa.mando.ataca = false
-	print("ROBOT juega ", snappedf(t, .1), " s en ", act, ": habilidades ", pl.habs, " usos ", pl.usos, " atascos ", pl.atascos, " esquivas ", pl.esquivas, " caídas ", pl.caidas, " salas ", pa.salas if is_instance_valid(pa) else {}, " vida ", snappedf(pa.u_yo.hp, 1) if is_instance_valid(pa) and pa.u_yo else -1.0)
+	print("ROBOT juega ", snappedf(t, .1), " s en ", act, ": habilidades ", pl.habs, " usos ", pl.usos, " atascos ", pl.atascos, " esquivas ", pl.esquivas, " caídas ", pl.caidas, " negadas ", pa.ac.negadas if is_instance_valid(pa) else {}, " salas ", pa.salas if is_instance_valid(pa) else {}, " vida ", snappedf(pa.u_yo.hp, 1) if is_instance_valid(pa) and pa.u_yo else -1.0)
 
 
 var _rec: AudioEffectRecord

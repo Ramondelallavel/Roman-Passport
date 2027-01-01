@@ -513,6 +513,16 @@ def palanca(i):
     return eco(capas(*l), .2, 1.3)
 
 
+@fx(-24)
+def apaga(i):
+    """Soplo sobre una llama y siseo de la mecha."""
+    d = .9
+    t = t_(d)
+    soplo = movil(ruido(d, .6), curva(d, (0, 420), (.10, 1500), (.34, 520), (d, 260)), 1.1) * cae(d, .15, .035)
+    siseo = pasa(ruido(d), alto=3800) * cae(d, .22, .09) * .20 * (.7 + .3 * np.sin(2 * np.pi * 31 * t))
+    return eco(capas((soplo, 1, 0), (siseo, 1, 0)), .18, .8)
+
+
 @fx(-18)
 def fuego(i):
     d = 1.1

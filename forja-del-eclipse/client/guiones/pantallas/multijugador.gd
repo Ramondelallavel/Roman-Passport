@@ -56,7 +56,7 @@ func monta() -> void:
 	pd.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pd.custom_minimum_size.x = 330
 	f.add_child(pd)
-	Grupo.cambia.connect(_grupo)
+	Grupo.cambia.connect(rehaz.bind(_grupo))
 
 
 func abre(a: Dictionary) -> void:
@@ -64,8 +64,9 @@ func abre(a: Dictionary) -> void:
 	_pinta()
 	await Destinos.pide()
 	await Amigos.pide()
-	if is_inside_tree() and _ver == "sala":
-		_pinta()
+	rehaz(func() -> void:
+		if _ver == "sala":
+			_pinta())
 
 
 func refresca(q: Dictionary) -> void:
@@ -89,8 +90,9 @@ func _process(d: float) -> void:
 			_busca()
 		else:
 			await Amigos.pide(true)
-			if is_inside_tree() and _ver == "amigos":
-				_pinta()
+			rehaz(func() -> void:
+				if _ver == "amigos":
+					_pinta())
 
 
 func _grupo() -> void:
@@ -447,6 +449,7 @@ func _fila_amigo(a: Dictionary) -> Control:
 # ───────────────────────── partidas públicas ─────────────────────────
 func _busca() -> void:
 	var r := await Red.llama("salas", {"modo": _filtro, "ref": ""})
+	await Ui.suelto()
 	if not is_inside_tree() or _ver != "publicas":
 		return
 	_publicas = r.r if r.ok and r.r is Array else []

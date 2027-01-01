@@ -34,6 +34,7 @@ var _vel_b := 1.0
 var _vel_h := 1.0
 var _gasto: Array = []           ## [secuencia, coste] sin confirmar
 var _corte_t := -9.0
+var negadas := {}                ## «ranura motivo» → veces que el servidor ha dicho que no (para las pruebas)
 var _antes := {}                 ## ranura → [listo, cargas] antes de usarla (por si el servidor la niega)
 var _queja_t := -9.0
 var _alc := {}
@@ -89,6 +90,8 @@ func esperas(a: Array) -> void:
 	reanima = int(a[10])
 	for i in range(1, 6):
 		if a.size() > 10 + i:
+			if _antes.has(i) and int(a[10 + i]) > cargas[i] and t - float(_antes[i][2]) < Red.latencia + .15:
+				continue  # la carga recién gastada tampoco la sabe todavía
 			cargas[i] = int(a[10 + i])
 
 
@@ -130,6 +133,8 @@ func confirma(a: Array) -> void:
 
 func niega(s: int, por: String) -> void:
 	var t := p.efx.reloj
+	var k := "%d %s" % [s, por]
+	negadas[k] = int(negadas.get(k, 0)) + 1
 	if _antes.has(s) and t - float(_antes[s][2]) < 1.5:
 		listo[s] = _antes[s][0]
 		if s < 6:
@@ -239,7 +244,7 @@ func ranura(s: int) -> Dictionary:
 			cd = 0.0
 		var u := p.u_yo
 		var mudo := u != null and u.estados.has("silenciado")
-		return {"vacio": false, "cd": cd, "tot": total[s], "ok": (recurso >= h.coste or _gratis()) and not mudo, "ic": h.id, "c": c, "num": cargas[s] if varias else -1}
+		return {"vacio": false, "cd": cd, "tot": total[s], "otra": clampf(1.0 - (listo[s] - t) / maxf(.1, total[s]), 0.0, 1.0) if varias and cargas[s] > 0 and cargas[s] < int(h.cargas) else -1.0, "ok": (recurso >= h.coste or _gratis()) and not mudo, "ic": h.id, "c": c, "num": cargas[s] if varias else -1}
 	if s == 6:
 		return {"vacio": false, "cd": maxf(0.0, esq_listo - t) if esquivas <= 0 else 0.0, "tot": esq_cd, "ok": true, "ic": "esquiva", "c": Color(.7, .85, 1), "num": esquivas if esquivas_max > 1 else -1}
 	if p.sin_pociones:

@@ -28,9 +28,9 @@ func monta() -> void:
 	var q := Ui.panel("", d)
 	q.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	f.add_child(q)
-	Charla.cambia.connect(_canales)
-	Charla.nueva.connect(func(_c: String, _l: Dictionary) -> void: _canales())
-	Grupo.cambia.connect(_canales)
+	Charla.cambia.connect(rehaz.bind(_canales))
+	Charla.nueva.connect(func(_c: String, _l: Dictionary) -> void: rehaz(_canales))
+	Grupo.cambia.connect(rehaz.bind(_canales))
 
 
 func abre(a: Dictionary) -> void:

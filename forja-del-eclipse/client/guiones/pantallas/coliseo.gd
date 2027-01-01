@@ -35,8 +35,8 @@ func monta() -> void:
 	c.add_child(_pie)
 	Red.aviso.connect(func(cod: int, _d: Variant) -> void:
 		if cod == 10:
-			_pinta.call_deferred())
-	Grupo.cambia.connect(_pinta)
+			rehaz.call_deferred(_pinta))
+	Grupo.cambia.connect(rehaz.bind(_pinta))
 
 
 func abre(a: Dictionary) -> void:

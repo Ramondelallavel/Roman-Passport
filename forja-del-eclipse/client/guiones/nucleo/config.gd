@@ -59,7 +59,7 @@ func pon(k: String, x: Variant) -> void:
 ## 0 baja · 1 media · 2 alta. Sin elección, según la potencia del teléfono.
 func calidad() -> int:
 	if _v.calidad >= 0:
-		return _v.calidad
+		return mini(_v.calidad, 2)
 	var n := OS.get_processor_count()
 	var ram: float = OS.get_memory_info().get("physical", 0) / 1073741824.0
 	if n >= 8 and ram > 7.0:

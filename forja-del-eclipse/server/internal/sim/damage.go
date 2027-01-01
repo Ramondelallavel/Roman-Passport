@@ -493,8 +493,8 @@ func (w *World) cdr(u *Unit, s *content.Step, e *Exec) {
 		if (s.NoUlt && i == 5) || (s.Other && e != nil && i == e.Slot) {
 			continue
 		}
-		if u.P.CD[i] > w.T {
-			u.P.CD[i] = math.Max(w.T, u.P.CD[i]-s.V)
+		if t := u.P.vuelve(i); *t > w.T {
+			*t = math.Max(w.T, *t-s.V)
 		}
 	}
 	u.P.cdDirty = true

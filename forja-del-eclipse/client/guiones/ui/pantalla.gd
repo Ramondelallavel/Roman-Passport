@@ -88,7 +88,14 @@ func _cambia(que: Dictionary) -> void:
 		for k in _mon:
 			_mon[k].queue_redraw()
 	if visible:
-		refresca(que)
+		rehaz(refresca.bind(que))
+
+
+## Llama a `cb`, que rehace una parte de la pantalla, en cuanto no haya un dedo puesto.
+func rehaz(cb: Callable) -> void:
+	await Ui.suelto()
+	if is_inside_tree() and not is_queued_for_deletion():
+		cb.call()
 
 
 ## Fila de pestañas. `l`: [clave, texto, icono?]; `cb` recibe la clave.

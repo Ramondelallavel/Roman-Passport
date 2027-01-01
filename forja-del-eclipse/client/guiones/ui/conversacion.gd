@@ -52,7 +52,8 @@ func _ready() -> void:
 		if q == k:
 			_suma(x))
 	Charla.cambia.connect(func() -> void:
-		if k != "sala" and _cuantas() != _pinta:
+		await Ui.suelto()
+		if is_inside_tree() and k != "sala" and _cuantas() != _pinta:
 			_todo())
 	Grupo.charla.connect(func(u: String, n: String, t: String) -> void:
 		if k == "sala":

@@ -1025,8 +1025,15 @@ class Cartel extends Pieza:
 		_q = s
 		_qt = _t
 
+	func _exit_tree() -> void:
+		Ui.avisos.offset_top = Ui.AVISOS_Y
+
 	func _process(d: float) -> void:
 		_t += d
+		# los mensajes corrientes se apartan para no tapar la mecánica del jefe
+		var ay := Ui.AVISOS_Y if _mec.is_empty() else maxf(Ui.AVISOS_Y, h._jefes.position.y + h._jefes.alto() + 10 + _mec.size() * 31)
+		if Ui.avisos.offset_top != ay:
+			Ui.avisos.offset_top = ay
 		if _act.is_empty() and not _cola.is_empty() and not h.partida.carga.visible_():
 			_act = _cola.pop_front()
 			_act.t0 = _t
@@ -1060,6 +1067,8 @@ class Cartel extends Pieza:
 				draw_rect(Rect2(p.position.x + 8, p.end.y - 4, (w - 16) * k, 2.5), Color(col, .9))
 			y += 31
 		y = maxf(y + 34, 186)
+		if Ui.avisos.get_child_count() > 0:
+			y = maxf(y, Ui.avisos.offset_top + Ui.avisos.get_combined_minimum_size().y + 30)
 		for x in _av.duplicate():
 			var q: float = _t - x[1]
 			if q > x[2]:

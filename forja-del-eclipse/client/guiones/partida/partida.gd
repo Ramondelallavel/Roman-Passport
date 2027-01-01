@@ -5,7 +5,7 @@ extends Node3D
 
 signal termina(motivo: String)          ## fin · sale · error · perdida
 
-const VERBO := {"npc": "Hablar", "mazmorra": "Entrar", "arena": "Entrar", "altar": "Invocar", "mundial": "Desafiar", "cofre": "Abrir", "santuario": "Rezar", "nodo": "Recolectar", "suceso": "Participar", "secreto": "Examinar", "portal": "Cruzar", "hoguera": "Descansar", "jaula": "Liberar", "oro": "Recoger", "llave": "Recoger", "muro": "Romper", "valvula": "Girar", "astro": "Girar", "palanca": "Accionar", "respiradero": "Cerrar", "vela": "Encender", "brasero": "Encender", "lampara": "Encender", "escalera": "Descender", "salida": "Salir"}
+const VERBO := {"npc": "Hablar", "mazmorra": "Entrar", "arena": "Entrar", "altar": "Invocar", "mundial": "Desafiar", "cofre": "Abrir", "santuario": "Rezar", "nodo": "Recolectar", "suceso": "Participar", "secreto": "Examinar", "portal": "Cruzar", "hoguera": "Descansar", "jaula": "Liberar", "oro": "Recoger", "llave": "Recoger", "muro": "Romper", "valvula": "Girar", "astro": "Girar", "palanca": "Accionar", "respiradero": "Cerrar", "vela": "Apagar", "brasero": "Encender", "lampara": "Encender", "escalera": "Descender", "salida": "Salir"}
 const OFICIO := {"misiones": "Encargos", "herrera": "Forja", "mercader": "Tienda"}
 ## Gestos: [animación, segundos, se repite]
 const GESTOS := [["g_saluda", 2.0, false], ["g_reverencia", 2.4, false], ["g_victoria", 2.4, false], ["g_baile", 6.0, true], ["g_baile2", 6.0, true], ["g_aplaude", 2.6, true], ["g_burla", 2.4, false], ["g_si", 1.6, false], ["g_no", 1.6, false], ["g_sienta", 9.0, true], ["g_reza", 4.0, true], ["g_ayuda", 2.4, false]]
@@ -729,10 +729,14 @@ func _camara(d: float, t: float) -> void:
 					q = x.position
 					break
 	var lejos := CAMARA
+	cam.sesgo_obj = Vector3.ZERO
 	for id in jefes:
 		var j: Unidad = unidades.get(id)
 		if j and jefes[id].eng and not j.muerto:
-			lejos = maxf(lejos, clampf(13.5 + j.radio * 1.7, 14.0, 19.5))
+			var k := clampf(13.5 + j.radio * 1.7, 14.0, 19.5)
+			if k > lejos and not j.oculto and j.position.distance_to(q) < 20.0:
+				cam.sesgo_obj = Vector3(j.position.x - q.x, 0, j.position.z - q.z).limit_length(11.0) * .3
+			lejos = maxf(lejos, k)
 	if absf(cam.dist_obj - lejos) > .1:
 		cam.dist_obj = lejos
 	cam.sigue(d, q)
@@ -1535,7 +1539,7 @@ func _ev_o(a: Array, viejo: bool) -> void:
 		var antes := o.st
 		o.estado(int(a[4]), int(a[5]) == 1, str(a[8]))
 		if not viejo and antes != o.st:
-			Sonido.en({"cofre": "cofre", "palanca": "palanca", "valvula": "palanca", "astro": "palanca", "brasero": "fuego", "vela": "fuego", "lampara": "fuego", "nodo": "pica", "santuario": "bendicion", "jaula": "puerta"}.get(o.k, "cerca"), o.position)
+			Sonido.en({"cofre": "cofre", "palanca": "palanca", "valvula": "palanca", "astro": "palanca", "brasero": "fuego", "lampara": "fuego", "nodo": "pica", "santuario": "bendicion", "jaula": "puerta", "vela": "apaga"}.get(o.k, "cerca"), o.position)
 		return
 	o = Objeto.new()
 	add_child(o)

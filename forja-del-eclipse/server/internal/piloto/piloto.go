@@ -619,7 +619,7 @@ func (p *Piloto) Piensa() sim.Input {
 	boss := tg.Boss || tg.Elite
 	for _, i := range []int{5, 1, 2, 3, 4} {
 		a := p.S.Slots[i-1]
-		if a == nil || v.T < v.CD[i] || p.Res < a.Cost || (a.Charges > 1 && v.Ch[i] <= 0) {
+		if a == nil || p.Res < a.Cost || (a.Charges > 1 && v.Ch[i] <= 0) || (a.Charges <= 1 && v.T < v.CD[i]) {
 			continue
 		}
 		if i == 5 && !boss && tg.HP < tg.Max*0.5 {

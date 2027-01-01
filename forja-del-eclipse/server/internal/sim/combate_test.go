@@ -120,9 +120,9 @@ func TestHabilidades(t *testing.T) {
 						in.Slot = 0
 					}
 					w.Push(u, in)
-					cd := u.P.CD[slot]
+					cd, cargas := u.P.CD[slot], u.P.Ch[slot]
 					w.Step()
-					if u.P.CD[slot] > cd+0.01 {
+					if u.P.CD[slot] > cd+0.01 || u.P.Ch[slot] < cargas {
 						used++
 					}
 					u.P.Res = math.Max(u.P.Res, 60)
@@ -211,4 +211,81 @@ func TestTareaInterrumpida(t *testing.T) {
 			t.Errorf("%s: el teléfono se queda creyendo que la tarea sigue al %.0f %%", c.n, v*100)
 		}
 	}
+}
+
+// Las habilidades que guardan varias cargas tienen que decir la verdad al jugador: sin cargas el botón muestra lo que
+// falta para la siguiente, los efectos que acortan esperas también les valen y se recargan hasta el máximo.
+func TestCargas(t *testing.T) {
+	n := 0
+	for _, c := range ct.ClassL {
+		for _, sk := range c.Skills {
+			for aug := 0; aug <= len(sk.Augs); aug++ {
+				if sk.Ult {
+					continue
+				}
+				w, _ := mundo(int64(aug)+3, 0)
+				ch, its := rpg.Kit(gen, rand.New(rand.NewSource(1)), c.ID, 60, rpg.KitOpt{})
+				ch.Load = [5]string{sk.ID}
+				ch.Skills[sk.ID] = &rpg.SkillSt{R: 5, A: aug}
+				u := w.AddPlayer(rpg.Build(ct, ch, its, nil))
+				w.SpawnMob(ct.Mobs["m_condenado"], 60, w.M.Cercano(u.Pos.Add(mapa.Pol(-math.Pi/2, 3)), 0.5, false), sim.SpawnOpt{HP: 4000, Dmg: 0.01})
+				a := u.P.S.Slots[0]
+				if a == nil || a.Charges <= 1 {
+					continue
+				}
+				n++
+				que := fmt.Sprintf("%s/%s (%d)", c.ID, sk.ID, aug)
+				seq := uint16(0)
+				paso := func(slot int) {
+					seq++
+					u.HP = u.MaxHP
+					u.P.Res = 100
+					w.Push(u, sim.Input{Seq: seq, Slot: slot, Dir: -math.Pi / 2, Dist: 3})
+					w.Step()
+				}
+				for i := 0; i < 20 && !u.P.Ready; i++ {
+					paso(-1)
+				}
+				if u.P.Ch[1] != a.Charges {
+					t.Fatalf("%s: empieza con %d cargas de %d", que, u.P.Ch[1], a.Charges)
+				}
+				for i := 0; i < 20*6 && u.P.Ch[1] > 0; i++ {
+					if i%8 == 0 {
+						paso(1)
+					} else {
+						paso(-1)
+					}
+				}
+				if u.P.Ch[1] != 0 {
+					t.Errorf("%s: no consigue gastar las cargas: quedan %d", que, u.P.Ch[1])
+					continue
+				}
+				falta := w.Vuelve(u, 1)
+				if falta < 0.3 {
+					t.Errorf("%s: sin cargas, pero el botón dice que faltan %.2f s", que, falta)
+				}
+				w.Acorta(u, 1)
+				if d := falta - w.Vuelve(u, 1); falta > 1 && (d < 0.99 || d > 1.01) {
+					t.Errorf("%s: acortar un segundo ha quitado %.2f", que, d)
+				}
+				falta = w.Vuelve(u, 1)
+				for i := 0; i < int(falta*20)+2 && u.P.Ch[1] == 0; i++ {
+					paso(-1)
+				}
+				if u.P.Ch[1] != 1 {
+					t.Errorf("%s: pasado su tiempo tiene %d cargas", que, u.P.Ch[1])
+				}
+				for i := 0; i < 20*90 && u.P.Ch[1] < a.Charges; i++ {
+					paso(-1)
+				}
+				if u.P.Ch[1] != a.Charges || w.Vuelve(u, 1) > 0.05 {
+					t.Errorf("%s: no se recarga del todo: %d de %d, faltan %.1f", que, u.P.Ch[1], a.Charges, w.Vuelve(u, 1))
+				}
+			}
+		}
+	}
+	if n < 5 {
+		t.Fatalf("solo se han probado %d habilidades con cargas", n)
+	}
+	t.Logf("%d habilidades con varias cargas", n)
 }

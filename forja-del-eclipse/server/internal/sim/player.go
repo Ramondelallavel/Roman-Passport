@@ -142,6 +142,16 @@ func (p *Player) Dodging(w *World) bool { return w.T < p.dodgeEnd }
 // ResMax es el máximo de recurso.
 func (p *Player) ResMax(u *Unit) float64 { return p.S.Class.Res.Max + u.Cur[content.ResMax] }
 
+// vuelve es el reloj que gobierna una ranura: el de su espera o, si guarda varias cargas, el de la carga siguiente.
+func (p *Player) vuelve(slot int) *float64 {
+	if slot >= 1 && slot <= 5 {
+		if a := p.S.Slots[slot-1]; a != nil && a.Charges > 1 {
+			return &p.ChAt[slot]
+		}
+	}
+	return &p.CD[slot]
+}
+
 func (p *Player) reset(slot int, w *World) {
 	if slot < 1 || slot > 5 {
 		return
@@ -241,6 +251,9 @@ func (w *World) SetSheet(u *Unit, s *Sheet) {
 		}
 		if a != nil && u.P.Ch[i+1] == 0 && u.P.ChAt[i+1] == 0 {
 			u.P.Ch[i+1] = 1
+		}
+		if a != nil && a.Charges > 1 && u.P.Ch[i+1] < a.Charges && u.P.ChAt[i+1] == 0 {
+			u.P.ChAt[i+1] = w.T + w.cdOf(u, a, i+1)
 		}
 	}
 	w.recalc(u)
@@ -435,7 +448,7 @@ func (w *World) sendCD(u *Unit) {
 	p := u.P
 	a := make([]any, 0, 24)
 	for i := 1; i <= 7; i++ {
-		a = append(a, math.Max(0, p.CD[i]-w.T))
+		a = append(a, math.Max(0, *p.vuelve(i)-w.T))
 	}
 	a = append(a, p.Dodges, math.Max(0, p.DodgeAt-w.T), p.Potions, p.Revives)
 	for i := 1; i <= 5; i++ {
@@ -647,7 +660,6 @@ func (w *World) act(u *Unit, slot int, dir, dist float64) string {
 		if p.ChAt[slot] == 0 {
 			p.ChAt[slot] = w.T + cd
 		}
-		p.CD[slot] = w.T + 0.25
 	} else {
 		p.CD[slot] = w.T + cd
 	}
