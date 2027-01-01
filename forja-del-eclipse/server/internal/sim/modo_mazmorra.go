@@ -712,7 +712,7 @@ func (m *ModoMazmorra) gimPrepara(w *World, i int) {
 		}
 	case "valvulas":
 		if combate {
-			m.obj3(w, i, "valvula", "Válvula de vapor", 2, 1.8, 0.8)
+			m.obj3(w, i, "valvula", "Válvula de vapor", 2, 1.5, 0.8) // cabe entre dos chorros también a solas
 			s.falta = 2
 		}
 	case "trampas":

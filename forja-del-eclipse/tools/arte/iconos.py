@@ -1,5 +1,5 @@
 """Iconos del juego: glifos con relieve, color, luz y fondo propio de cada elemento, reunidos en atlas.
-Uso: python3 iconos.py <carpeta npm con game-icons y resvg> [--hoja salida.png]"""
+Uso: npm install && python3 iconos.py [carpeta con node_modules]"""
 import json, os, subprocess, sys, zlib
 import numpy as np
 from PIL import Image
@@ -8,7 +8,7 @@ import cat_iconos as C
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 DATOS = AQUI + '/../../client/datos/'
-CACHE = '/opt/forja/art/glifos'
+CACHE = AQUI + '/salida/glifos'
 N = 256
 ELEM = {'fis': '#cdbba2', 'fue': '#ff7a2a', 'hie': '#6fcaff', 'ray': '#8296ff', 'som': '#a050ff', 'luz': '#ffd45a', 'nat': '#7ade4a'}
 
@@ -192,7 +192,7 @@ def atlas(ims, ancho):
 
 
 def main():
-    npm = sys.argv[1]
+    npm = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else AQUI)
     L = lista()
     planos = dict(C.PLANO)
     for k, g in C.STAT.items():

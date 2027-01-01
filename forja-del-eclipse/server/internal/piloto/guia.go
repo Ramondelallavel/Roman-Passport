@@ -8,6 +8,9 @@ import (
 	"forja/internal/sim"
 )
 
+// mecanismo: objetos que hay que accionar para seguir adelante; con estos no se rinde nunca.
+var mecanismo = map[string]bool{"astro": true, "valvula": true, "respiradero": true, "vela": true, "palanca": true, "brasero": true, "lampara": true, "llave": true, "muro": true, "escalera": true}
+
 // Guia dirige al piloto fuera del combate: explora, abre, activa y elige.
 type Guia struct {
 	P      *Piloto
@@ -133,7 +136,7 @@ func (g *Guia) Piensa() sim.Input {
 	var best *Prop
 	bs := 1e9
 	for _, x := range v.Props {
-		if !x.On || !usable(x) || (g.usado[x.ID] > 6 && x.K != "astro") || v.T < g.hasta[x.ID] && !(p.usaID == x.ID && v.T < p.usaT) || g.Evita[x.K] {
+		if !x.On || !usable(x) || (g.usado[x.ID] > 6 && !mecanismo[x.K]) || v.T < g.hasta[x.ID] && !(p.usaID == x.ID && v.T < p.usaT) || g.Evita[x.K] {
 			continue
 		}
 		if p.Filtro != nil && !p.Filtro(&U{P: x.P}) {
@@ -153,7 +156,8 @@ func (g *Guia) Piensa() sim.Input {
 			if v.T >= g.hasta[best.ID] {
 				g.usado[best.ID]++
 				g.Usos[best.K]++
-				g.hasta[best.ID] = v.T + best.Hold + 1.2
+				// cada vez que falla espera algo distinto: si no, puede coincidir siempre con el mismo chorro de vapor
+				g.hasta[best.ID] = v.T + best.Hold + 1.2 + 0.9*float64(max(0, g.usado[best.ID]-4)%4)
 			}
 		}
 	}

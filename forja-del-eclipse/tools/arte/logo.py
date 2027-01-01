@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Logotipo del juego: letras de metal forjado sobre la corona de un eclipse.
-    python3 logo.py <carpeta de letras de npm> [salida.png]
-Usa Cinzel Decorative y Cinzel (licencia OFL). Escribe salida/ui/logo.png con transparencia."""
+    python3 logo.py [salida.png]
+Usa las letras del juego, Cinzel Decorative y Cinzel (licencia OFL). Escribe salida/ui/logo.png con transparencia."""
 import io, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -13,8 +13,8 @@ E = 2                      # se dibuja al doble y se reduce
 W, H = 1024 * E, 560 * E
 
 
-def letra(raiz, familia, peso, tam):
-    f = TTFont(f"{raiz}/node_modules/@fontsource/{familia}/files/{familia}-latin-{peso}-normal.woff2")
+def letra(familia, peso, tam):
+    f = TTFont(f"{AQ}/../../client/arte/letra/{familia}-latin-{peso}-normal.woff2")
     f.flavor = None
     b = io.BytesIO()
     f.save(b)
@@ -68,7 +68,7 @@ def encima(o, al, c, m):
     return o * (1 - m) + c * m, al * (1 - m[..., 0]) + m[..., 0]
 
 
-def principal(raiz, sal):
+def principal(sal):
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
     o, al = np.zeros((H, W, 3), np.float32), np.zeros((H, W), np.float32)
     # corona del eclipse tras las letras
@@ -90,9 +90,9 @@ def principal(raiz, sal):
     al = al * (1 - kh) + kh
 
     dec = "cinzel-decorative"
-    l1, a1 = texto("FORJA DEL", letra(raiz, dec, 900, 66 * E), cx, 128 * E, 7 * E)
-    l2, a2 = texto("ECLIPSE", letra(raiz, dec, 900, 218 * E), cx, 316 * E, -3 * E)
-    l3, a3 = texto("REINOS DE GUERRA", letra(raiz, "cinzel", 900, 48 * E), cx, 415 * E, 7 * E)
+    l1, a1 = texto("FORJA DEL", letra(dec, 900, 66 * E), cx, 128 * E, 7 * E)
+    l2, a2 = texto("ECLIPSE", letra(dec, 900, 218 * E), cx, 316 * E, -3 * E)
+    l3, a3 = texto("REINOS DE GUERRA", letra("cinzel", 900, 48 * E), cx, 415 * E, 7 * E)
     # filetes a los lados de la primera línea
     im = Image.new("L", (W, H))
     p = ImageDraw.Draw(im)
@@ -145,4 +145,4 @@ def principal(raiz, sal):
 
 
 if __name__ == "__main__":
-    principal(sys.argv[1] if len(sys.argv) > 1 else "/opt/forja/fonts", sys.argv[2] if len(sys.argv) > 2 else AQ + "/salida/ui/logo.png")
+    principal(sys.argv[1] if len(sys.argv) > 1 else AQ + "/salida/ui/logo.png")

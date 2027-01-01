@@ -62,12 +62,36 @@ static func falla(e: String, c := "red") -> Dictionary:
 	return {"ok": false, "e": e, "c": c}
 
 
+# ───────────────────────── certificados ─────────────────────────
+## Los teléfonos viejos no conocen las autoridades de hoy (Android 7.0 no reconoce a Let's Encrypt). Si el certificado no se puede
+## comprobar, se repite el intento sumando a las del sistema las que lleva la aplicación.
+const RAICES := "res://datos/raices.crt"
+var _tls: TLSOptions
+
+
+func _suma_raices() -> bool:
+	if _tls:
+		return false
+	var ruta := RAICES
+	if OS.has_feature("editor"):  # solo en las pruebas, nunca en la aplicación instalada
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("raices="):
+				ruta = a.trim_prefix("raices=")
+	var c := X509Certificate.new()
+	if c.load_from_string(OS.get_system_ca_certificates() + "\n" + FileAccess.get_file_as_string(ruta)) != OK:
+		return false
+	_tls = TLSOptions.client(c)
+	return true
+
+
 # ───────────────────────── HTTP ─────────────────────────
 func _http(metodo: int, ruta: String, aut: String, cuerpo: Variant, plazo := 15.0) -> Dictionary:
 	var h := HTTPRequest.new()
 	h.timeout = plazo
 	h.accept_gzip = true
 	h.use_threads = true  # no depende de los fotogramas: va igual de rápido mientras el juego carga
+	if _tls:
+		h.set_tls_options(_tls)
 	add_child(h)
 	var cab := PackedStringArray(["Content-Type: application/json"])
 	if aut != "":
@@ -79,11 +103,13 @@ func _http(metodo: int, ruta: String, aut: String, cuerpo: Variant, plazo := 15.
 		return falla("La dirección del servidor no es válida", "dir")
 	var r: Array = await h.request_completed
 	h.queue_free()
+	if r[0] == HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR and _suma_raices():
+		return await _http(metodo, ruta, aut, cuerpo, plazo)
 	if r[0] != HTTPRequest.RESULT_SUCCESS:
 		var t: String = {
 			HTTPRequest.RESULT_CANT_RESOLVE: "No se encuentra el servidor. Revisa la dirección y tu conexión",
 			HTTPRequest.RESULT_CANT_CONNECT: "No se puede conectar con el servidor",
-			HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR: "El servidor no tiene un certificado válido",
+			HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR: "No se puede comprobar la identidad del servidor. Mira si la fecha y la hora del teléfono son correctas",
 			HTTPRequest.RESULT_TIMEOUT: "El servidor tarda demasiado en responder",
 		}.get(r[0], "Se ha perdido la conexión")
 		return falla(t)
@@ -147,12 +173,16 @@ func directorio() -> String:
 	h.timeout = 6.0
 	h.use_threads = true
 	h.body_size_limit = 8192
+	if _tls:
+		h.set_tls_options(_tls)
 	add_child(h)
 	if h.request(Config.directorio()) != OK:
 		h.queue_free()
 		return ""
 	var r: Array = await h.request_completed
 	h.queue_free()
+	if r[0] == HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR and _suma_raices():
+		return await directorio()
 	if r[0] != HTTPRequest.RESULT_SUCCESS or r[1] != 200:
 		return ""
 	for l: String in (r[3] as PackedByteArray).get_string_from_utf8().split("\n"):
@@ -226,7 +256,7 @@ func conecta() -> Dictionary:
 	_ws.max_queued_packets = 8192
 	_ws.heartbeat_interval = 0
 	var dir := url().replace("http", "ws") + "/ws?lang=es&status=false&format=json&token=" + _token.uri_encode()
-	if _ws.connect_to_url(dir) != OK:
+	if _ws.connect_to_url(dir, _tls) != OK:
 		_ws = null
 		return falla("No se puede conectar con el servidor")
 	var t := 0.0

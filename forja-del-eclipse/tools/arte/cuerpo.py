@@ -6,10 +6,11 @@ solo cambian las longitudes, de modo que cualquier cuerpo reproduce todas las an
 import json, os
 import numpy as np
 
-MH = os.environ.get('FORJA_MH', '/opt/forja/src/mh/makehuman/data')
-RIG = os.environ.get('FORJA_MPFB', '/opt/forja/src/mpfb2/src/mpfb/data/rigs/standard')
-RIGS = os.environ.get('FORJA_RIGS', '/opt/forja/art/rigs')
-CACHE = os.environ.get('FORJA_CACHE', '/opt/forja/art/cache')
+AQUI = os.path.dirname(os.path.abspath(__file__))
+CUERPO = AQUI + '/fuentes/cuerpo'  # lo reúne prepara_cuerpo.py
+RIGS = AQUI + '/fuentes/rigs'      # lo reúne extrae_rigs.py
+CACHE = os.environ.get('FORJA_CACHE', AQUI + '/salida/cache')  # trabajo intermedio: se puede borrar
+os.makedirs(CACHE, exist_ok=True)
 
 
 class Rig:
@@ -71,62 +72,25 @@ _b = None
 
 
 def base():
-    """Malla base, articulaciones y pesos (se guarda en caché)."""
+    """Malla base, articulaciones y pesos."""
     global _b
-    if _b is not None:
-        return _b
-    f = f'{CACHE}/base.npz'
-    if not os.path.exists(f):
-        os.makedirs(CACHE, exist_ok=True)
-        v, g, caras, arts = [], '', {}, {}
-        for l in open(f'{MH}/3dobjs/base.obj'):
-            t = l.split()
-            if not t:
-                continue
-            if t[0] == 'v':
-                v.append([float(x) for x in t[1:4]])
-            elif t[0] == 'g':
-                g = t[1]
-            elif t[0] == 'f':
-                c = [int(x.split('/')[0]) - 1 for x in t[1:]]
-                if g.startswith('joint'):
-                    arts.setdefault(g, set()).update(c)
-                else:
-                    k = 'pestanas' if 'eyelash' in g else g
-                    for i in range(1, len(c) - 1):
-                        caras.setdefault(k, []).append([c[0], c[i], c[i + 1]])
-        w = json.load(open(f'{RIG}/weights.game_engine.json'))['weights']
-        hs = sorted(w)
-        W = np.zeros((len(v), len(hs)), np.float32)
-        for k, h in enumerate(hs):
-            for i, x in w[h]:
-                W[i, k] = x
-        d = {'v': np.array(v), 'W': W, 'hs': np.array(hs), 'arts': np.array(sorted(arts))}
-        for k in arts:
-            d['a:' + k] = np.array(sorted(arts[k]))
-        for k in caras:
-            d['c:' + k] = np.array(caras[k])
-        np.savez_compressed(f, **d)
-    d = np.load(f)
-    _b = {k: d[k] for k in d.files}
+    if _b is None:
+        d = np.load(f'{CUERPO}/base.npz')
+        _b = {k: d[k] for k in d.files}
     return _b
 
 
-_t = {}
+_r, _t = None, {}
 
 
 def objetivo(ruta, k, v):
-    """Suma k veces un «target» de MakeHuman a los vértices."""
+    """Suma k veces un rasgo de MakeHuman a los vértices."""
+    global _r
     if abs(k) < 1e-4:
         return
     if ruta not in _t:
-        i, x = [], []
-        for l in open(f'{MH}/targets/{ruta}.target'):
-            t = l.split()
-            if len(t) == 4 and t[0][0] != '#':
-                i.append(int(t[0]))
-                x.append([float(a) for a in t[1:]])
-        _t[ruta] = np.array(i, int), np.array(x, float).reshape(-1, 3)
+        _r = _r or np.load(f'{CUERPO}/rasgos.npz')
+        _t[ruta] = np.cumsum(_r['i:' + ruta].astype(int)), _r['x:' + ruta].T / 1000
     i, x = _t[ruta]
     v[i] += x * k
 
@@ -226,7 +190,7 @@ class Cuerpo:
         """Pasa de la postura en A de MakeHuman a la postura en T del esqueleto."""
         R0, r = Rig('human'), self.rig
         a = lambda n: v[B['a:' + n]].mean(0)
-        defs = json.load(open(f'{RIG}/rig.game_engine.json'))
+        defs = json.load(open(f'{CUERPO}/articulaciones.json'))
         J = {}
         for h in r.h:
             if h in defs:

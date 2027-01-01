@@ -118,6 +118,10 @@ Autocargas útiles para tocar cosas: `Ui.abre("inventario")`, `Ui.opera("vender"
 **Calidad**: tres niveles (baja, media, alta) más uno automático según el teléfono; 30 o 60 imágenes por segundo; modo de
 ahorro de batería; escala de resolución.
 
+**Certificados**: la aplicación confía en las autoridades del teléfono. Si con ellas no puede comprobar el servidor, repite el
+intento sumando las de `client/datos/raices.crt` (Let's Encrypt, ZeroSSL y Sectigo), porque Android 7.0 no conoce a Let's Encrypt.
+Si usas un certificado de otra autoridad poco común, añádela a ese archivo.
+
 **Carga**: las texturas van en ASTC (con alternativa ETC2), los modelos en formato propio de Godot ya convertido.
 
 ---
@@ -149,13 +153,19 @@ Todo sale de código reproducible, sin recursos de terceros salvo los indicados 
 | Animaciones | `python3 anima.py` (esqueletos de Mesh2Motion, CC0) |
 | Portada | `python3 portada.py` (Blender; poses con `client/herramientas/posa.tscn`) |
 | Mapa del mundo | `python3 mapa_mundo.py` (Blender) |
-| Iconos, retratos, tarjetas | `client/herramientas/estudio.tscn` y después `python3 laminas.py` |
+| Iconos | `python3 iconos.py` |
+| Retratos y tarjetas | `client/herramientas/estudio.tscn` y después `python3 laminas.py` |
+| Logotipo | `python3 logo.py` |
 | Marcos y botones | `python3 interfaz.py` |
 | Música y sonidos | `python3 musica.py`, `python3 sonido.py` |
 | Convertir a formato de juego | `godot --headless --path client --script res://herramientas/convierte.gd -- ../tools/arte/salida` |
 
-Dependencias: Python 3.13 con `numpy numba scipy scikit-image xatlas fast-simplification Pillow meshoptimizer bpy`, `ffmpeg`,
-`fluidsynth` y el banco FluidR3 GM.
+Preparación, una sola vez: `pip install -r requirements.txt` (Python 3.13), `npm install` (dibujos base de los iconos) y, para el
+sonido, `ffmpeg`, `fluidsynth` y el banco FluidR3 GM (`apt install ffmpeg fluidsynth fluid-soundfont-gm`).
+
+Los esqueletos, el cuerpo base y las ilustraciones de partida están en `tools/arte/fuentes`. El resultado intermedio va a
+`tools/arte/salida`, que no se guarda en el repositorio: ocupa 1,1 GB y rehacerlo entero lleva varias horas de cálculo.
+Cada pieza se regenera idéntica, byte a byte.
 
 ---
 

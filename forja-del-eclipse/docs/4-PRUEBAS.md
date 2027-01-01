@@ -58,7 +58,8 @@ Siempre con varias copias de la **aplicación completa** a la vez, cada una con 
 | Cuatro contra el Dragón Infernal y el Gólem del Invierno | Combate, mecánicas y reparto correctos |
 | Cinco contra un jefe mundial | Correcto |
 | Amigos, mensajes, gremio y avisos entre tres aplicaciones | Correcto |
-| Duelo del Coliseo completo, hasta la pantalla de resultado | Correcto; puntuación y honor guardados |
+| Coliseo: duelo, parejas (dos contra dos) y todos contra todos con cuatro aplicaciones, hasta la pantalla de resultado | Correcto; puntuación y honor guardados |
+| Buscar rival y perder la conexión, o cerrar la aplicación y volver a abrirla | La búsqueda sigue donde estaba |
 | Un jugador se va, otro entra a mitad, el líder se desconecta | La sala elige otro líder; nadie pierde su sitio |
 
 **No se ha probado con cuatro teléfonos por Internet**, porque todavía no hay un servidor público ni teléfonos. Las malas
@@ -141,15 +142,18 @@ Las operaciones sobre dinero y objetos dejan rastro en un libro que se suma y se
 
 Medido con el piloto, que juega bien pero no es una persona:
 
-- **Ritmo**: unas 45 horas de juego del piloto hasta el nivel 100; estimamos entre 55 y 70 para una persona. El nivel 20 se alcanza
-  en torno a la primera hora y el 50 hacia la novena.
+- **Ritmo**: unas 41 horas de juego del piloto hasta el nivel 100; estimamos entre 50 y 65 para una persona. El nivel 20 se alcanza
+  antes de la primera hora y el 50 hacia la octava.
 - **Mazmorras a cuatro** (48 intentos por dificultad): se superan 48 en Normal, 45 en Difícil, 33 en Pesadilla, 28 en Infernal y
   18 en Apocalipsis.
 - **Coliseo**: entre pilotos, cada clase gana entre el 35 % y el 65 % de sus duelos contra las otras nueve. Cada clase lleva una
   corrección propia que solo actúa entre jugadores (`tools/contenido/economia.py`, apartado `pvp`): es lo primero que convendrá
   retocar cuando haya duelos entre personas, y no exige publicar una aplicación nueva.
-- **Jefes**: el piloto vence a los 54 con equipo de su nivel en las dificultades en que se espera que lo haga (2 combates fallidos de
-  138).
+- **Jefes**: 138 combates por dificultad, con equipo del nivel de cada jefe, a solas y en grupo. El piloto gana 136 en Normal, 121
+  en Difícil, 92 en Pesadilla, 70 en Infernal y 43 en Apocalipsis. Los dos de Normal son jefes mundiales que no cayeron en los siete
+  minutos que dura la prueba; en el juego hay media hora.
+- **Nadie se queda atascado por su clase**: las diez, en solitario, contra los ocho jefes que abren cada región. Con reflejos normales
+  ganan 393 de 400 combates; con reflejos lentos (seis décimas de segundo), 355.
 
 ---
 

@@ -20,6 +20,7 @@ pruebas con ese servicio, pero su plan gratuito no concede licencia comercial cl
 | Banco de sonidos FluidR3 GM (Frank Wen) | Instrumentos con los que se ha tocado la música | MIT | Nombrarlo: hecho en los créditos |
 | [MakeHuman](http://www.makehumancommunity.org/) | Proporciones del cuerpo humano | CC0 | Ninguna |
 | [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) | Esqueletos y animaciones de base | CC0 | Ninguna |
+| Certificados raíz de la [lista de Mozilla](https://wiki.mozilla.org/CA) | Comprobar la identidad del servidor | MPL 2.0 | Mantener el archivo `raices.crt` disponible: está en el repositorio |
 
 ## Componentes del servidor
 

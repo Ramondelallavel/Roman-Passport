@@ -11,7 +11,7 @@ from scipy.spatial.transform import Rotation as Ro
 from gltf import Lector, mat_trs
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-RIGS = os.environ.get('FORJA_RIGS', '/opt/forja/art/rigs')
+RIGS = os.path.dirname(os.path.abspath(__file__)) + '/fuentes/rigs'
 SAL = f'{AQUI}/salida/anim'
 FPS = 30
 
